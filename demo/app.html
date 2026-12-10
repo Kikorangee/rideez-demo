@@ -433,6 +433,12 @@ main:has(+.kdock.wt){padding-bottom:150px}
 .whob.on{box-shadow:0 0 0 3px var(--lime),0 6px 16px rgba(56,68,77,.3)}
 .pick.dk.open,.pick.lm.open{border-radius:14px 14px 0 0}
 .pick.lm.bad{box-shadow:0 0 0 3px var(--red)}
+.mapwrap.inpage{margin:0 -14px;height:470px;min-height:0}
+.locin .btns.two{grid-template-columns:1fr 1.7fr}
+.whenq{border-top:1.5px solid var(--line);margin:16px 0 10px;padding-top:14px;font:600 18px Poppins}
+.wfl{font:600 15px Poppins;margin:6px 0 0}
+select.lmsel{margin-top:6px;background-color:var(--lime);border-color:var(--lime);color:var(--slate);font-weight:600;font-size:16px;padding:14px 12px;border-radius:14px}
+.or{text-align:center}
 </style>
 </head>
 <body>
@@ -741,7 +747,7 @@ function vWhen(){
   return topBar('Book a vehicle',true)+`<main>${stepHead(2,'When do you need it?')}
   <div class="card">
    <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l">Pick-up date and time</div><div class="val" id="lblP">${esc(DT(s.pd,s.pt))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
-    <div style="height:8px"></div>
+    <div class="whenq">When will you return it?</div>
     <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l">Return date and time</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
    <div class="fs"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('moon',16)}Are you taking this vehicle overnight?</div>
@@ -755,26 +761,25 @@ function vWhen(){
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
   </div>
-  <div class="err" id="bkErr"></div>
-  <div class="btns"><button class="btn" data-a="next" data-step="when">Next</button></div></main>`+tabs('home');
+  <div class="err" id="bkErr"></div></main>`+tabs('home');
 }
 /* step 3: where are you now (GPS map slides over the bottom half) */
 function vWhere(){
   if(hasBk())return bkBlocked();
   const s=S.search,site=SITE(s.site);
   return topBar('Book a vehicle',true)+`<main>${stepHead(3,'Where are you now?')}
-  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">${s.pos?esc(s.pos.label):'Use my phone’s GPS'}</div></div>${I('chev',18)}</button>
+  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">${s.pos?esc(s.pos.label):'Click to find me now'}</div></div>${I('chev',18)}</button>
   <div style="height:10px"></div>
-  <button class="pick lm" data-a="openSites">${I('pin',22)}<div style="flex:1"><div class="l">Pick-up location</div><div class="val">${site?esc(site.name):'Choose from the 3 nearest'}</div>${site?`<div class="small">${esc(site.address)}</div>`:''}</div>${I('chev',18)}</button>
-  <div class="err" id="bkErr"></div>
-  <div class="btns"><button class="btn" data-a="next" data-step="where">Next</button></div></main>`+(LOCOV?locSheet():'')+tabs('home');
+  <div class="pick lm" id="puHead">${I('pin',22)}<div style="flex:1"><div class="l">Pick-up location</div><div class="val">${site?esc(site.name):s.pos?'Choose one of the 3 nearest below':'Find your location first'}</div>${site?`<div class="small">${esc(site.address)}</div>`:''}</div></div>
+  ${s.pos?`<div style="height:12px"></div>`+sitesBody():''}
+  <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
 function locSheet(){
   return `<div class="locov"><div class="locin">${GEO&&GEO.state==='done'?`
    <div id="locMap" class="mapbox" style="height:auto;flex:1;min-height:150px;border-radius:12px"></div>
    <div class="row" style="margin-top:10px">${I('gps',22)}<div style="min-width:0"><b>${esc(GEO.label)}</b><div class="small dim">${GEO.fallback?'We could not get your phone’s location, so the demo is using this position.':`Accurate to about ${Math.round(GEO.acc||50)} m`}</div></div></div>
    <p style="text-align:center;margin:8px 0 0;font-weight:600">Kia ora ${esc(ME.first)}, we’ve found you.</p>
-   <div class="btns two" style="margin-top:10px"><button class="btn sec2" data-a="relocate">${I('refresh',18)}Try again</button><button class="btn" data-a="confirmPos">${I('check',20,2.4)}Confirm</button></div>`
+   <div class="btns two" style="margin-top:10px"><button class="btn sec2" data-a="relocate">${I('refresh',18)}Try again</button><button class="btn" data-a="confirmPos">${I('check',20,2.4)}Confirm this is your location</button></div>`
   :`<div class="locating" style="margin:auto"><div class="pulse">${I('gps',30)}</div><h2 style="font-size:18px">We’re just locating your position…</h2><p class="small dim" style="margin:0">Using your phone’s GPS. If your browser asks, allow location access.</p></div>`}</div></div>`;
 }
 /* step 4: where are you going */
@@ -783,10 +788,11 @@ function vGoing(){
   const s=S.search;
   return topBar('Book a vehicle',true)+`<main>${stepHead(4,'Where are you going?')}
   <div class="hbox">${I('flag',20,2.2)}Where are you going?</div>
-  <div class="ac lmin"><input id="destAddr" placeholder="Start typing an address" autocomplete="off" value="${esc(s.dest?s.dest.name:'')}"><div class="list" id="acListD" style="display:none"></div></div>
+  <label class="f wfl">From Webfleet addresses<select id="bkWfAddr" class="lmsel"><option value="">Choose a Webfleet address…</option>${SITES.map(x=>`<option value="${x.id}" ${s.dest&&s.dest.office===x.id?'selected':''}>${esc(x.name)} · ${esc(x.address)}</option>`).join('')}</select></label>
+  <div class="or">or type an address</div>
+  <div class="ac lmin"><input id="destAddr" placeholder="Start typing an address" autocomplete="off" value="${esc(s.dest&&!s.dest.office?s.dest.name:'')}"><div class="list" id="acListD" style="display:none"></div></div>
   ${s.dest?`<div class="chosen">${I('flag',18)}<div><b>${esc(s.dest.name)}</b>${s.dest.sub?`<div class="small dim">${esc(s.dest.sub)}</div>`:''}</div></div>`:''}
-  <div class="err" id="bkErr"></div>
-  <div class="btns"><button class="btn" data-a="next" data-step="going">Continue</button></div></main>`+tabs('home');
+  <div class="err" id="bkErr"></div></main>`+tabs('home');
 }
 async function runAC(q,ctx='pu'){
   const inp=ctx==='dest'?'destAddr':'puAddr',list=document.getElementById(ctx==='dest'?'acListD':'acList');if(!list)return;
@@ -797,7 +803,7 @@ async function runAC(q,ctx='pu'){
     const j=await (await fetch(u)).json();if(document.getElementById(inp).value!==q)return;
     AC.items=j.features.map(f=>{const p=f.properties,line=[p.housenumber,p.street||p.name].filter(Boolean).join(' ');const main=p.street&&p.name&&p.name!==p.street?p.name:line||p.name;return {name:main,sub:[p.street&&p.name!==p.street?line:null,p.district||p.locality,p.city||p.county,p.postcode].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}).filter(x=>x.name);
     list.innerHTML=AC.items.length?AC.items.map((x,i)=>`<button data-a="acPick" data-ctx="${ctx}" data-i="${i}">${esc(x.name)}<small>${esc(x.sub)}</small></button>`).join(''):'<button disabled class="small dim">No matches. Try a street and suburb.</button>';
-  }catch(e){list.innerHTML=`<button disabled class="small dim">Address search is offline. ${ctx==='dest'?'Please try again shortly.':'Choose one of the 3 offices above.'}</button>`}
+  }catch(e){list.innerHTML=`<button disabled class="small dim">Address search is offline. ${ctx==='dest'?'Choose a Webfleet address above.':'Choose one of the 3 offices above.'}</button>`}
 }
 /* GPS */
 function vLocate(){
@@ -821,17 +827,23 @@ const nearest=(p,n=3)=>SITES.map(site=>({site,d:km(p,site)})).sort((a,b)=>a.d-b.
 function vSites(){
   const s=S.search;if(!s.pos){go('#locate');return ''}
   const near=nearest(s.pos),cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
-  return topBar('Pick-up location',true)+`<main><div class="mapwrap"><div id="map"></div><div class="maphead">These are the 3 closest pick-up spots to you</div>
+  return topBar('Pick-up location',true)+`<main>`+sitesBody()+`</main>`;
+}
+/* choosing a pick-up place moves straight on to the next step */
+function pickSite(id){const s=S.search;s.site=id;save();render();setTimeout(()=>{if(['where','sites'].includes(route())&&s.site===id)go('#going')},450)}
+function showConfirmSite(){if(route()!=='where')return;requestAnimationFrame(()=>{const c=document.querySelector('[data-a=confirmSite]'),t=document.querySelector('.tabs');if(!c)return;const over=c.getBoundingClientRect().bottom-(innerHeight-(t?t.offsetHeight:0)-12);if(over>0)scrollBy({top:over,behavior:'smooth'})})}
+function sitesBody(){
+  const s=S.search,near=nearest(s.pos),cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
+  return `<div class="mapwrap inpage"><div id="map"></div><div class="maphead">These are the 3 closest pick-up spots to you</div>
   <div class="ov">${near.map((x,i)=>`<button class="loc ${s.site===x.site.id?'on':''}" data-a="setSite" data-id="${x.site.id}"><span class="num">${i+1}</span><div style="flex:1;min-width:0"><b>${esc(x.site.name)}</b><div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.site.address)}</div></div><span class="small b7" style="white-space:nowrap">${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</span></button>`).join('')}</div></div>
   <div class="card" style="margin-top:12px"><div class="lbl2">Or pick up from another address</div>
    <div class="ac"><input id="puAddr" placeholder="Start typing an address" autocomplete="off" value="${esc(cus?cus.name:'')}"><div class="list" id="acList" style="display:none"></div></div>
-   ${cus?`<div class="chosen">${I('pin',18)}<div><b>${esc(cus.name)}</b><div class="small dim">${esc(cus.address)}</div></div></div>`:''}</div>
-  <button class="btn" data-a="confirmSite" ${s.site?'':'disabled'}>${I('check',20,2.4)}Confirm pick-up location</button></main>`;
+   ${cus?`<div class="chosen">${I('pin',18)}<div><b>${esc(cus.name)}</b><div class="small dim">${esc(cus.address)}</div></div></div>`:''}</div>`;
 }
 function drawSites(){
   const s=S.search,near=nearest(s.pos);
   const cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
-  mkMap('map',{padTL:[30,70],padBR:[30,290],maxZoom:14,markers:[{...s.pos,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]},...(cus?[{lat:cus.lat,lng:cus.lng,html:'<div class="pinn on"><span>★</span></div>',size:[28,28],anchor:[14,28]}]:[]),...near.map((x,i)=>({lat:x.site.lat,lng:x.site.lng,html:`<div class="pinn ${s.site===x.site.id?'on':''}"><span>${i+1}</span></div>`,size:[28,28],anchor:[14,28],onClick:()=>{s.site=x.site.id;save();render()}}))]});
+  mkMap('map',{padTL:[30,70],padBR:[30,290],maxZoom:14,markers:[{...s.pos,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]},...(cus?[{lat:cus.lat,lng:cus.lng,html:'<div class="pinn on"><span>★</span></div>',size:[28,28],anchor:[14,28]}]:[]),...near.map((x,i)=>({lat:x.site.lat,lng:x.site.lng,html:`<div class="pinn ${s.site===x.site.id?'on':''}"><span>${i+1}</span></div>`,size:[28,28],anchor:[14,28],onClick:()=>pickSite(x.site.id)}))]});
 }
 /* summary page */
 function vSummary(){
@@ -1148,7 +1160,7 @@ function render(){
   scrollTo(0,same?y:0);
   if(SCROLL==='bottom'&&r==='book'){SCROLL=null;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
   initWheels();placeDock();placePull();
-  if(r==='sites')drawSites();
+  if(r==='sites'||(r==='where'&&S.search.pos))drawSites();
   if((r==='locate'||(r==='where'&&LOCOV))&&GEO&&GEO.state==='done')mkMap(r==='where'?'locMap':'map',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
   if((r==='locate'||(r==='where'&&LOCOV))&&!GEO)startGeo();
   if(r==='summary'){const s=S.search;routeMap('sumMap',SITE(s.site),s.dest,false,'sumInfo')}
@@ -1191,7 +1203,11 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepeat'){s.repeat=t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
-  if(t.id==='bkPurpose'){s.purpose=t.value;save()}
+  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(s.purpose&&route()==='when'){
+    let m=timeErr();if(!m&&s.repeat==='pick'&&!s.picked.length)m='Add at least one extra date, or set the booking to "Does not repeat".';if(!m&&s.repeat&&s.repeat!=='pick'&&!repDates().length)m='Choose when the repeats end.';
+    if(m){s.purpose='';save();t.value='';document.getElementById('bkErr').textContent=m+' Then choose the purpose again.';return}
+    go('#where')}}
+  if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
   if(t.id==='dmArea'&&DM){DM.area=t.value;if(!DM.photo||DM.sample){DM.photo=AREA_IMG(t.value);DM.sample=!!DM.photo}render()}
   if(t.dataset.rc){S.bk.rc[t.dataset.rc]=t.checked;save();render();maybeEnd()}
@@ -1218,11 +1234,11 @@ document.addEventListener('click',async e=>{
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
   if(a==='relocate'){GEO=null;startGeo();return}
-  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();return}
-  if(a==='setSite'){s.site=b.dataset.id;save();render();return}
-  if(a==='confirmSite'){go('#where');return}
-  if(a==='acPick'&&b.dataset.ctx==='dest'){const x=AC.items[+b.dataset.i];s.dest={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};save();render();return}
-  if(a==='acPick'){const x=AC.items[+b.dataset.i],id='c'+Date.now();S.custom[id]={id,name:x.name,short:x.name,address:x.sub||x.name,lat:x.lat,lng:x.lng};s.site=id;save();render();return}
+  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();if(route()==='where'){const h=document.getElementById('puHead');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}return}
+  if(a==='setSite'){pickSite(b.dataset.id);return}
+  if(a==='confirmSite'){if(!s.site)return;go('#going');return}
+  if(a==='acPick'&&b.dataset.ctx==='dest'){const x=AC.items[+b.dataset.i];s.dest={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
+  if(a==='acPick'){const x=AC.items[+b.dataset.i],id='c'+Date.now();S.custom[id]={id,name:x.name,short:x.name,address:x.sub||x.name,lat:x.lat,lng:x.lng};pickSite(id);return}
   if(a==='next'){const st=b.dataset.step,er=document.getElementById('bkErr');let m='';
     if(st==='who'){if(s.forWho==='other'&&!s.driver)m='Please choose the driver.'}
     if(st==='when'){m=timeErr();if(!m&&s.repeat==='pick'&&!s.picked.length)m='Add at least one extra date, or set the booking to "Does not repeat".';if(!m&&s.repeat&&s.repeat!=='pick'&&!repDates().length)m='Choose when the repeats end.';if(!m&&!s.purpose)m='Please choose the purpose of the trip.'}
