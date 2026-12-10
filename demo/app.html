@@ -577,10 +577,9 @@ function vHome(){
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
-  }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:34px;margin:0 auto 14px;display:block"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:19px">Kia ora, ${esc(ME.first)}</h2><p class="small dim" style="margin:6px 0 0">Need a pool vehicle? Book one and collect it here on the day.</p></div>
+  }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:19px">Kia ora, ${esc(ME.first)}</h2><p class="small dim" style="margin:6px 0 0">Need a pool vehicle? Book one and collect it here on the day.</p></div>
     <div class="btns"><button class="btn bigbook" data-go="#book">${I('plus',26,2.2)}Book a vehicle</button></div>
-    <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">
-    <div class="slogan">“Improving lives through new opportunities”</div>`;
+    <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
 
