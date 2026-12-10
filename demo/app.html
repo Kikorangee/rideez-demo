@@ -687,6 +687,12 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .apbar .spin{flex:0 0 auto;border-color:#E3D27A;border-top-color:#7A6A00}
 .apbar b{display:block;font:700 16px Poppins}
 .apbar span:not(.spin){display:block;font-size:13.5px;margin-top:2px}
+
+/* booking page: clearer small text */
+.pgwhen .small{font-size:14px;line-height:1.45}
+.pgwhen .dim,.pgwhen .small.dim{color:#38444D!important}
+.pgwhen label.f{font-size:14.5px;font-weight:700;color:#38444D}
+.pgwhen .chips button{font-size:14px;font-weight:700;color:#38444D;border-color:#8A969E;padding:7px 12px}
 </style>
 </head>
 <body>
@@ -1013,7 +1019,7 @@ function vWhen(){
   if(hasBk())return bkBlocked();
   if(!OPEN)freshenTimes();
   const s=S.search,rd=repDates(),te=timeErr();
-  return topBar('Book a vehicle',true)+`<main>
+  return topBar('Book a vehicle',true)+`<main class="pgwhen">
   <div class="card"><div class="wlbl" style="margin-top:0">When:</div>
    <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l kfrom">From</div><div class="val" id="lblP">${esc(pickLabel(s))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div style="height:10px"></div>
