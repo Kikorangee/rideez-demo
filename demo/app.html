@@ -482,6 +482,14 @@ select.lmsel{margin-top:6px;background-color:var(--lime);border-color:var(--lime
 .strack i{display:block;height:100%;border-radius:6px}
 .smini{width:42px;height:42px;border-radius:50%;border:4px solid;display:grid;place-items:center;font:700 15px Poppins;flex:none}
 .tabs button{font-size:10px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bg)}
+.wrow:first-child{border-top:0}
+.wstep{display:flex;align-items:center;gap:6px;flex:none}
+.wstep button{width:34px;height:34px;border-radius:10px;border:0;background:var(--slate);color:var(--lime);font:700 18px Poppins}
+.wstep button:disabled{opacity:.3}
+.wstep b{min-width:44px;text-align:center;font:700 16px Poppins}
+.wtot{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--line);margin-top:4px;padding-top:10px;font:600 16px Poppins}
+.wtot.ok b{color:var(--green)}.wtot.bad b{color:var(--redt)}
 </style>
 </head>
 <body>
@@ -1173,17 +1181,16 @@ function scoreWord(v){return v>=85?'Excellent':v>=70?'Good':'Needs work'}
 function vScore(){
   const b=S.history.find(x=>x.score);
   if(!b)return topBar()+`<main><h2 style="font-size:21px;margin:4px 2px 12px">Driver score</h2><div class="card empty">${I('gauge',40,1.8)}<p style="margin:8px 0 0">Complete a trip to see your driver score.</p></div></main>`+tabs('score');
-  const sc=b.score,v=sc.total,C=2*Math.PI*78,col=scoreCol(v),p=sc.parts;
-  const rows=[['speed','Speeding',sc.sp?`${sc.sp} time${sc.sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding'],['belt','Seatbelt use',sc.be?`${sc.be} seatbelt alert${sc.be===1?'':'s'}`:'No seatbelt alerts'],['checks','Return checks',`${sc.ticked} of ${RETURN_CHECKS.length} boxes ticked`],['time','On time',sc.late>5?`Returned ${durTxt(sc.late)} late`:sc.late<0?`Returned ${durTxt(-sc.late)} early`:'Returned on time']];
+  const sc=tripScore(b),v=sc.total,C=2*Math.PI*78,col=scoreCol(v),p=sc.parts;
   const earlier=S.history.filter(x=>x.score&&x!==b);
   return topBar()+`<main><h2 style="font-size:21px;margin:4px 2px 2px">Driver score</h2><p class="small dim" style="margin:0 2px 12px">Your last trip · booking #${b.no} · ${esc(dshort(ymd(new Date(b.inAt))))}</p>
   <div class="card scard"><svg viewBox="0 0 180 180" class="sring"><circle cx="90" cy="90" r="78" class="trk"/><circle cx="90" cy="90" r="78" class="val" style="stroke:${col};stroke-dasharray:${C};stroke-dashoffset:${C*(1-v/100)}"/></svg>
    <div class="snum"><b style="color:${col}">${v}</b><span>out of 100</span></div>
    <div class="sword" style="color:${col}">${scoreWord(v)}</div></div>
   <div class="card"><div class="lbl2" style="margin-bottom:6px">How your score is made up</div>
-   ${rows.map(([k,l,d])=>`<div class="sbar"><div class="row" style="justify-content:space-between"><b>${l}</b><b style="color:${scoreCol(p[k])}">${p[k]}</b></div><div class="strack"><i style="width:${p[k]}%;background:${scoreCol(p[k])}"></i></div><div class="small dim">${esc(d)} · ${SCORE_W[k]}% of the score</div></div>`).join('')}</div>
-  ${earlier.length?`<div class="sec">Earlier trips</div><div class="card list">${earlier.map(x=>`<div class="item" style="cursor:default"><span class="smini" style="border-color:${scoreCol(x.score.total)};color:${scoreCol(x.score.total)}">${x.score.total}</span><div style="flex:1"><b>Booking #${x.no}</b><div class="small dim">${esc(dshort(ymd(new Date(x.inAt))))} · ${esc(VEH(x.vk).name)}</div></div></div>`).join('')}</div>`:''}
-  <p class="small dim" style="margin:12px 4px 0">Speeding and seatbelt alerts come from the vehicle through Webfleet (demo data).</p>
+   ${MEASURES.filter(([k])=>sc.W[k]>0).map(([k,l])=>`<div class="sbar"><div class="row" style="justify-content:space-between"><b>${esc(l)}</b><b style="color:${scoreCol(p[k])}">${p[k]}</b></div><div class="strack"><i style="width:${p[k]}%;background:${scoreCol(p[k])}"></i></div><div class="small dim">${esc(sc.detail[k])} · weighting ${Math.round(100*sc.W[k]/sc.sum)}%</div></div>`).join('')}</div>
+  ${earlier.length?`<div class="sec">Earlier trips</div><div class="card list">${earlier.map(x=>{const t=tripScore(x).total;return `<div class="item" style="cursor:default"><span class="smini" style="border-color:${scoreCol(t)};color:${scoreCol(t)}">${t}</span><div style="flex:1"><b>Booking #${x.no}</b><div class="small dim">${esc(dshort(ymd(new Date(x.inAt))))} · ${esc(VEH(x.vk).name)}</div></div></div>`}).join('')}</div>`:''}
+  <p class="small dim" style="margin:12px 4px 0">Speeding and seatbelt alerts come from the vehicle through Webfleet (demo data). Weightings are set in Account.</p>
   </main>`+tabs('score');
 }
 function vReports(){
@@ -1203,6 +1210,8 @@ function vMe(){
    <div class="licimgs">${['front','back'].map(k=>`<div><img src="${S.lic[k]||`img/licence-${k}.jpg`}" alt="Licence ${k}"><span class="small dim">${k==='front'?'Front':'Back'}</span></div>`).join('')}</div>
    <div class="btns two"><label class="btn sm dark" style="width:100%">${I('cam',16)}Scan licence<input type="file" accept="image/*" capture="environment" data-lic="1" hidden></label><label class="btn sm sec2" style="width:100%">${I('add',16)}Upload photo<input type="file" accept="image/*" data-lic="1" hidden></label></div>
    <p class="hint" style="margin:8px 0 0">Scan or upload the front, then the back. The administrator checks them before your licence is approved.</p></div>
+  <div class="sec">Driver score settings</div>
+  <div class="card">${(()=>{const W=weights(),sum=Object.values(W).reduce((a,x)=>a+x,0);return MEASURES.map(([k,l,d])=>`<div class="wrow"><div style="flex:1;min-width:0"><b>${esc(l)}</b><div class="small dim">${esc(d)}</div></div><div class="wstep"><button data-a="wAdj" data-k="${k}" data-d="-5" aria-label="Less weighting for ${esc(l)}" ${W[k]<=0?'disabled':''}>−</button><b>${W[k]}%</b><button data-a="wAdj" data-k="${k}" data-d="5" aria-label="More weighting for ${esc(l)}">+</button></div></div>`).join('')+`<div class="wtot ${sum===100?'ok':'bad'}"><span>Total</span><b>${sum}%</b></div>${sum!==100?`<p class="small" style="margin:6px 0 0;color:var(--redt)">The weightings should add up to 100%.</p>`:''}<button class="btn sm sec2" style="width:100%;margin-top:10px" data-a="wReset">Reset to the default weightings</button>`})()}</div>
   <div class="sec">Help</div>
   <div class="card"><div class="kv"><span class="k">Email</span><span class="v">${esc(ADMIN_EMAIL)}</span></div><div class="kv"><span class="k">Urgent help</span><span class="v">${esc(ADMIN_PHONE_SHOWN)}</span></div></div>
   <div class="btns"><button class="btn sec2" data-a="signout">Sign out</button></div>
@@ -1348,6 +1357,8 @@ document.addEventListener('click',async e=>{
   if(a==='connect'){cmd('connect');return}
   if(a==='unlock'||a==='lock'){cmd(a);return}
   if(a==='openKeys'){openKeys();return}
+  if(a==='wAdj'){const W=weights(),k=b.dataset.k;W[k]=Math.max(0,Math.min(100,W[k]+(+b.dataset.d)));S.scoreW=W;save();render();return}
+  if(a==='wReset'){S.scoreW=null;save();render();toast('Weightings reset.');return}
   if(a==='closeBanner'){S.bk.banner=null;save();render();return}
   if(a==='endBk'){MODAL='end';render();return}
   if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#home');return}render();return}
@@ -1368,14 +1379,24 @@ async function endAndLock(){const B=S.bk;if(!B||B.status!=='active')return;
 function startTrip(){const B=S.bk;
   if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.status='blocked';save();go('#home');return}
   B.status='active';B.outAt=Date.now();B.outOdo=B.tel.odo;log('start');save();go('#started')}
-/* driver score for one trip, out of 100 (demo weighting) */
-const SPEED_LIMIT=50,SCORE_W={speed:30,belt:20,checks:25,time:25};
+/* driver score: six measurements, each scored 0-100, combined with the weightings set in Account */
+const SPEED_LIMIT=50;
+const MEASURES=[
+ ['speed','Speeding','Times over '+50+' km/h, from Webfleet',25],
+ ['belt','Seatbelt','Seatbelt alerts, from Webfleet',20],
+ ['place','Returned to the correct place','Parked back where it was collected',10],
+ ['clean','Clean car','Rubbish and personal items removed',10],
+ ['time','On time','Returned by the due time',20],
+ ['damage','No damage','No damage reported at return',15]];
+const DEF_W=Object.fromEntries(MEASURES.map(m=>[m[0],m[3]]));
+const weights=()=>Object.assign({},DEF_W,S.scoreW||{});
 function tripScore(b){
-  const sp=b.speedEv||0,be=b.beltEv||0,ticked=RETURN_CHECKS.filter(c=>b.rc[c.k]).length;
-  const late=Math.round((b.inAt-toDate(b.rd,b.rt).getTime())/60000);
-  const parts={speed:Math.max(0,100-15*sp),belt:Math.max(0,100-25*be),checks:Math.round(100*ticked/RETURN_CHECKS.length),time:late<=5?100:Math.max(0,100-Math.ceil((late-5)/5)*10)};
-  const total=Math.round(Object.keys(SCORE_W).reduce((a,k)=>a+parts[k]*SCORE_W[k],0)/100);
-  return {total,parts,sp,be,ticked,late}}
+  const sp=b.speedEv||0,be=b.beltEv||0,late=Math.round((b.inAt-toDate(b.rd,b.rt).getTime())/60000),dm=(b.damage||[]).filter(d=>d.ctx==='post').length;
+  const parts={speed:Math.max(0,100-15*sp),belt:Math.max(0,100-25*be),place:b.rc&&b.rc.loc?100:0,clean:b.rc&&b.rc.rubbish?100:0,time:late<=5?100:Math.max(0,100-Math.ceil((late-5)/5)*10),damage:dm?0:100};
+  const W=weights(),sum=Object.values(W).reduce((a,x)=>a+x,0);
+  const total=sum?Math.round(MEASURES.reduce((a,[k])=>a+parts[k]*W[k],0)/sum):0;
+  const detail={speed:sp?`${sp} time${sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding',belt:be?`${be} seatbelt alert${be===1?'':'s'}`:'No seatbelt alerts',place:parts.place?'Returned to the pick-up location':'Not returned to the pick-up location',clean:parts.clean?'Rubbish removed':'Rubbish not removed',time:late>5?`Returned ${durTxt(late)} late`:late<0?`Returned ${durTxt(-late)} early`:'Returned on time',damage:dm?`${dm} damage report${dm===1?'':'s'} at return`:'No damage reported'};
+  return {total,parts,detail,W,sum}}
 function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
 addEventListener('hashchange',()=>{const r=route();if(['mail','dial'].includes(r)){if(!['mail','dial'].includes(LASTVIEW))PREV='#'+(LASTVIEW||'home')}else{MAILSENT=false;CALL=null}render()});
