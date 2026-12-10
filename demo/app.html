@@ -681,6 +681,12 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .srank b{font-weight:700}
 .sbreak{margin-top:14px}
 @media (prefers-reduced-motion:reduce){.sgauge .gval{animation:none}}
+
+/* pending approval status bar at the top of the approved page */
+.apbar{display:flex;align-items:center;gap:12px;background:#FFF6CC;border:1px solid #F2D420;color:#5C5000;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.apbar .spin{flex:0 0 auto;border-color:#E3D27A;border-top-color:#7A6A00}
+.apbar b{display:block;font:700 16px Poppins}
+.apbar span:not(.spin){display:block;font-size:13.5px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -909,9 +915,10 @@ function vHome(){
   if(b&&b.status==='active')return vActive();
   let body='';
   if(b&&b.status==='approved'&&!b.approved&&!APPROVING&&b.rider!=='pending'){APPROVING=true;MODAL='pending';
-    setTimeout(()=>{APPROVING=false;const B=S.bk;if(!B||B.status!=='approved')return;B.approved=true;B.approvedAt=Date.now();save();if(MODAL==='pending'||route()==='home'){MODAL='approvedOk'}render()},5000)}
+    setTimeout(()=>{if(MODAL==='pending'){MODAL=null;render()}},2200);
+    setTimeout(()=>{APPROVING=false;const B=S.bk;if(!B||B.status!=='approved')return;B.approved=true;B.approvedAt=Date.now();save();if(route()==='home'&&!MODAL){MODAL='approvedOk'}render()},5000)}
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
-    body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl" style="${b.approved?'':'color:#7A6A00'}">Booking #${b.no} · ${b.approved?'approved':'pending approval'}</span></div>
+    body=`${b.approved?'':`<div class="apbar"><span class="spin"></span><div><b>Pending approval</b><span>Waiting for the fleet administrator to approve booking #${b.no}.</span></div></div>`}<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl" style="${b.approved?'':'color:#7A6A00'}">Booking #${b.no} · ${b.approved?'approved':'pending approval'}</span></div>
     <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>${keyLine(b.access)}
     <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
     </div>
@@ -1538,8 +1545,8 @@ function modal(){
    <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
    <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
   if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
-   <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). You can start your booking when you are ready.</p>
-   <div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
+   <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). Press OK to start your booking.</p>
+   <div class="btns"><button class="btn" data-a="approvedGo">OK</button></div></div></div>`}
   if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
    return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
    ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
@@ -1590,6 +1597,7 @@ function nextEls(){
   if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
+  if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
   if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
@@ -1765,6 +1773,7 @@ document.addEventListener('click',async e=>{
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;go('#results');return}
+  if(a==='approvedGo'){MODAL=null;if(S.bk&&S.bk.approved)startTrip();else render();return}
   if(a==='finishInspect'){if(!S.bk||!S.bk.approved)return;startTrip();return}
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
   if(a==='preNone'){const B=S.bk;if(!B.damage.some(d=>d.ctx==='pre'))B.noDamage=true;B.preDone=true;MODAL=null;save();if(B.access==='keys')go('#home');else render();toast('Pre-start check saved. Drive safely.');return}
