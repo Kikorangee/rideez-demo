@@ -348,6 +348,40 @@ main{padding-bottom:110px}
 .slogan{flex:1;display:grid;place-items:center;text-align:center;padding:10px 28px;font:italic 500 17px/1.4 Poppins,system-ui,sans-serif;color:var(--side);min-height:70px}
 main.homefull{display:flex;flex-direction:column;min-height:calc(100vh - 58px);box-sizing:border-box}
 main.homefull .slogan{flex:1;min-height:80px}
+
+/* digital key: dock and sheet */
+.kdock{position:fixed;left:0;right:0;bottom:0;z-index:19;background:var(--slate);color:#fff;border-radius:18px 18px 0 0;padding:6px 16px 12px;touch-action:none;cursor:grab;user-select:none;box-shadow:0 -6px 18px rgba(0,0,0,.18);transition:transform .2s}
+.kgrip{display:block;width:44px;height:5px;border-radius:9px;background:var(--lime);margin:2px auto 8px}
+.kdl{display:flex;align-items:center;justify-content:center;gap:9px;font:600 15px Poppins;color:var(--lime)}
+.kdl span:nth-child(2){color:#fff}
+.kup{display:inline-flex;transform:rotate(180deg);animation:kbob 1.4s ease-in-out infinite}
+@keyframes kbob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+main:has(+.kdock.wt){padding-bottom:150px}
+.ksh{position:fixed;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;padding:6px 20px 26px;touch-action:none;user-select:none;overflow:hidden}
+.ksh.anim{animation:kin .38s cubic-bezier(.2,.85,.25,1)}
+@keyframes kin{from{transform:translateY(100%)}to{transform:none}}
+.ktop{text-align:center;padding:4px 0 6px;cursor:grab}
+.ktop .kgrip{background:#C9CFD3}
+.kcar{display:flex;align-items:center;gap:14px;margin:14px 0 16px}
+.kcar img{width:112px;height:72px;object-fit:cover;border-radius:12px;flex:none}
+.kname{font:700 18px Poppins;line-height:1.2}
+.kconn{display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px Poppins;color:var(--green);background:#EEF6D6;border-radius:12px;padding:12px}
+.kcbtn{min-height:58px;font-size:16.5px}
+.kstate{text-align:center;margin:auto 0 0}
+.kstate .kst{font:700 28px Poppins}
+.kstate.off{opacity:.45}
+.kbtns{display:flex;justify-content:space-around;margin:22px 0 auto;padding-top:8px}
+.kb{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 15px Poppins}
+.kround{position:relative;width:128px;height:128px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.22);transition:transform .15s,opacity .2s;-webkit-touch-callout:none;touch-action:none}
+.kround.lock{background:#FF3108}
+.kround.unlock{background:#121518}
+.kround:disabled{opacity:.28;box-shadow:none}
+.kround:not(:disabled):active,.kround.holding{transform:scale(.95)}
+.kring{position:absolute;inset:-9px;width:146px;height:146px;transform:rotate(-90deg);pointer-events:none}
+.kring circle{fill:none;stroke:var(--lime);stroke-width:7;stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:352}
+.kround.holding .kring circle{transition:stroke-dashoffset 1s linear;stroke-dashoffset:0}
+.kround.done .kring circle{stroke-dashoffset:0}
+.kround .spin{width:34px;height:34px;border-width:4px}
 </style>
 </head>
 <body>
@@ -791,12 +825,14 @@ function vDamage(){
 }
 function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
-  return `<main style="padding-top:14px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
+  return `<main style="padding-top:14px;padding-bottom:110px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
+  <p style="margin:8px 0 0;font:600 17px Poppins">Drive safely, ${esc(ME.first)}</p>
   <div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
   <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>
   <p class="small dim" style="margin:12px 0 0">A few things to remember:</p>
   <ul><li>Return the vehicle by ${esc(DT(b.rd,b.rt))} with at least a quarter tank of fuel.</li><li>Leave it clean, with all rubbish removed.</li><li>Always lock the vehicle when you leave it unattended.</li></ul>
-  <div class="btns"><button class="btn" data-go="#home">Continue</button></div></div></main>`;
+  <div class="notice n-info" style="text-align:left;margin-top:12px">${I('key',22)}<div><b>To issue your digital key, please now swipe up.</b></div></div>
+  <div class="btns"><button class="btn sec2" data-go="#home">Continue to my booking</button></div></div></main>`+keyDock(false);
 }
 
 /* ---------- active booking ---------- */
@@ -807,23 +843,65 @@ function vActive(){
    ${bookingCard(b)}
    ${b.rider==='accepted'?rideshareCard(b):''}
    <div class="sec">Keyless entry</div>
-   <div class="card"><div class="row" style="align-items:flex-start">${I('bt',24)}<p style="margin:0;font-size:14px">Your vehicle is equipped with keyless entry that is controlled from your mobile phone. Please make sure your Bluetooth is on. When you are within 30 metres of the vehicle, connect to it by pressing Connect.</p></div>
-    <div class="tel" style="margin-top:10px;padding-bottom:0">${I('signal',24)}<div style="flex:1"><div class="tl">Connection</div><div class="b7" style="color:${b.connected?'var(--green)':'var(--dim)'}">${b.connected?'Connected':busy==='connect'?'Connecting…':'Not connected'}</div></div>${b.connected?`<button class="btn sm" data-go="#keys">${I('unlock',16)}Lock and unlock</button>`:`<button class="btn sm" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>':I('bt',16)}Connect</button>`}</div></div>
-   <p class="small dim" style="text-align:center;margin:12px 4px 0">To end your booking, tap the booking card above.</p>
-  </main>`+tabs('home');
-}
-function vKeys(){
-  const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}if(!b.connected){go('#home');return ''}
-  const v=VEH(b.vk),L=b.locked,last=[...b.events].reverse().find(e=>e.action==='lock'||e.action==='unlock'),T=b.tel;
-  return topBar('Lock and unlock',true)+`<main>${b.banner?`<div class="banner">${I('check',18,2.6)}<span>${esc(b.banner)}</span><button data-a="closeBanner" aria-label="Dismiss">${I('x',16)}</button></div>`:''}
-   <div class="card" style="padding:12px 14px"><div class="row">${vimg(v)}<div style="min-width:0;flex:1"><div class="b7">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span><div class="stat" style="color:var(--green);margin-top:6px;font-size:12.5px"><i style="background:var(--greenl)"></i>Keyless connected</div></div></div></div>
-   <div class="card" id="lockCard"><div class="lk"><span class="ic ${L?'locked':'unlocked'}">${I(L?'lock':'unlock',24)}</span><div style="min-width:0"><div class="st">${busy==='lock'?'Locking…':busy==='unlock'?'Unlocking…':L?'Locked':'Unlocked'}</div><div class="sub">${busy?'Sending the command to the vehicle':last?`${last.action==='lock'?'Locked':'Unlocked'} at ${esc(hm(last.at))} by you`:'Ready'}</div></div></div>
-    <div class="btns two"><button class="btn" data-a="unlock" ${busy||!L?'disabled':''}>${busy==='unlock'?'<span class="spin"></span>':I('unlock',20)}Unlock</button><button class="btn dark" data-a="lock" ${busy||L?'disabled':''}>${busy==='lock'?'<span class="spin"></span>':I('lock',20)}Lock</button></div></div>
+   <div class="card"><div class="row" style="align-items:flex-start">${I('bt',24)}<p style="margin:0;font-size:14px">Your vehicle is equipped with keyless entry that is controlled from your mobile phone. Please make sure your Bluetooth is on. When you are within 30 metres of the vehicle, open your digital key and press Connect.</p></div>
+    <div class="tel" style="margin-top:10px;padding-bottom:0">${I('signal',24)}<div style="flex:1"><div class="tl">Digital key</div><div class="b7" style="color:${b.connected?'var(--green)':'var(--dim)'}">${b.connected?(b.locked?'Connected · locked':'Connected · unlocked'):'Not connected'}</div></div></div>
+    <p class="small b7" style="margin:10px 0 0">Swipe up from the bar below to open your digital key.</p></div>
    <div class="sec">Vehicle telemetry</div>
    <div class="card" id="telCard">${telHtml(b)}</div>
-   <div class="btns"><button class="btn sec2" data-go="#home">Back to booking</button></div>
-  </main>`+tabs('home');
+   <p class="small dim" style="text-align:center;margin:12px 4px 0">To end your booking, tap the booking card above.</p>
+  </main>`+keyDock(true)+tabs('home');
 }
+function keyDock(withTabs){return `<div class="kdock${withTabs?' wt':''}" id="kdock" role="button" aria-label="Swipe up for your digital key"><span class="kgrip"></span><div class="kdl">${I('key',20,2.2)}<span>Swipe up for your digital key</span><span class="kup">${I('down',18,2.4)}</span></div></div>`}
+function vKeys(){
+  const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
+  const v=VEH(b.vk),L=b.locked,C=b.connected,last=[...b.events].reverse().find(e=>e.action==='lock'||e.action==='unlock');
+  const anim=KEYANIM;KEYANIM=false;
+  return `<div class="ksh${anim?' anim':''}" id="ksh">
+   <div class="ktop" id="kgrab"><span class="kgrip"></span><div class="small dim">Swipe down to return to your booking</div></div>
+   <div class="kcar"><img src="${v.photo}" alt=""><div><div class="kname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
+   ${C?`<div class="kconn on">${I('bt',18,2.2)}Connected</div>`:`<button class="btn dark kcbtn" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',20)+'Connect to vehicle'}</button><p class="small dim" style="text-align:center;margin:6px 10px 0">Bluetooth on, within 30 metres of the vehicle.</p>`}
+   <div class="kstate ${C?'':'off'}"><div class="kst">${busy==='lock'?'Locking…':busy==='unlock'?'Unlocking…':L?'Locked':'Unlocked'}</div><div class="small dim">${busy==='lock'||busy==='unlock'?'Sending the command to the vehicle':last?`${last.action==='lock'?'Locked':'Unlocked'} at ${esc(hm(last.at))}`:C?'Ready':'Connect to use your key'}</div></div>
+   <div class="kbtns">
+    <div class="kb"><button class="kround lock" data-a="lock" ${!C||busy||L?'disabled':''} aria-label="Lock">${busy==='lock'?'<span class="spin"></span>':I('lock',46,2)}</button><span>Lock</span></div>
+    <div class="kb"><button class="kround unlock" id="holdUnlock" ${!C||busy||!L?'disabled':''} aria-label="Press and hold to unlock"><svg class="kring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg>${busy==='unlock'?'<span class="spin"></span>':I('unlock',46,2)}</button><span id="holdTxt">Hold to unlock</span></div>
+   </div>
+  </div>`;
+}
+/* ---------- key sheet: swipe, hold and sound ---------- */
+let KEYANIM=false,KEYFROM='#home',HOLD=null,ACX=null;
+function actx(){try{if(!ACX)ACX=new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}return ACX}
+addEventListener('pointerdown',actx,true);
+function tone(c,t,f,d,g,type){const o=c.createOscillator(),a=c.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(c.destination);o.start(t);o.stop(t+d+.03)}
+function hiss(c,t,d,g,fq,q){const n=Math.floor(c.sampleRate*d),bf=c.createBuffer(1,n,c.sampleRate),x=bf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),f=c.createBiquadFilter(),a=c.createGain();s.buffer=bf;f.type='bandpass';f.frequency.value=fq;f.Q.value=q||1.2;a.gain.value=g;s.connect(f).connect(a).connect(c.destination);s.start(t)}
+function sfx(kind){const c=actx();if(!c)return;const t=c.currentTime+.02;
+  if(kind==='keys'){for(let i=0;i<9;i++){const at=t+i*.05+Math.random()*.035,f=2300+Math.random()*2900,g=.05+Math.random()*.05;tone(c,at,f,.22,g);tone(c,at,f*2.76,.12,g*.6);tone(c,at,f*5.4,.07,g*.35);hiss(c,at,.02,.18,7000,2)}}
+  if(kind==='unlock'){hiss(c,t,.06,1.2,900,1);tone(c,t,120,.09,.5,'triangle');hiss(c,t+.11,.035,1,2600,1.5);tone(c,t+.11,420,.04,.2,'square');try{navigator.vibrate&&navigator.vibrate([25,60,25])}catch(e){}}}
+function openKeys(){if(!S.bk||S.bk.status!=='active')return;KEYFROM='#'+route();KEYANIM=true;sfx('keys');go('#keys')}
+function closeKeys(){const k=document.getElementById('ksh');if(!k){go(KEYFROM);return}k.style.transition='transform .28s ease-in';k.style.transform='translateY(100%)';setTimeout(()=>go(KEYFROM==='#keys'?'#home':KEYFROM),270)}
+function placeDock(){const d=document.getElementById('kdock');if(!d)return;const t=document.querySelector('.tabs');d.style.bottom=(d.classList.contains('wt')&&t?t.offsetHeight:0)+'px'}
+let DRAG=null;
+document.addEventListener('pointerdown',e=>{
+  const dock=e.target.closest('#kdock');
+  if(dock){DRAG={k:'dock',y:e.clientY,el:dock};dock.setPointerCapture&&dock.setPointerCapture(e.pointerId);return}
+  const hb=e.target.closest('#holdUnlock');
+  if(hb&&!hb.disabled){e.preventDefault();hb.classList.add('holding');const tx=document.getElementById('holdTxt');if(tx)tx.textContent='Keep holding…';
+    HOLD=setTimeout(()=>{HOLD=null;hb.classList.remove('holding');hb.classList.add('done');cmd('unlock')},1000);return}
+  const sh=e.target.closest('#ksh');
+  if(sh&&!e.target.closest('button')){DRAG={k:'sheet',y:e.clientY,el:sh,dy:0};sh.style.transition='none';sh.setPointerCapture&&sh.setPointerCapture(e.pointerId)}
+});
+document.addEventListener('pointermove',e=>{
+  if(!DRAG)return;const dy=e.clientY-DRAG.y;
+  if(DRAG.k==='dock'){DRAG.el.style.transform=`translateY(${Math.min(0,Math.max(-60,dy))}px)`;if(dy<-45){DRAG=null;openKeys()}}
+  else{DRAG.dy=Math.max(0,dy);DRAG.el.style.transform=`translateY(${DRAG.dy}px)`}
+});
+function endPointer(e){
+  if(HOLD){clearTimeout(HOLD);HOLD=null;const hb=document.getElementById('holdUnlock');if(hb)hb.classList.remove('holding');const tx=document.getElementById('holdTxt');if(tx)tx.textContent='Press and hold';}
+  if(!DRAG)return;const d=DRAG;DRAG=null;
+  if(d.k==='dock'){d.el.style.transform='';if(Math.abs(e.clientY-d.y)<8)openKeys();return}
+  if(d.dy>90){closeKeys()}else{d.el.style.transition='transform .2s ease-out';d.el.style.transform=''}
+}
+document.addEventListener('pointerup',endPointer);document.addEventListener('pointercancel',endPointer);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#holdUnlock'))e.preventDefault()});
 function telHtml(b){
   const T=b.tel;
   return `<div class="tel">${I('fuel',22)}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="tl">Fuel level</span><b class="small">${Math.round(T.fuel)}%</b></div><div class="bar2"><i style="width:${T.fuel}%"></i></div></div></div>
@@ -961,7 +1039,7 @@ function render(){
   app.innerHTML=h+modal();
   scrollTo(0,same?y:0);
   if(SCROLL==='bottom'&&r==='book'){SCROLL=null;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
-  initWheels();
+  initWheels();placeDock();
   if(r==='sites')drawSites();
   if(r==='locate'&&GEO&&GEO.state==='done')mkMap('map',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
   if(r==='locate'&&!GEO)startGeo();
@@ -979,9 +1057,9 @@ function cmd(action){
   if(busy)return Promise.resolve(false);
   busy=action;render();
   return new Promise(res=>setTimeout(()=>{busy=null;const b=S.bk;
-    if(action==='connect'){b.connected=true;log('connect');b.banner='Keyless entry connected';save();go('#keys');res(true);return}
+    if(action==='connect'){b.connected=true;log('connect');b.banner='Keyless entry connected';save();render();res(true);return}
     b.locked=action==='lock';if(!b.locked)b.unlockAt=Date.now();log(action);b.banner=action==='lock'?'Vehicle successfully locked':'Vehicle successfully unlocked';
-    if(action==='unlock'&&!b.firstUnlock){b.firstUnlock=true;MODAL='drive'}
+    if(action==='unlock'){b.firstUnlock=true;sfx('unlock')}
     save();render();res(true)},1400));
 }
 function bookErr(){
