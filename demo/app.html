@@ -400,6 +400,9 @@ main:has(+.kdock.wt){padding-bottom:150px}
 .kbig.done .kring circle{stroke-dashoffset:0}
 .kbig .spin{width:44px;height:44px;border-width:4px}
 .klbl{font:600 16px Poppins}
+.rsheet{min-height:100vh;background:var(--bg)}
+.rsheet.ranim{animation:rin .36s cubic-bezier(.2,.85,.25,1)}
+@keyframes rin{from{transform:translateY(-100%)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -901,10 +904,14 @@ function closeKeys(){const k=document.getElementById('ksh');if(!k){go(KEYFROM);r
 const RET_ROUTES=['home','trips','reports','me'];
 function retPull(){return `<div class="rpull" id="rpull" role="button" aria-label="Return vehicle: swipe down to finish your booking"><div class="rpl">${I('flag',19,2.2)}<span>Return vehicle</span><span class="rdn">${I('down',18,2.4)}</span></div><span class="kgrip"></span></div>`}
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
-function goReturn(){if(!S.bk||S.bk.status!=='active')return;MODAL=null;S.bk.banner=null;save();go('#final')}
+let RETANIM=false,RETFROM='#home';
+function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.banner=null;save();go('#final')}
+function closeReturn(){const r=document.getElementById('rsheet'),bk=document.getElementById('rback');const to=RETFROM==='#final'?'#home':RETFROM;if(!r){go(to);return}scrollTo(0,0);r.style.transition='transform .28s ease-in';r.style.transform='translateY(-100%)';if(bk)bk.style.opacity='0';setTimeout(()=>go(to),270)}
 function placeDock(){const d=document.getElementById('kdock');if(!d)return;const t=document.querySelector('.tabs');d.style.bottom=(d.classList.contains('wt')&&t?t.offsetHeight:0)+'px'}
 let DRAG=null;
 document.addEventListener('pointerdown',e=>{
+  const rb=e.target.closest('#rback');
+  if(rb){DRAG={k:'rback',y:e.clientY,el:rb};rb.setPointerCapture&&rb.setPointerCapture(e.pointerId);return}
   const rp=e.target.closest('#rpull');
   if(rp){DRAG={k:'pull',y:e.clientY,el:rp};rp.setPointerCapture&&rp.setPointerCapture(e.pointerId);return}
   const dock=e.target.closest('#kdock');
@@ -918,6 +925,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
   if(!DRAG)return;const dy=e.clientY-DRAG.y;
   if(DRAG.k==='dock'){DRAG.el.style.transform=`translateY(${Math.min(0,Math.max(-60,dy))}px)`;if(dy<-45){DRAG=null;openKeys()}}
+  else if(DRAG.k==='rback'){DRAG.el.style.transform=`translateY(${Math.min(0,Math.max(-60,dy))}px)`;if(dy<-45){DRAG=null;closeReturn()}}
   else if(DRAG.k==='pull'){DRAG.el.style.paddingTop=(8+Math.max(0,Math.min(70,dy)))+'px';if(dy>60){DRAG=null;goReturn()}}
   else{DRAG.dy=Math.max(0,dy);DRAG.el.style.transform=`translateY(${DRAG.dy}px)`}
 });
@@ -925,6 +933,7 @@ function endPointer(e){
   if(HOLD){clearTimeout(HOLD);HOLD=null;const hb=document.getElementById('holdUnlock');if(hb)hb.classList.remove('holding');const tx=document.getElementById('holdTxt');if(tx)tx.textContent='Press and hold to unlock';}
   if(!DRAG)return;const d=DRAG;DRAG=null;
   if(d.k==='dock'){d.el.style.transform='';if(Math.abs(e.clientY-d.y)<8)openKeys();return}
+  if(d.k==='rback'){d.el.style.transform='';if(Math.abs(e.clientY-d.y)<8)closeReturn();return}
   if(d.k==='pull'){d.el.style.paddingTop='';if(Math.abs(e.clientY-d.y)<8)goReturn();return}
   if(d.dy>90){closeKeys()}else{d.el.style.transition='transform .2s ease-out';d.el.style.transform=''}
 }
@@ -952,7 +961,8 @@ setInterval(()=>{
 function vFinal(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   const all=RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.odo&&b.rc.park;
-  return topBar('Final steps',true)+`<main>
+  const anim=RETANIM;RETANIM=false;
+  return `<div class="rsheet${anim?' ranim':''}" id="rsheet">`+topBar('Final steps',false)+`<main style="padding-bottom:120px">
   <h2 style="font-size:19px;margin:4px 2px 4px">Before you leave the vehicle</h2>
   <p class="small dim" style="margin:0 2px 12px">Please check:</p>
   <div class="card">${RETURN_CHECKS.map(c=>`<label class="cbx"><input type="checkbox" data-rc="${c.k}" ${b.rc[c.k]?'checked':''}><span style="flex:1">${esc(c.t)}</span></label>`).join('')}</div>
@@ -962,7 +972,7 @@ function vFinal(){
   <div class="err" id="rErr"></div>
   <button class="btn dark" data-a="lockEnd" ${!all||busy?'disabled':''}>${busy==='lock'?'<span class="spin"></span>Locking…':`${I('lock',20)}Lock`}</button>
   <p class="small dim" style="text-align:center;margin:10px 6px 0">${all?'Ending the booking locks the vehicle. You will not be able to unlock it again from this booking.':'Tick every check and fetch the odometer and location to continue.'}</p>
-  </main>`;
+  </main></div><div class="kdock" id="rback" role="button" aria-label="Back to my booking: swipe up"><span class="kgrip"></span><div class="kdl">${I('back',20,2.2)}<span>Back to my booking</span><span class="kup">${I('down',18,2.4)}</span></div></div>`;
 }
 function vPostQ(){
   if(!S.bk||S.bk.status!=='ending'){go('#home');return ''}
