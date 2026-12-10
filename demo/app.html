@@ -657,6 +657,8 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .ruclic img{width:100%;border-radius:10px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .rucph{height:120px;border:1.5px dashed #C9CFD3;border-radius:10px;display:grid;place-items:center;color:var(--dim);font-size:14px}
 .ruclic{margin-bottom:10px}
+.rucline{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:600;color:var(--green)}
+.rucline.low{color:#B34700}
 </style>
 </head>
 <body>
@@ -724,7 +726,12 @@ const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.p
   licence:{number:'BK123456',version:'671',cls:'Class 1 (Full) · Car licence',issued:'2022-05-01',expires:'2032-05-01',dob:'1969-03-21'}};
 const ORG='Demo Company';
 /* road user charges (demo): end distance is the licence's odometer limit; image to be replaced with the mock licence */
-const RUC={vk:'a',licence:'RUC-0004 1182',weight:'Light vehicle (type 1)',endKm:50000,img:'img/ruc-licence.jpg'};
+const RUC={vk:'a',licence:'RUC-0004 1182',weight:'Light vehicle (type 1)',endKm:50000,img:''};
+/* each vehicle's RUC licence end distance (demo): ZHT209 has only 300 km left so the trip warning can be shown */
+const RUCS={a:{licence:'RUC-0004 1182',endKm:50000},b:{licence:'RUC-0004 0957',endKm:36000},c:{licence:'RUC-0004 1310',endKm:53206}};
+const rucLeft=v=>RUCS[v.k].endKm-Math.round(v.odo);
+const rucLine=v=>{const l=rucLeft(v);return `<div class="rucline ${l<2000?'low':''}">${I('odo',15)}RUC: ${nf(l)} km remaining</div>`};
+let RUCWARN=null;
 const SITES=[
  {id:'ell',name:'Ellerslie office',short:'Ellerslie office',address:'Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
  {id:'man',name:'Manukau office',short:'Manukau office',address:'Manukau City, Auckland 2104',lat:-36.99077,lng:174.8764},
@@ -1113,7 +1120,7 @@ function vResults(){
   const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}
   return topBar('Select vehicle',true)+`<main>
   <p class="small dim" style="margin:2px 4px 10px"><b style="color:var(--slate)">${VEH_TPL.length} vehicles</b> at ${esc(site.name)}<br>${esc(DT(s.pd,s.pt))} → ${esc(DT(rdOf(s),s.rt))}</p>
-  ${VEH_TPL.map(v=>`<div class="card"><div class="vc">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${keyLine(S.search.access)}
+  ${VEH_TPL.map(v=>`<div class="card"><div class="vc">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${rucLine(v)}${keyLine(S.search.access)}
    <div class="btns" style="margin-top:10px"><button class="btn sm dark" style="width:100%" data-a="bookVeh" data-id="${v.k}">Select this vehicle</button></div></div>`).join('')}
   </main>`;
 }
@@ -1123,7 +1130,7 @@ function vBest(){
   <p class="small dim" style="margin:2px 4px 10px">Best match for your trip from ${esc(site.short)}.</p>
   <div class="card best"><div class="pic"><img src="${v.photo}" alt="${esc(v.name)}"></div>
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="vname">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div></div><span class="rego">${esc(v.rego)}</span></div>
-   ${fuelBar(v.level)}${keyLine(S.search.access)}
+   ${fuelBar(v.level)}${rucLine(v)}${keyLine(S.search.access)}
    <div class="kv" style="margin-top:8px"><span class="k">Why this one</span><span class="v" style="font-weight:400">Highest fuel level at this site and free for your whole booking</span></div>
    <div class="kv"><span class="k">Pick up</span><span class="v" style="font-weight:400">${esc(site.name)}<br><span class="small dim">${esc(site.address)}</span></span></div></div>
   <div class="sec">Where the vehicle is now</div>
@@ -1464,13 +1471,13 @@ function vReports(){
   :`<div class="card empty">${I('warn',36,1.6)}<p style="margin:8px 0 0">No damage reports yet.<br>Reports you make during inspections appear here.</p></div>`}
   </main>`+tabs('reports');
 }
-function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),left=RUC.endKm-odo,pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
+function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),RL=RUCS[v.k],left=RL.endKm-odo,pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
   return `<div class="card"><div class="vc">${vimg(v)}<div><div class="b7">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
    <div class="lbl2" style="margin-top:12px">Current RUC licence</div>
-   <div class="ruclic"><img src="${RUC.img}" alt="Road user charges licence for ${esc(v.rego)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'rucph',textContent:'RUC licence copy goes here'}))"></div>
-   <div class="kv"><span class="k">Licence number</span><span class="v">${esc(RUC.licence)}</span></div>
+   <div class="ruclic">${RUC.img?`<img src="${RUC.img}" alt="Road user charges licence for ${esc(v.rego)}">`:`<div class="rucph">RUC licence copy goes here</div>`}</div>
+   <div class="kv"><span class="k">Licence number</span><span class="v">${esc(RL.licence)}</span></div>
    <div class="kv"><span class="k">Odometer reading</span><span class="v">${nf(odo)} km</span></div>
-   <div class="kv"><span class="k">End distance</span><span class="v">${nf(RUC.endKm)} km</span></div>
+   <div class="kv"><span class="k">End distance</span><span class="v">${nf(RL.endKm)} km</span></div>
    <div class="kv"><span class="k">Kilometres remaining</span><span class="v" style="color:${low?'#7A6A00':'var(--green)'}">${nf(left)} km</span></div>
    <div class="bar2" style="margin-top:6px"><i style="width:${pct}%;background:${low?'var(--amber)':'var(--green)'}"></i></div>
    ${low?`<p class="small" style="margin:8px 0 0;color:#7A6A00">Less than 1,000 km left on this licence. The fleet administrator has been told (demo).</p>`:''}</div>`}
@@ -1493,6 +1500,11 @@ function vMe(){
   <button class="resetlink" data-a="reset">Reset demo</button></main>`+tabs('me');
 }
 function modal(){
+  if(MODAL==='ruc'&&RUCWARN){const w=RUCWARN;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FDE3DC;color:#C62A05">${I('warn',32,2.2)}</div>
+   <h2 style="font-size:20px">RUC licence warning</h2>
+   <p style="margin:8px 0 0;font-weight:600">Trip exceeding RUC licence kilometres remaining. Please contact your administrator.</p>
+   <div style="text-align:left;margin-top:12px"><div class="kv"><span class="k">Vehicle</span><span class="v">${esc(w.v.name)} · ${esc(w.v.rego)}</span></div><div class="kv"><span class="k">Trip distance</span><span class="v">${nf(Math.round(w.km))} km</span></div><div class="kv"><span class="k">RUC remaining</span><span class="v" style="color:#C62A05">${nf(w.left)} km</span></div></div>
+   <div class="btns two"><button class="btn" data-a="rucMail">${I('mail',18)}Contact administrator</button><button class="btn" data-a="rucOther">Choose another vehicle</button></div></div></div>`}
   if(MODAL==='pending')return `<div class="modal"><div class="in kintro" style="text-align:center"><div class="pulse" style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FFF6CC;color:#7A6A00">${I('clock',30,2.2)}</div>
    <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
    <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
@@ -1549,6 +1561,7 @@ function nextEls(){
   if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
+  if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
   if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
   if(r==='book')return Q('[data-a=forWho]');
@@ -1696,7 +1709,10 @@ document.addEventListener('click',async e=>{
   if(a==='toSummary'){const er=bookErr();if(er){document.getElementById('bkErr').textContent=er;return}go('#summary');return}
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!s.site||!s.dest){go('#when');return}
-    const rd=repDates(),v=VEH(b.dataset.id);S.seq++;
+    const rd=repDates(),v=VEH(b.dataset.id);
+    {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
+     if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
+    S.seq++;
     S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
@@ -1718,6 +1734,8 @@ document.addEventListener('click',async e=>{
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
     {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted (demo).');return}
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
+  if(a==='rucMail'){MODAL=null;go('#mail');return}
+  if(a==='rucOther'){MODAL=null;go('#results');return}
   if(a==='finishInspect'){if(!S.bk||!S.bk.approved)return;startTrip();return}
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
   if(a==='preNone'){const B=S.bk;if(!B.damage.some(d=>d.ctx==='pre'))B.noDamage=true;B.preDone=true;MODAL=null;save();if(B.access==='keys')go('#home');else render();toast('Pre-start check saved. Drive safely.');return}
