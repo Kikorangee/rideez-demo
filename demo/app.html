@@ -465,6 +465,23 @@ select.lmsel{margin-top:6px;background-color:var(--lime);border-color:var(--lime
 .fdmg h3{font:700 22px Poppins;margin:4px 0 0}
 .fdmg .btn{min-height:56px;font-size:18px}
 .fdmg .btn.red.on{box-shadow:0 0 0 3px var(--slate)}
+
+/* driver score */
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 16px 18px}
+.sring{width:190px;height:190px;transform:rotate(-90deg)}
+.sring circle{fill:none;stroke-width:16;stroke-linecap:round}
+.sring .trk{stroke:var(--line)}
+.sring .val{transition:stroke-dashoffset .8s}
+.snum{position:absolute;top:20px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.snum b{font:700 62px/1 Poppins}
+.snum span{font-size:13px;color:var(--dim);margin-top:4px}
+.sword{font:700 18px Poppins;margin-top:8px}
+.sbar{padding:10px 0;border-top:1px solid var(--bg)}
+.sbar:first-of-type{border-top:0}
+.strack{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.strack i{display:block;height:100%;border-radius:6px}
+.smini{width:42px;height:42px;border-radius:50%;border:4px solid;display:grid;place-items:center;font:700 15px Poppins;flex:none}
+.tabs button{font-size:10px}
 </style>
 </head>
 <body>
@@ -477,6 +494,7 @@ const ADMIN_PHONE='080093235338';          /* 0800 WEBFLEET */
 const ADMIN_PHONE_SHOWN='0800 WEBFLEET';
 /* ==================== */
 const P={
+  gauge:'<path d="M3.5 17.5a9 9 0 1 1 17 0"/><path d="M12 13.5l4.2-4.2"/><circle cx="12" cy="14" r="1.4"/>',
 car:'<path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/><rect x="3" y="13" width="18" height="5" rx="1.5"/><path d="M6 18v2M18 18v2"/>',
 home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
 warn:'<path d="M12 4L21 19.5H3z"/><path d="M12 10v4"/><circle cx="12" cy="16.6" r=".6"/>',
@@ -628,7 +646,7 @@ function topBar(title,back){
   return `<header class="top">${back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="ttl">${esc(title)}</div>`:`<img class="logo" src="img/logo-slate.png" alt="ride-ez" style="height:26px"><div class="who small" style="line-height:1.2;color:#C9D1D6">${esc(ME.name)}<br><span style="color:var(--lime)">${esc(ORG)}</span></div>`}${helpBtns()}</header>`+countdown();
 }
 function tabs(on){
-  const t=[['home','home','Home'],['trips','car','My trips'],['reports','warn','Damage reports'],['me','user','Account']];
+  const t=[['home','home','Home'],['trips','car','My trips'],['score','gauge','Driver score'],['reports','warn','Damage reports'],['me','user','Account']];
   return `<nav class="tabs">${t.map(([k,ic,l])=>`<button class="${on===k?'on':''}" data-go="#${k}">${I(ic,21,1.9)}${l}</button>`).join('')}</nav>`;
 }
 const vimg=v=>`<div class="vimg"><img class="ph" src="${v.photo}" alt=""></div>`;
@@ -1003,7 +1021,7 @@ function sfx(kind){const c=actx();if(!c)return;const t=c.currentTime+.02;
   if(kind==='unlock'){hiss(c,t,.06,1.2,900,1);tone(c,t,120,.09,.5,'triangle');hiss(c,t+.11,.035,1,2600,1.5);tone(c,t+.11,420,.04,.2,'square');try{navigator.vibrate&&navigator.vibrate([25,60,25])}catch(e){}}}
 function openKeys(){if(!S.bk||S.bk.status!=='active')return;KEYFROM='#'+route();KEYANIM=true;sfx('keys');go('#keys')}
 function closeKeys(){const k=document.getElementById('ksh');if(!k){go(KEYFROM);return}k.style.transition='transform .28s ease-in';k.style.transform='translateY(100%)';setTimeout(()=>go(['#keys','#started'].includes(KEYFROM)?'#home':KEYFROM),270)}
-const RET_ROUTES=['home','trips','reports','me'];
+const RET_ROUTES=['home','trips','score','reports','me'];
 function retPull(){return `<div class="rpull" id="rpull" role="button" aria-label="Return vehicle: swipe down to finish your booking"><div class="rpl">${I('flag',19,2.2)}<span>Return vehicle</span><span class="rdn">${I('down',18,2.4)}</span></div><span class="kgrip"></span></div>`}
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
 let RETANIM=false,RETFROM='#home',ENDING=false;
@@ -1062,6 +1080,8 @@ setInterval(()=>{
   const b=S.bk;if(!b||b.status!=='active'||!b.tel)return;const T=b.tel,now=Date.now();
   if(!b.locked&&b.unlockAt){const t=(now-b.unlockAt)/1000;T.ign=t>6;T.moving=t>12;T.speed=T.moving?[38,46,52,50,44,60,56][Math.floor(t/5)%7]:0}else{T.ign=false;T.moving=false;T.speed=0}
   if(T.moving){T.odo+=T.speed/3600*3;T.fuel=Math.max(5,T.fuel-0.02)}
+  if(T.moving&&T.speed>SPEED_LIMIT&&!b.overNow){b.overNow=true;b.speedEv=(b.speedEv||0)+1}else if(!(T.moving&&T.speed>SPEED_LIMIT))b.overNow=false;
+  if(T.moving&&!b.beltChecked){b.beltChecked=true;b.beltEv=b.no%2===0?1:0}
   T.at=now;save();
   const el=document.getElementById('telCard');if(el)el.innerHTML=telHtml(b);
 },3000);
@@ -1148,6 +1168,24 @@ function vTrip(no){
   <div class="card">${b.events.length?[...b.events].reverse().map(e=>{const[ic,t]=EVL[e.action]||['clock',e.action];return `<div class="ev"><span class="t">${esc(hm(e.at))}</span>${I(ic,18)}<div style="flex:1"><b>${esc(t)}</b>${e.note?`<div class="small dim">${esc(e.note)}</div>`:''}</div></div>`}).join(''):'<p class="dim" style="margin:0">No activity yet.</p>'}</div>
   </main>`+tabs('trips');
 }
+function scoreCol(v){return v>=85?'var(--green)':v>=70?'#C98A00':'var(--red)'}
+function scoreWord(v){return v>=85?'Excellent':v>=70?'Good':'Needs work'}
+function vScore(){
+  const b=S.history.find(x=>x.score);
+  if(!b)return topBar()+`<main><h2 style="font-size:21px;margin:4px 2px 12px">Driver score</h2><div class="card empty">${I('gauge',40,1.8)}<p style="margin:8px 0 0">Complete a trip to see your driver score.</p></div></main>`+tabs('score');
+  const sc=b.score,v=sc.total,C=2*Math.PI*78,col=scoreCol(v),p=sc.parts;
+  const rows=[['speed','Speeding',sc.sp?`${sc.sp} time${sc.sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding'],['belt','Seatbelt use',sc.be?`${sc.be} seatbelt alert${sc.be===1?'':'s'}`:'No seatbelt alerts'],['checks','Return checks',`${sc.ticked} of ${RETURN_CHECKS.length} boxes ticked`],['time','On time',sc.late>5?`Returned ${durTxt(sc.late)} late`:sc.late<0?`Returned ${durTxt(-sc.late)} early`:'Returned on time']];
+  const earlier=S.history.filter(x=>x.score&&x!==b);
+  return topBar()+`<main><h2 style="font-size:21px;margin:4px 2px 2px">Driver score</h2><p class="small dim" style="margin:0 2px 12px">Your last trip · booking #${b.no} · ${esc(dshort(ymd(new Date(b.inAt))))}</p>
+  <div class="card scard"><svg viewBox="0 0 180 180" class="sring"><circle cx="90" cy="90" r="78" class="trk"/><circle cx="90" cy="90" r="78" class="val" style="stroke:${col};stroke-dasharray:${C};stroke-dashoffset:${C*(1-v/100)}"/></svg>
+   <div class="snum"><b style="color:${col}">${v}</b><span>out of 100</span></div>
+   <div class="sword" style="color:${col}">${scoreWord(v)}</div></div>
+  <div class="card"><div class="lbl2" style="margin-bottom:6px">How your score is made up</div>
+   ${rows.map(([k,l,d])=>`<div class="sbar"><div class="row" style="justify-content:space-between"><b>${l}</b><b style="color:${scoreCol(p[k])}">${p[k]}</b></div><div class="strack"><i style="width:${p[k]}%;background:${scoreCol(p[k])}"></i></div><div class="small dim">${esc(d)} · ${SCORE_W[k]}% of the score</div></div>`).join('')}</div>
+  ${earlier.length?`<div class="sec">Earlier trips</div><div class="card list">${earlier.map(x=>`<div class="item" style="cursor:default"><span class="smini" style="border-color:${scoreCol(x.score.total)};color:${scoreCol(x.score.total)}">${x.score.total}</span><div style="flex:1"><b>Booking #${x.no}</b><div class="small dim">${esc(dshort(ymd(new Date(x.inAt))))} · ${esc(VEH(x.vk).name)}</div></div></div>`).join('')}</div>`:''}
+  <p class="small dim" style="margin:12px 4px 0">Speeding and seatbelt alerts come from the vehicle through Webfleet (demo data).</p>
+  </main>`+tabs('score');
+}
 function vReports(){
   const all=S.reports;
   return topBar()+`<main><h2 style="font-size:19px;margin:4px 2px 10px">Damage reports</h2>
@@ -1188,7 +1226,7 @@ function render(){
   if(!S.signedIn){app.innerHTML=vLogin();return}
   if(r.startsWith('confirm-'))h=vConfirm(r.slice(8));
   else if(r.startsWith('trip-'))h=vTrip(r.slice(5));
-  else h=({home:vHome,book:vBook,when:vWhen,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,me:vMe}[r]||vHome)();
+  else h=({home:vHome,book:vBook,when:vWhen,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,me:vMe}[r]||vHome)();
   if(h==='')return;
   const same=LASTVIEW===r;LASTVIEW=r;const y=scrollY;
   app.innerHTML=h+modal();
@@ -1330,7 +1368,15 @@ async function endAndLock(){const B=S.bk;if(!B||B.status!=='active')return;
 function startTrip(){const B=S.bk;
   if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.status='blocked';save();go('#home');return}
   B.status='active';B.outAt=Date.now();B.outOdo=B.tel.odo;log('start');save();go('#started')}
-function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
+/* driver score for one trip, out of 100 (demo weighting) */
+const SPEED_LIMIT=50,SCORE_W={speed:30,belt:20,checks:25,time:25};
+function tripScore(b){
+  const sp=b.speedEv||0,be=b.beltEv||0,ticked=RETURN_CHECKS.filter(c=>b.rc[c.k]).length;
+  const late=Math.round((b.inAt-toDate(b.rd,b.rt).getTime())/60000);
+  const parts={speed:Math.max(0,100-15*sp),belt:Math.max(0,100-25*be),checks:Math.round(100*ticked/RETURN_CHECKS.length),time:late<=5?100:Math.max(0,100-Math.ceil((late-5)/5)*10)};
+  const total=Math.round(Object.keys(SCORE_W).reduce((a,k)=>a+parts[k]*SCORE_W[k],0)/100);
+  return {total,parts,sp,be,ticked,late}}
+function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
 addEventListener('hashchange',()=>{const r=route();if(['mail','dial'].includes(r)){if(!['mail','dial'].includes(LASTVIEW))PREV='#'+(LASTVIEW||'home')}else{MAILSENT=false;CALL=null}render()});
 render();
