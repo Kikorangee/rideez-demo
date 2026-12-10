@@ -517,6 +517,27 @@ select.lmsel{margin-top:6px;background-color:var(--lime);border-color:var(--lime
 select,select.lmsel{-webkit-appearance:none;appearance:none;background-color:var(--slate)!important;color:#fff!important;border-color:var(--slate)!important;font-weight:600;padding-right:40px!important;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important}
 select option{background:#fff;color:var(--slate)}
+
+/* every button box grey with white writing; a picked choice gets a yellow outline */
+.pick,.pick.dk,.pick.lm{background:var(--slate)!important;color:#fff!important;border:0!important}
+.pick .l,.pick.dk .l,.pick.lm .l{color:#C9D1D6!important}
+.pick .val,.pick.dk .val,.pick.lm .val,.pick .small{color:#fff!important}
+.pick.empty .val{color:#C9D1D6!important}
+.pick.bad,.pick.lm.bad{box-shadow:0 0 0 3px var(--red)!important}
+.ov .loc{background:var(--slate)!important;color:#fff!important;border-color:var(--slate)!important}
+.ov .loc .small,.ov .loc .dim{color:#C9D1D6!important}
+.ov .loc.on{box-shadow:0 0 0 3px var(--lime),0 4px 14px rgba(0,0,0,.18)!important}
+.ac.lmin input,.ac input{background:var(--slate)!important;color:#fff!important;border-color:var(--slate)!important}
+.ac.lmin input::placeholder,.ac input::placeholder{color:#C9D1D6!important;opacity:1}
+.sev button{background:var(--slate)!important;color:#fff!important;border-color:var(--slate)!important}
+.sev button .hint{color:#C9D1D6!important}
+.sev button.on.minor{box-shadow:0 0 0 3px var(--lime)!important}
+.sev button.on.unsafe{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.seg2 button{background:var(--slate);color:#fff;border-color:var(--slate)}
+.seg2 button.on{box-shadow:0 0 0 3px var(--lime)}
+.navbtn,.photo label{background:var(--slate)!important;color:#fff!important}
+.pick .l.kfrom{font:700 14px Poppins!important;letter-spacing:.5px;color:var(--lime)!important;text-transform:uppercase}
+.pick .l.kfrom+.val{font-size:17px}
 </style>
 </head>
 <body>
@@ -619,7 +640,7 @@ const vPos=(v,site)=>({lat:site.lat+v.off[0],lng:site.lng+v.off[1]});
 const KEY='rideez-driver-demo-v4';
 function roundNow(){const d=new Date();d.setSeconds(0,0);const m=d.getMinutes();d.setMinutes(Math.ceil(m/5)*5);return d}
 function freshSearch(){const p=roundNow();let r=new Date(p.getTime()+3*36e5);if(ymd(r)!==ymd(p))r=new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,55);
-  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
+  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
 const fresh=()=>({signedIn:false,search:freshSearch(),bk:null,history:[],reports:[],seq:348,routes:{},custom:{},lic:{}});
 let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
@@ -770,22 +791,23 @@ function pickerHtml(which){
   const today=ymd(new Date());
   const date=which==='p'?wheelCol('wD',[...Array(30)].map((_,i)=>{const d=addDays(today,i);return [d,i===0?'Today':i===1?'Tomorrow':dshort(d)]}),s.pd,'date')
     :wheelCol('wDr',[...Array(15)].map((_,i)=>{const d=addDays(s.pd,i);return [d,d===today?'Today':d===addDays(today,1)?'Tomorrow':dshort(d)]}),rdOf(s),'date');
-  return `<div class="wheels">${date}${wheelCol('wH'+which,H,String(hh%12||12))}${wheelCol('wM'+which,M,pad(Math.round(mm/5)*5%60))}${wheelCol('wA'+which,AP,hh<12?'am':'pm')}</div>`;
+  return `<div class="wheels">${date}${wheelCol('wH'+which,H,String(hh%12||12))}${wheelCol('wM'+which,M,pad(Math.floor(mm/5)*5%60))}${wheelCol('wA'+which,AP,hh<12?'am':'pm')}</div>`;
 }
 function initWheels(){
   document.querySelectorAll('[data-wheel]').forEach(w=>{
     const on=w.querySelector('.it.on')||w.querySelector('.it');const ih=30;
     const idx=[...w.querySelectorAll('.it')].indexOf(on);w.scrollTop=idx*ih;
-    let t=null;w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const its=[...w.querySelectorAll('.it')];const i=Math.max(0,Math.min(its.length-1,Math.round(w.scrollTop/ih)));its.forEach((x,j)=>x.classList.toggle('on',j===i));readWheels()},110)});
+    w.dataset.ready='';setTimeout(()=>{w.dataset.ready='1'},350);
+    let t=null;w.addEventListener('scroll',()=>{if(!w.dataset.ready)return;clearTimeout(t);t=setTimeout(()=>{const its=[...w.querySelectorAll('.it')];const i=Math.max(0,Math.min(its.length-1,Math.round(w.scrollTop/ih)));its.forEach((x,j)=>x.classList.toggle('on',j===i));readWheels()},110)});
     w.addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const i=[...w.querySelectorAll('.it')].indexOf(it);w.scrollTo({top:i*ih,behavior:'smooth'})});
   });
 }
 function readWheels(){
   const s=S.search,val=id=>{const w=document.getElementById(id);const it=w&&w.querySelector('.it.on');return it?it.dataset.v:null};
-  ['p','r'].forEach(k=>{const h=val('wH'+k);if(h==null)return;let H=+h%12;if(val('wA'+k)==='pm')H+=12;const t=`${pad(H)}:${val('wM'+k)}`;if(k==='p'){s.pt=t;const d=val('wD');if(d)s.pd=d}else{s.rt=t;const d=val('wDr');if(d)s.nights=Math.max(0,Math.round((toDate(d)-toDate(s.pd))/864e5))}});
+  ['p','r'].forEach(k=>{const h=val('wH'+k);if(h==null)return;let H=+h%12;if(val('wA'+k)==='pm')H+=12;const t=`${pad(H)}:${val('wM'+k)}`;if(k==='p'){const d=val('wD');if(t!==s.pt||(d&&d!==s.pd))s.ptNow=false;s.pt=t;if(d)s.pd=d}else{s.rt=t;const d=val('wDr');if(d)s.nights=Math.max(0,Math.round((toDate(d)-toDate(s.pd))/864e5))}});
   save();
   const lp=document.getElementById('lblP'),lr=document.getElementById('lblR');
-  if(lp)lp.textContent=DT(s.pd,s.pt);if(lr)lr.textContent=DT(rdOf(s),s.rt);
+  if(lp)lp.textContent=pickLabel(s);if(lr)lr.textContent=DT(rdOf(s),s.rt);
   const te=document.getElementById('timeErr');if(te){const m=timeErr();te.textContent=m;const rb=document.querySelector('[data-w="r"]');if(rb)rb.classList.toggle('bad',!!m)}
 }
 function repDates(){
@@ -812,8 +834,12 @@ function vBook(){
   </main>`+tabs('home');
 }
 /* keep the default pick-up time current: if the saved one has passed, move it to now (rounded up) and the return 3 hours later */
-function freshenTimes(){const s=S.search;if(toDate(s.pd,s.pt)>=new Date())return;
-  const f=freshSearch();s.pd=f.pd;s.pt=f.pt;if(toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt)){s.rt=f.rt;s.nights=0}save()}
+function freshenTimes(){const s=S.search;
+  if(s.ptNow===undefined)s.ptNow=true;
+  if(!s.ptNow&&toDate(s.pd,s.pt)>=new Date())return;
+  const n=new Date(),old=s.pd+' '+s.pt;s.ptNow=true;s.pd=ymd(n);s.pt=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  if(old!==s.pd+' '+s.pt&&toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt)){const f=freshSearch();s.rt=f.rt;s.nights=0}save()}
+const pickLabel=s=>s.ptNow?`Today · Now (${tlabel(s.pt)})`:DT(s.pd,s.pt);
 function timeErr(){const s=S.search;
   if(toDate(s.pd,s.pt)<new Date(Date.now()-15*60000))return 'The pick-up time is in the past.';
   if(toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt))return 'The return time must be after the pick-up time.';
@@ -823,15 +849,13 @@ function vWhen(){
   if(hasBk())return bkBlocked();
   if(!OPEN)freshenTimes();
   const s=S.search,rd=repDates(),te=timeErr();
-  return topBar('Book a vehicle',true)+`<main>${stepHead(2,'When do you need it?')}
+  return topBar('Book a vehicle',true)+`<main>${stepHead(2,'When')}
   <div class="card">
-   <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l">Pick-up date and time</div><div class="val" id="lblP">${esc(DT(s.pd,s.pt))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
-    <div class="whenq">When will you return it?</div>
-    <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l">Return date and time</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
+   <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l kfrom">From</div><div class="val" id="lblP">${esc(pickLabel(s))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
+    <div style="height:10px"></div>
+    <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
-   <div class="fs"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('moon',16)}Are you taking this vehicle overnight?</div>
-    <div class="seg2"><button class="${!s.nights?'on':''}" data-a="overnight" data-v="0">No, same day</button><button class="${s.nights?'on':''}" data-a="overnight" data-v="1">Yes, overnight</button></div>
-    ${s.nights?`<div class="stepper"><button data-a="nights" data-d="-1" aria-label="One night fewer">−</button><b>${s.nights}</b><span>night${s.nights===1?'':'s'} · back ${esc(dshort(rdOf(s)))}</span><button data-a="nights" data-d="1" aria-label="One more night" style="margin-left:auto">+</button></div><p class="hint" style="margin:6px 2px 0">Keep the vehicle somewhere secure overnight and lock it.</p>`:''}</div>
+${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnight booking: ${s.nights} night${s.nights===1?'':'s'}. Keep the vehicle somewhere secure overnight and lock it.</p>`:''}
    <div class="fs"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('repeat',16)}Is this a recurring booking?</div>
     <select id="bkRepeat">${REPEAT.map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
     ${s.repeat&&s.repeat!=='pick'?`<label class="f" style="margin:10px 0 0">Until<input type="date" id="bkUntil" min="${s.pd}" value="${esc(s.until)}"></label>`:''}
