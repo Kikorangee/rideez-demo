@@ -925,7 +925,7 @@ function vHome(){
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
     <div class="card">${healthHtml(b)}</div>
-    ${b.approved?'':`<div class="notice n-warn" style="margin-top:12px">${I('clock',20)}<div>Waiting for the fleet administrator to approve this booking. You can start once it is approved.</div></div>`}
+
     <div class="btns"><button class="btn" data-a="finishInspect" ${b.approved?'':'disabled'}>${I('key',20)}Start booking</button></div>`;
   }else if(b&&b.status==='blocked'){const v=VEH(b.vk);
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
