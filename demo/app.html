@@ -754,7 +754,7 @@ const mailHref=()=>{const b=S.bk,v=b&&VEH(b.vk);const sub=`Ride-EZ help${b?` · 
 const helpBtns=()=>`<button class="hb" data-go="#mail" title="Email the administrator" aria-label="Email the administrator">${I('mail',17)}</button><button class="hb call" data-go="#dial" title="Call for urgent help (${ADMIN_PHONE_SHOWN})" aria-label="Call for urgent help">${I('phone',17,2.2)}</button>`;
 /* return countdown: always shown during a booking; turns into a minute:second countdown in the last 30 minutes */
 function countdown(){
-  const b=S.bk;if(!b||!['active','ending'].includes(b.status))return '';
+  const b=S.bk;if(!b||!['active','ending'].includes(b.status)||route()==='started')return '';
   const due=toDate(b.rd,b.rt).getTime(),left=Math.round((due-Date.now())/1000);
   if(left>30*60){const m=Math.round(left/60);return `<div class="cdl" id="cd">${I('clock',20,2.2)}Return by ${esc(tlabel(b.rt))}${b.rd!==b.pd?` ${esc(dshort(b.rd))}`:''} · ${esc(durTxt(m))} left</div>`}
   const a=Math.abs(left),mm=Math.floor(a/60),ss=a%60;
@@ -1456,7 +1456,7 @@ function render(){
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
 }
-setInterval(()=>{if(!S.signedIn||route()==='postq')return;const c=document.getElementById('cd');const n=countdown();if(c&&n){c.outerHTML=n}else if(c&&!n){c.remove()}else if(!c&&n){const t=document.querySelector('header.top');if(t)t.insertAdjacentHTML('afterend',n)}},1000);
+setInterval(()=>{if(!S.signedIn||['postq','started'].includes(route()))return;const c=document.getElementById('cd');const n=countdown();if(c&&n){c.outerHTML=n}else if(c&&!n){c.remove()}else if(!c&&n){const t=document.querySelector('header.top');if(t)t.insertAdjacentHTML('afterend',n)}},1000);
 
 /* ---------- actions ---------- */
 const log=(action,note)=>S.bk.events.push({at:Date.now(),action,note});
