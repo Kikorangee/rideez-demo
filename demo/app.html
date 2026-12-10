@@ -562,6 +562,16 @@ select option{background:#fff;color:var(--slate)}
 .vrs{font-size:15px;color:#C9D1D6;margin-top:4px}
 .vrt{font:700 40px/1 Poppins;margin-top:14px;color:var(--lime)}
 .vrd{font:600 17px Poppins;margin-top:4px}
+.modal .in.kintro{max-width:380px;max-height:calc(100vh - 40px);overflow-y:auto;text-align:left;padding:18px}
+.kintro h2{text-align:center}
+.ktext p{font-size:14.5px;line-height:1.5;margin:10px 0 0}
+.kagree{margin-top:12px;background:var(--bg);border-radius:12px;padding:12px;font-weight:600}
+.kbig.holding .kring circle{transition:stroke-dashoffset 2.1s linear!important}
+.khelp{position:absolute;right:12px;top:64px;display:flex;gap:8px;z-index:5}
+.khelp .hb{background:var(--slate);color:#fff}
+.khelp .hb.call{background:var(--lime);color:var(--slate)}
+.ksh .kplate{margin-top:62px!important}
+.kback,.khelp{top:68px}
 </style>
 </head>
 <body>
@@ -1079,7 +1089,7 @@ function vStarted(){
   ${b.retTo?`<div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
   <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>`:''}
   <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
-  <div class="btns"><button class="btn" data-a="openKeys">${I('key',20)}Continue to keyless entry</button></div></div></main>`;
+  <div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div></div></main>`;
 }
 
 /* ---------- active booking ---------- */
@@ -1101,7 +1111,7 @@ function vKeys(){
   const v=VEH(b.vk),L=b.locked,C=b.connected,last=[...b.events].reverse().find(e=>e.action==='lock'||e.action==='unlock');
   const anim=KEYANIM;KEYANIM=false;const pop=KEYPOP;setTimeout(()=>{KEYPOP=false},0);
   return `<div class="ksh${anim?' anim':''}" id="ksh">
-   <div class="kret">${retPull()}</div><button class="kback" data-a="back" aria-label="Back">${I('back',22,2.4)}</button>
+   <div class="kret">${retPull()}</div><button class="kback" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="khelp">${helpBtns()}</div>
    <div class="kplate" aria-label="Registration ${esc(v.rego)}">${esc(v.rego)}</div>
    ${!C?`<div class="kmain kconnonly"><button class="btn kcbtn kcbig" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',30,2.2)+'Connect to vehicle'}</button><p class="small dim" style="text-align:center;margin:10px 10px 0">Make sure Bluetooth is on and you are within 30 metres of the vehicle.</p></div>`:`
    <div class="kconn on">${I('bt',18,2.2)}Connected</div>
@@ -1115,7 +1125,7 @@ function vKeys(){
   ${tabs('home')}</div>`;
 }
 /* ---------- key sheet: swipe, hold and sound ---------- */
-let KEYPOP=false,KEYANIM=false,KEYFROM='#home',HOLD=null,ACX=null;
+let KEYOK=false,KEYPOP=false,KEYANIM=false,KEYFROM='#home',HOLD=null,ACX=null;
 function actx(){try{if(!ACX)ACX=new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}return ACX}
 addEventListener('pointerdown',actx,true);
 function tone(c,t,f,d,g,type){const o=c.createOscillator(),a=c.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(c.destination);o.start(t);o.stop(t+d+.03)}
@@ -1144,7 +1154,7 @@ document.addEventListener('pointerdown',e=>{
   if(dock){DRAG={k:'dock',y:e.clientY,el:dock};dock.setPointerCapture&&dock.setPointerCapture(e.pointerId);return}
   const hb=e.target.closest('#holdUnlock');
   if(hb&&!hb.disabled){e.preventDefault();hb.classList.add('holding');const tx=document.getElementById('holdTxt');if(tx)tx.textContent='Keep holding…';
-    HOLD=setTimeout(()=>{HOLD=null;hb.classList.remove('holding');hb.classList.add('done');cmd('unlock')},1000);return}
+    HOLD=setTimeout(()=>{HOLD=null;hb.classList.remove('holding');hb.classList.add('done');cmd('unlock')},2100);return}
   const sh=e.target.closest('#ksh');
 
 });
@@ -1365,6 +1375,17 @@ function vMe(){
   <button class="resetlink" data-a="reset">Reset demo</button></main>`+tabs('me');
 }
 function modal(){
+  if(MODAL==='keyintro')return `<div class="modal"><div class="in kintro"><div class="ok" style="width:56px;height:56px;margin:0 auto 8px;display:grid;place-items:center;border-radius:50%;background:#E3EEFF;color:#1071FF">${I('bt',28,2.2)}</div>
+   <h2 style="font-size:20px">Keyless vehicle unlock and lock</h2>
+   <div class="ktext"><p>The vehicle you have booked today is equipped with keyless entry, which connects to your mobile phone via Bluetooth. This secure feature allows you to lock and unlock the vehicle directly through the Ride-EZ app.</p>
+   <p>The Bluetooth operating range for keyless entry is approximately 30 metres.</p>
+   <p><b>Please ensure that Bluetooth is enabled and switched on on your mobile phone.</b></p>
+   <p>You will shortly be directed to the keyless control screen, where you can lock and unlock the vehicle.</p>
+   <p>Please use this service responsibly and with care. Anyone who has access to your unlocked phone may be able to gain entry to the vehicle.</p>
+   <p>To help prevent accidental unlocking, we have added an extra security measure. You must press and hold the unlock button for more than 2 seconds before the vehicle will unlock. This helps prevent accidental activation if the button is inadvertently touched while your phone is in your pocket or bag.</p>
+   <p>If you have any questions or require assistance, simply select the phone icon at the top of the app. This will connect you directly to our help desk.</p></div>
+   <label class="cbx kagree"><input type="checkbox" id="keyAgree" ${KEYOK?'checked':''}><span>I have read and understand these conditions</span></label>
+   <div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn" data-a="keyIntroGo" ${KEYOK?'':'disabled'}>${I('key',18)}Continue</button></div></div></div>`;
   if(MODAL==='end')return `<div class="modal"><div class="in"><h2 style="font-size:18px">End booking?</h2><p class="small dim" style="margin:8px 0 0">Are you sure you want to finish your booking? You will lock the vehicle in the final steps.</p><div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn dark" data-a="confirmEnd">Confirm</button></div></div></div>`;
   if(MODAL==='drive'){const b=S.bk,s=SITE(b.site);return `<div class="modal"><div class="in"><div class="done" style="padding:0"><div class="ok" style="width:60px;height:60px">${I('car',30,2.2)}</div></div><h2 style="font-size:19px">Drive safely, ${esc(ME.first)}</h2><p style="margin:10px 0 0;font-size:14.5px">Remember, your vehicle is due back on <b>${esc(DT(b.rd,b.rt))}</b> at</p><p style="margin:4px 0 0;font-size:14.5px"><b>${esc(s.name)}</b><br><span class="small dim">${esc(s.address)}</span></p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
   if(MODAL==='decline')return `<div class="modal"><div class="in" style="text-align:left"><h2 style="font-size:18px">Decline seat request?</h2><p class="small dim" style="margin:6px 0 10px">${esc(RIDER.name)} will be emailed that you are unable to take them.</p><label class="f">Reason <span class="hint">(optional)</span><input id="rsReason" maxlength="200"></label><div class="btns two"><button class="btn sec2" data-a="closeModal">Back</button><button class="btn red" data-a="rsDeclineOk">Decline</button></div></div></div>`;
@@ -1431,6 +1452,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepeat'){s.repeat=t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
+  if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;return}
   if(t.id==='bkPurpose'){s.purpose=t.value;save();const e=document.getElementById('bkErr');if(e)e.textContent=''}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
@@ -1514,6 +1536,8 @@ document.addEventListener('click',async e=>{
   if(a==='connect'){cmd('connect');return}
   if(a==='unlock'||a==='lock'){cmd(a);return}
   if(a==='openKeys'){openKeys();return}
+  if(a==='keyIntro'){KEYOK=false;MODAL='keyintro';render();return}
+  if(a==='keyIntroGo'){if(!KEYOK)return;MODAL=null;openKeys();return}
   if(a==='wAdj'){const W=weights(),k=b.dataset.k;W[k]=Math.max(0,Math.min(100,W[k]+(+b.dataset.d)));S.scoreW=W;save();render();return}
   if(a==='wReset'){S.scoreW=null;save();render();toast('Weightings reset.');return}
   if(a==='closeBanner'){S.bk.banner=null;save();render();return}
