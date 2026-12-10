@@ -207,20 +207,20 @@ plus:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 4h11l3 3v13H5z"/><path d="
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const I=(k,s=18,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 
-/* ---------- synthetic data (Wise Group sites from the Ride-EZ Wise showcase data) ---------- */
-const ME={name:'Alex Morgan',email:'alex.morgan@wisegroup.co.nz',photo:'../demo/img/driver.png',cc:'Workwise'};
+/* ---------- synthetic data (made-up offices) ---------- */
+const ME={name:'Alex Morgan',email:'alex.morgan@example.com',photo:'../demo/img/driver.png',cc:'Client Services'};
 const ADMIN={name:'Natalie Hughes',role:'Fleet administrator'};
 const SITES=[
- {id:'ham',name:'Mānuka House, Hamilton',address:'871 Victoria Street, Hamilton 3204',lat:-37.78089,lng:175.27692},
- {id:'ham2',name:'Te Whare o te Hononga, Hamilton',address:'290 Tristram Street, Hamilton 3204',lat:-37.78344,lng:175.27297},
- {id:'hame',name:'Kākāriki House, Hamilton East',address:'293 Grey Street, Hamilton East, Hamilton 3216',lat:-37.79468,lng:175.29332},
- {id:'ell',name:'The Millennium Centre, Ellerslie',address:'Building B, 600 Great South Road, Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
- {id:'man',name:'Harakeke House, Manukau',address:'15 Ronwood Avenue, Manukau City 2104',lat:-36.99077,lng:174.8764}];
+ {id:'ham',name:'Hamilton Central office',address:'Hamilton Central, Hamilton 3204',lat:-37.78089,lng:175.27692},
+ {id:'ham2',name:'Hamilton West office',address:'Hamilton West, Hamilton 3204',lat:-37.78344,lng:175.27297},
+ {id:'hame',name:'Hamilton East office',address:'Hamilton East, Hamilton 3216',lat:-37.79468,lng:175.29332},
+ {id:'ell',name:'Ellerslie office',address:'Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
+ {id:'man',name:'Manukau office',address:'Manukau City, Auckland 2104',lat:-36.99077,lng:174.8764}];
 const VEH={name:'Toyota Yaris Cross',type:'Small SUV · Hybrid',rego:'ZKR482',photo:'../demo/img/yaris-cross.jpg',fuel:72};
 const VEH2={name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZHT209',photo:'../demo/img/yaris-2.jpg',fuel:88};
 const REPEATS=['Does not repeat','Every weekday','Every week','Every 2 weeks','Every month'];
 const COLLEAGUES=['Nobody','Mary Smith','Aroha Tane','Sam Wilson','Priya Patel'];
-const CCS=['Workwise','LinkPeople','Pathways','Real',"The People's Project",'Wise Management Services'];
+const CCS=['Client Services','Community Programmes','Housing','Training','Operations','Head Office'];
 const DEFAULT_DEST={text:'Frankton, Hamilton 3204',lat:-37.79094,lng:175.25711};
 
 /* ---------- dates: the booking is on the next working day ---------- */
@@ -228,11 +228,11 @@ function nextWorkday(){const d=new Date();do{d.setDate(d.getDate()+1)}while(d.ge
 const TARGET=nextWorkday();
 const MONDAY=(()=>{const d=D(TARGET);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)})();
 const WEEK=[0,1,2,3,4].map(i=>addD(MONDAY,i));
-const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client review, Chartwell'],[1,'10:00','11:30','Workwise case review'],[2,'09:00','09:30','Team stand-up'],[2,'14:00','15:00','Partner agency meeting'],[3,'15:00','16:00','One-on-one with Natalie'],[4,'09:00','09:30','Team stand-up'],[4,'13:30','15:00','Regional team meeting']]
+const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client review, Chartwell'],[1,'10:00','11:30','Client case review'],[2,'09:00','09:30','Team stand-up'],[2,'14:00','15:00','Partner agency meeting'],[3,'15:00','16:00','One-on-one with Natalie'],[4,'09:00','09:30','Team stand-up'],[4,'13:30','15:00','Regional team meeting']]
  .map(([i,s,e,t])=>({d:WEEK[i],s,e,t})).filter(x=>!(x.d===TARGET&&x.s<'12:30'&&x.e>'09:30'));
 
 /* ---------- state ---------- */
-const fresh=()=>({view:'cal',ev:{title:'Client home visit – Frankton',date:TARGET,s:'10:00',e:'12:00',loc:DEFAULT_DEST.text,body:'Home visit with a Workwise client to review their employment plan.'},
+const fresh=()=>({view:'cal',ev:{title:'Client home visit – Frankton',date:TARGET,s:'10:00',e:'12:00',loc:DEFAULT_DEST.text,body:'Home visit with a client to review their support plan.'},
   pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false});
 let S=fresh();
 const STEPS=['1 · Create the event','2 · Book in Ride-EZ','3 · Fleet approves','4 · Confirmed in Outlook'];
@@ -366,7 +366,7 @@ function mailHtml(){
   return `<div class="modal" data-a="closeMail"><div class="mail" data-stop="1"><div class="mhd"><h2>${esc(S.toast?S.toast.subject:'Your pool vehicle booking is approved')}</h2><div class="from"><img src="../demo/img/logo-slate.png" alt=""><div><b style="color:var(--otext)">Ride-EZ Pool Vehicles</b> &lt;francis@directt.co.nz&gt;<br>To: ${ME.name} &lt;${ME.email}&gt;</div></div></div>
   <div class="mbd">Kia ora ${ME.name.split(' ')[0]},<br><br>Your pool vehicle booking has been approved by ${ADMIN.name}. The details are below.
   <table><tr><td>Booking</td><td>#${b.no}</td></tr><tr><td>Vehicle</td><td>${b.veh.name} (${b.veh.rego})</td></tr><tr><td>Pick up</td><td>${dlong(e.date)} at ${tl(e.s)}<br>${esc(b.site.name)}, ${esc(b.site.address)}</td></tr><tr><td>Return by</td><td>${tl(b.ret)}, to the same location</td></tr><tr><td>Going to</td><td>${esc(b.dest.text)}</td></tr><tr><td>Purpose</td><td>${esc(e.title)}</td></tr><tr><td>Cost centre</td><td>${esc(b.cc)}</td></tr></table>
-  Your keyless entry access will be available in the Ride-EZ app on your phone from the pick-up time. Please complete the pre-start check in the app before you unlock the vehicle, and lock it whenever you leave it.<br><br>If you need to change or cancel this booking, please open the Ride-EZ panel in your calendar event.<br><br>Ngā mihi,<br>Ride-EZ Pool Vehicles<br>Wise Group<br><br><span style="color:var(--odim);font-size:12px">Demo: this email was not sent.</span></div>
+  Your keyless entry access will be available in the Ride-EZ app on your phone from the pick-up time. Please complete the pre-start check in the app before you unlock the vehicle, and lock it whenever you leave it.<br><br>If you need to change or cancel this booking, please open the Ride-EZ panel in your calendar event.<br><br>Ngā mihi,<br>Ride-EZ Pool Vehicles<br><br><span style="color:var(--odim);font-size:12px">Demo: this email was not sent.</span></div>
   <div class="mft"><button class="tbtn pri" data-a="closeMail">Close</button></div></div></div>`;
 }
 

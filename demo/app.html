@@ -181,7 +181,7 @@ main{padding-bottom:110px}
 .fetch.col{flex-direction:column;align-items:stretch}.fetch.col .btn{width:100%}
 /* ---------- intro ---------- */
 .intro{min-height:100%;display:flex;flex-direction:column}
-.intro .ban{height:170px;background:url(img/wise-banner.jpg) center/cover;position:relative}
+.intro .ban{height:170px;background:linear-gradient(160deg,#455560 0%,#38444D 60%,#2B353C 100%);position:relative}
 .intro .face{width:104px;height:104px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.2);position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);background:#fff;overflow:hidden}
 .intro .face img{width:100%;height:100%;object-fit:cover;display:block}
 .intro .bd{padding:62px 20px 24px;text-align:center}
@@ -257,7 +257,6 @@ main{padding-bottom:110px}
 .modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .modal .in{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:#fff}
-.hero .wise{height:22px;display:block;margin-left:auto;align-self:center;flex:none}
 .bigbook{min-height:68px;font-size:19px;font-weight:700;border-radius:16px;box-shadow:0 4px 14px rgba(150,179,12,.35)}
 .fetch{display:flex;gap:10px;align-items:center}
 .fetch .val{flex:1;min-height:46px;border:1.5px dashed #C9CFD3;border-radius:10px;padding:11px 12px;font-weight:600;background:#FAFBFB}
@@ -641,6 +640,20 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .mapwrap.inpage{height:auto!important;min-height:0!important;margin:0 -14px!important}
 .mapwrap.inpage #map{position:relative;inset:auto;height:calc(100vh - 470px);min-height:260px}
 .mapwrap.inpage .ov{position:static;margin:12px 14px 0}
+
+/* next step: thin flashing border outside the button */
+.nxt{outline:2px solid var(--lime)!important;outline-offset:4px;animation:nxt 1.2s ease-in-out infinite}
+@keyframes nxt{0%,100%{outline-color:rgba(150,179,12,1)}50%{outline-color:rgba(150,179,12,0)}}
+.kbig.nxt{outline-offset:18px}
+@media (prefers-reduced-motion:reduce){.nxt{animation:none}}
+.notice.n-warn{background:#FFF6CC;color:#5c5000}
+.vret.vpick{margin-top:14px}
+.vret.vpick .vra{font-size:19px}
+
+/* key page: small blue Connected pill, clear of the lock button */
+.ksh .kconn.on{align-self:center;display:inline-flex;width:auto;padding:6px 14px;border-radius:999px;background:#1071FF!important;color:#fff!important;font:600 13.5px Poppins;gap:6px;margin:0 auto}
+.ksh .kconn.on svg{width:15px;height:15px}
+.ksh .kmain:not(.kconnonly){margin-top:34px}
 </style>
 </head>
 <body>
@@ -703,21 +716,21 @@ const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return ymd(d)};
 const durTxt=m=>{m=Math.abs(Math.round(m));const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;if(m<60)return pl(m,'minute');const d=Math.floor(m/1440),h=Math.floor(m%1440/60),r=m%60;return [d?pl(d,'day'):'',h?pl(h,'hour'):'',r&&!d?pl(r,'minute'):''].filter(Boolean).join(' ')};
 const km=(a,b)=>{const R=6371,dl=(b.lat-a.lat)*Math.PI/180,dn=(b.lng-a.lng)*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 
-/* ---------- synthetic data (Wise Group sites from the Ride-EZ Wise showcase data; pins checked against OpenStreetMap) ---------- */
-const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.png',role:'Employment support, Workwise',
+/* ---------- synthetic data (made-up offices; pins checked against OpenStreetMap) ---------- */
+const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.png',role:'Community support worker',
   licence:{number:'BK123456',version:'671',cls:'Class 1 (Full) · Car licence',issued:'2022-05-01',expires:'2032-05-01',dob:'1969-03-21'}};
-const ORG='Wise Group';
+const ORG='Demo Company';
 const SITES=[
- {id:'ell',name:'The Millennium Centre, Ellerslie',short:'Ellerslie office',address:'Building B, 600 Great South Road, Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
- {id:'man',name:'Harakeke House, Manukau',short:'Manukau office',address:'15 Ronwood Avenue, Manukau City 2104',lat:-36.99077,lng:174.8764},
- {id:'ham',name:'Mānuka House, Hamilton',short:'Hamilton office',address:'871 Victoria Street, Hamilton 3204',lat:-37.78089,lng:175.27692},
- {id:'ham2',name:'Te Whare o te Hononga, Hamilton',short:'Hamilton (Tristram St) office',address:'290 Tristram Street, Hamilton 3204',lat:-37.78344,lng:175.27297},
- {id:'hame',name:'Kākāriki House, Hamilton East',short:'Hamilton East office',address:'293 Grey Street, Hamilton East, Hamilton 3216',lat:-37.79468,lng:175.29332},
- {id:'tha',name:'Pohutukawa House, Thames',short:'Thames office',address:'364B Ngati Maru Highway, Thames 3578',lat:-37.15965,lng:175.55426},
- {id:'tga',name:'Marino House, Tauranga',short:'Tauranga office',address:'63 Second Avenue, Tauranga 3110',lat:-37.68897,lng:176.16692},
- {id:'rot',name:'Te Rau o te Manaaki, Rotorua',short:'Rotorua office',address:'1163 Pukuatua Street, Rotorua 3010',lat:-38.138,lng:176.247},
- {id:'wgn',name:'Salmond House, Wellington',short:'Wellington office',address:'57 Vivian Street, Te Aro, Wellington 6011',lat:-41.29605,lng:174.77851},
- {id:'chc',name:'Middleton, Christchurch',short:'Christchurch office',address:'21 Birmingham Drive, Middleton, Christchurch 8024',lat:-43.54402,lng:172.58989}];
+ {id:'ell',name:'Ellerslie office',short:'Ellerslie office',address:'Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
+ {id:'man',name:'Manukau office',short:'Manukau office',address:'Manukau City, Auckland 2104',lat:-36.99077,lng:174.8764},
+ {id:'ham',name:'Hamilton Central office',short:'Hamilton Central office',address:'Hamilton Central, Hamilton 3204',lat:-37.78089,lng:175.27692},
+ {id:'ham2',name:'Hamilton West office',short:'Hamilton West office',address:'Hamilton West, Hamilton 3204',lat:-37.78344,lng:175.27297},
+ {id:'hame',name:'Hamilton East office',short:'Hamilton East office',address:'Hamilton East, Hamilton 3216',lat:-37.79468,lng:175.29332},
+ {id:'tha',name:'Thames office',short:'Thames office',address:'Thames 3500',lat:-37.15965,lng:175.55426},
+ {id:'tga',name:'Tauranga office',short:'Tauranga office',address:'Tauranga Central, Tauranga 3110',lat:-37.68897,lng:176.16692},
+ {id:'rot',name:'Rotorua office',short:'Rotorua office',address:'Rotorua Central, Rotorua 3010',lat:-38.138,lng:176.247},
+ {id:'wgn',name:'Wellington office',short:'Wellington office',address:'Te Aro, Wellington 6011',lat:-41.29605,lng:174.77851},
+ {id:'chc',name:'Christchurch office',short:'Christchurch office',address:'Middleton, Christchurch 8024',lat:-43.54402,lng:172.58989}];
 const FALLBACK_POS={lat:-36.8862,lng:174.8095,label:'Ellerslie, Auckland (demo position)'};
 const VEH_TPL=[
  {k:'a',name:'Toyota Yaris Cross',type:'Small SUV · Hybrid',rego:'ZKR482',photo:'img/yaris-cross.jpg',odo:48210,level:72,seats:5,tyres:[33,33,32,33],off:[0.00018,-0.00022]},
@@ -749,7 +762,7 @@ let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rdOf=s=>addDays(s.pd,s.nights||0);
-let SCROLLDROP=false,ACCOPEN=false,WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
+let APPROVING=false,SCROLLDROP=false,ACCOPEN=false,WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
 
 /* ---------- routes (OSRM, cached) ---------- */
 async function getRoute(a,b,back){
@@ -835,7 +848,7 @@ function vMail(){
   const sub=`Ride-EZ help${b?` · Booking #${b.no}`:''}`,body=`Hi,\n\nI need help with ${b?`booking #${b.no} (${v.name}, ${v.rego})`:'the Ride-EZ driver app'}.\n\n\nKind regards,\n${ME.name}\n${ME.role}`;
   if(MAILSENT)return `<div class="mailapp"><div class="mtop"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>Mail</b><span style="width:60px"></span></div><div class="done" style="padding:50px 20px"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:20px">Email sent</h2><p class="small dim" style="margin:8px 0 0">Your message is on its way to the pool vehicle administrator (${esc(ADMIN_EMAIL)}). They will reply by email.</p><p class="small dim" style="margin:12px 0 0">Demo: no email was actually sent.</p><div class="btns"><button class="btn" data-a="mailBack">Back to Ride-EZ</button></div></div></div>`;
   return `<div class="mailapp"><div class="mtop"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>New message</b><button class="mbtn send" data-a="mailSend">Send</button></div>
-  <div class="mrow"><span>To:</span><b>${esc(ADMIN_EMAIL)}</b></div><div class="mrow"><span>From:</span>${esc(ME.user)}@wisegroup.co.nz</div><div class="mrow"><span>Subject:</span><input value="${esc(sub)}"></div>
+  <div class="mrow"><span>To:</span><b>${esc(ADMIN_EMAIL)}</b></div><div class="mrow"><span>From:</span>${esc(ME.user)}@example.com</div><div class="mrow"><span>Subject:</span><input value="${esc(sub)}"></div>
   <textarea class="mbody">${esc(body)}</textarea></div>`;
 }
 const DIGITS=ADMIN_PHONE.replace(/^(\d{4})(\d{3})(\d{3})(\d*)$/,'$1 $2 $3 $4').trim();
@@ -861,15 +874,18 @@ function vHome(){
   if(b&&b.status==='ending'){go('#postq');return ''}
   if(b&&b.status==='active')return vActive();
   let body='';
+  if(b&&b.status==='approved'&&!b.approved&&!APPROVING&&b.rider!=='pending'){APPROVING=true;MODAL='pending';
+    setTimeout(()=>{APPROVING=false;const B=S.bk;if(!B||B.status!=='approved')return;B.approved=true;B.approvedAt=Date.now();save();if(MODAL==='pending'||route()==='home'){MODAL='approvedOk'}render()},5000)}
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
-    body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl">Booking #${b.no} · confirmed</span><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:22px"></div>
+    body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl" style="${b.approved?'':'color:#7A6A00'}">Booking #${b.no} · ${b.approved?'approved':'pending approval'}</span></div>
     <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>${keyLine(b.access)}
     <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
     </div>
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
     <div class="card">${healthHtml(b)}</div>
-    <div class="btns"><button class="btn" data-a="finishInspect">${I('key',20)}Start booking</button></div>`;
+    ${b.approved?'':`<div class="notice n-warn" style="margin-top:12px">${I('clock',20)}<div>Waiting for the fleet administrator to approve this booking. You can start once it is approved.</div></div>`}
+    <div class="btns"><button class="btn" data-a="finishInspect" ${b.approved?'':'disabled'}>${I('key',20)}Start booking</button></div>`;
   }else if(b&&b.status==='blocked'){const v=VEH(b.vk);
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
@@ -1167,8 +1183,8 @@ function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
   <p style="margin:8px 0 0;font:600 17px Poppins">Drive safely, ${esc(ME.first)}</p>
-  ${b.retTo?`<div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
-  <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>`:''}
+  <div class="vret vpick"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
+  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div>${b.retTo?`<div class="rt" id="stInfo"></div>`:`<p class="small dim" style="margin:8px 0 0">${I('pin',14)} Drop-off is the same as the pick-up address.</p>`}
   <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
@@ -1176,7 +1192,7 @@ function vStarted(){
 }
 
 /* ---------- active booking ---------- */
-function bookingCard(b){const v=VEH(b.vk);return `<button class="card" data-go="#trip-${b.no}" style="display:block;width:100%;text-align:left;border:0"><div class="row" style="justify-content:space-between"><span class="small b7 dim">BOOKING #${b.no}</span>${statusPill(b)}</div><div class="row" style="margin-top:10px">${vimg(v)}<div style="flex:1;min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:20px;flex:none"></div></button>`}
+function bookingCard(b){const v=VEH(b.vk);return `<button class="card" data-go="#trip-${b.no}" style="display:block;width:100%;text-align:left;border:0"><div class="row" style="justify-content:space-between"><span class="small b7 dim">BOOKING #${b.no}</span>${statusPill(b)}</div><div class="row" style="margin-top:10px">${vimg(v)}<div style="flex:1;min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></button>`}
 function vActive(){
   const b=S.bk,v=VEH(b.vk);
   return topBar()+`<main>${b.banner?`<div class="banner">${I('check',18,2.6)}<span>${esc(b.banner)}</span><button data-a="closeBanner" aria-label="Dismiss">${I('x',16)}</button></div>`:''}
@@ -1460,6 +1476,12 @@ function vMe(){
   <button class="resetlink" data-a="reset">Reset demo</button></main>`+tabs('me');
 }
 function modal(){
+  if(MODAL==='pending')return `<div class="modal"><div class="in kintro" style="text-align:center"><div class="pulse" style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FFF6CC;color:#7A6A00">${I('clock',30,2.2)}</div>
+   <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
+   <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
+  if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
+   <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). You can start your booking when you are ready.</p>
+   <div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
   if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
    return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
    ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
@@ -1502,12 +1524,37 @@ function modal(){
 }
 
 /* ---------- render ---------- */
+/* guide: the button(s) to press next flash */
+function nextEls(){
+  const r=route(),s=S.search,b=S.bk,Q=q=>[...document.querySelectorAll(q)],q1=q=>{const e=document.querySelector(q);return e?[e]:[]};
+  if(!S.signedIn)return Q('form[data-f=login] button[type=submit]');
+  if(MODAL==='setup'){if(s.forWho==='other'&&!s.driver)return Q('#bkDriver');if(!s.purpose)return Q('#bkPurpose');if(!ACCOPEN)return Q('[data-a=accOpen]');if(!s.access&&!s.btSwitched)return Q('[data-a=access]');if(s.access==='keyless'&&s.bt!=='yes')return Q('[data-a=btYes],[data-a=btNo]');return Q('[data-a=setupGo]')}
+  if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
+  if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
+  if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
+  if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
+  if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
+  if(r==='book')return Q('[data-a=forWho]');
+  if(r==='when'){if(OPEN)return Q('[data-a=tpDone]');if(LOCOV)return Q('[data-a=confirmPos]');if(!SITE(s.site))return Q('[data-a=locOpen],#bkPuWf,#puAddr');if(!s.retMode)return Q('[data-a=retYes],[data-a=retNo]');if(s.retMode==='other'&&!s.retTo)return Q('#bkRetWf,#retAddr');return []}
+  if(r==='sites')return Q('.ov .loc');
+  if(r==='summary')return Q('[data-go="#best"]');
+  if(r==='best'||r==='results')return q1('[data-a=bookVeh]');
+  if(r==='rideshare')return Q('[data-a=rsAccept],[data-a=rsDecline]');
+  if(r==='started')return Q('[data-a=keyIntro],[data-a=gotKeys]');
+  if(r==='keys'&&b){if(!b.connected)return Q('[data-a=connect]');return Q(b.locked?'#holdUnlock':'#ksh [data-a=lock]').concat(b.preDone?Q('#ksh #rpull'):[])}
+  if(r==='final'&&b){const c=Q('.cbx').find(l=>{const i=l.querySelector('input');return i&&!i.checked});if(c)return [c];if(!b.rc.dmg)return Q('[data-a=postAsk]');if(!b.rc.odo)return Q('[data-a=fetchOdo]');if(!b.rc.park)return Q('[data-a=fetchPark]');return []}
+  if(r==='damage'&&DM)return DM.area?Q('[data-a=dmSubmit]'):Q('#dmArea');
+  if(r==='complete')return Q('[data-a=toFront]');
+  if(r==='tripscore')return Q('[data-a=scoreDone]');
+  return [];
+}
+function markNext(){document.querySelectorAll('.nxt').forEach(e=>e.classList.remove('nxt'));try{nextEls().forEach(e=>{if(!e.disabled)e.classList.add('nxt')})}catch(e){}}
 function render(){
   const app=document.getElementById('app');
   clearMaps();
   const r=route();let h;
   if(r==='mail'||r==='dial'){app.innerHTML=r==='mail'?vMail():vDial();scrollTo(0,0);LASTVIEW=r;return}
-  if(!S.signedIn){app.innerHTML=vLogin();return}
+  if(!S.signedIn){app.innerHTML=vLogin();markNext();return}
   if(r.startsWith('confirm-'))h=vConfirm(r.slice(8));
   else if(r.startsWith('trip-'))h=vTrip(r.slice(5));
   else h=({home:vHome,book:vBook,when:vWhen,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
@@ -1523,9 +1570,10 @@ function render(){
   if((r==='locate'||(['where','when'].includes(r)&&LOCOV))&&!GEO)startGeo();
   if(r==='summary'&&S.search.retMode==='other'){const s=S.search;routeMap('sumMap',SITE(s.site),s.dest,false,'sumInfo')}
   if(r==='best'){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0],p=vPos(v,site);mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[{...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]}]})}
-  if(r==='started'&&S.bk&&S.bk.retTo)routeMap('stMap',SITE(S.bk.site),S.bk.dest,false,'stInfo');
+  if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
+  markNext();
 }
 setInterval(()=>{if(!S.signedIn||['postq','started'].includes(route()))return;const c=document.getElementById('cd');const n=countdown();if(c&&n){c.outerHTML=n}else if(c&&!n){c.remove()}else if(!c&&n){const t=document.querySelector('header.top');if(t)t.insertAdjacentHTML('afterend',n)}},1000);
 
@@ -1565,7 +1613,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepeat'){s.repeat=t.value;s.repOn=!!t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
-  if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;return}
+  if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;markNext();return}
   if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){ACCOPEN=true;render()}}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
@@ -1653,7 +1701,7 @@ document.addEventListener('click',async e=>{
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
     {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted (demo).');return}
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
-  if(a==='finishInspect'){startTrip();return}
+  if(a==='finishInspect'){if(!S.bk||!S.bk.approved)return;startTrip();return}
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
   if(a==='preNone'){const B=S.bk;if(!B.damage.some(d=>d.ctx==='pre'))B.noDamage=true;B.preDone=true;MODAL=null;save();if(B.access==='keys')go('#home');else render();toast('Pre-start check saved. Drive safely.');return}
   if(a==='clearBlocked'){S.history.unshift(Object.assign(S.bk,{status:'blocked'}));S.bk=null;save();render();return}
