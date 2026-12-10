@@ -579,6 +579,8 @@ main .card select{padding-right:40px!important}
 main .card .pick .val{font-size:16px!important;font-weight:600}
 main .card .pick .l.kfrom{font-size:12.5px!important;line-height:1.1}
 main .card .pick.dk,main .card .pick.lm{box-shadow:none!important}
+main .card:has(+.mapwrap){margin-bottom:4px}
+.mapwrap.inpage{margin-top:0}
 </style>
 </head>
 <body>
@@ -905,10 +907,11 @@ ${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnig
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}</div>
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
-   ${s.pos?'':`<div class="fs" style="margin:14px 0 0"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('gps',16)}What’s your pick-up address?</div>
-    <button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Click to find me now</div></div>${I('chev',18)}</button></div>`}
+   <div class="fs" style="margin:14px 0 0"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('pin',16)}What’s your pick-up address?</div>
+    ${addrPicker('bkPuWf','puAddr','acList',(()=>{const x=SITE(s.site);return x?{office:SITES.includes(x)?x.id:null,name:x.name}:null})())}
+    ${s.pos?'':`<div class="or">or</div><button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Find the 3 closest pick-up locations</div></div>${I('chev',18)}</button>`}</div>
   </div>
-  ${s.pos?`<div style="height:16px"></div>`+sitesBody():''}
+  ${s.pos?sitesBody(true):''}
   <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
 /* step 3: where are you now (GPS map slides over the bottom half) */
@@ -989,13 +992,13 @@ function pickSite(id){const s=S.search;s.site=id;save();render();
   if(route()==='when'){const m=whenErr();if(m){const e=document.getElementById('bkErr');if(e){e.textContent=m;e.scrollIntoView({behavior:'smooth',block:'center'})}return}}
   setTimeout(()=>{if(['where','sites','when'].includes(route())&&s.site===id)go('#going')},450)}
 function showConfirmSite(){if(route()!=='where')return;requestAnimationFrame(()=>{const c=document.querySelector('[data-a=confirmSite]'),t=document.querySelector('.tabs');if(!c)return;const over=c.getBoundingClientRect().bottom-(innerHeight-(t?t.offsetHeight:0)-12);if(over>0)scrollBy({top:over,behavior:'smooth'})})}
-function sitesBody(){
+function sitesBody(inWhen){
   const s=S.search,near=nearest(s.pos),cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
   return `<div class="mapwrap inpage"><div id="map"></div><div class="maphead">These are the 3 closest pick-up spots to you</div>
   <div class="ov">${near.map((x,i)=>`<button class="loc ${s.site===x.site.id?'on':''}" data-a="setSite" data-id="${x.site.id}"><span class="num">${i+1}</span><div style="flex:1;min-width:0"><b>${esc(x.site.name)}</b><div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.site.address)}</div></div><span class="small b7" style="white-space:nowrap">${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</span></button>`).join('')}</div></div>
-  <div class="card" style="margin-top:12px"><div class="lbl2">Or pick up from another address</div>
+  ${inWhen?'':`<div class="card" style="margin-top:12px"><div class="lbl2">Or pick up from another address</div>
    <div class="ac"><input id="puAddr" placeholder="Start typing an address" autocomplete="off" value="${esc(cus?cus.name:'')}"><div class="list" id="acList" style="display:none"></div></div>
-   ${cus?`<div class="chosen">${I('pin',18)}<div><b>${esc(cus.name)}</b><div class="small dim">${esc(cus.address)}</div></div></div>`:''}</div>`;
+   ${cus?`<div class="chosen">${I('pin',18)}<div><b>${esc(cus.name)}</b><div class="small dim">${esc(cus.address)}</div></div></div>`:''}</div>`}`;
 }
 function drawSites(){
   const s=S.search,near=nearest(s.pos);
@@ -1463,6 +1466,7 @@ document.addEventListener('change',e=>{
   if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;return}
   if(t.id==='bkPurpose'){s.purpose=t.value;save();const e=document.getElementById('bkErr');if(e)e.textContent=''}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
+  if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
   if(t.id==='dmArea'&&DM){DM.area=t.value;if(!DM.photo||DM.sample){DM.photo=AREA_IMG(t.value);DM.sample=!!DM.photo}render()}
@@ -1500,7 +1504,7 @@ document.addEventListener('click',async e=>{
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
   if(a==='relocate'){GEO=null;startGeo();return}
-  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();if(['where','when'].includes(route())){const h=document.querySelector('.mapwrap');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}return}
+  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();if(['where','when'].includes(route())){const h=document.querySelector('.mapwrap');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-60,behavior:'smooth'})}return}
   if(a==='setSite'){pickSite(b.dataset.id);return}
   if(a==='confirmSite'){if(!s.site)return;pickSite(s.site);return}
   if(a==='acPick'&&b.dataset.ctx==='dest'){const x=AC.items[+b.dataset.i];s.dest={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};save();afterDest();return}
