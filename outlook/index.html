@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Ride-EZ for Outlook · Demo</title>
+<link rel="icon" href="../demo/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../demo/vendor/leaflet/leaflet.css">
+<script src="../demo/vendor/leaflet/leaflet.js"></script>
+<style>
+/* Outlook-style shell (demo mock-up, not Microsoft software) */
+:root{--ob:#0F6CBD;--obd:#115EA3;--obl:#EBF3FC;--ogray:#F5F5F5;--oline:#E0E0E0;--otext:#242424;--odim:#616161;
+/* Ride-EZ portal palette */
+--ink:#38444D;--side:#455560;--dim:#748088;--line:#E3E6E7;--bg:#F1F3F3;--lime:#BDD731;--limed:#96B30C;--red:#FF3108;--redt:#C62A05;--yellow:#F2D420;--ambt:#7A6A00;--ambbg:rgba(242,212,32,.22);--green:#5B8A0A;--greenl:#7BAA21;--greenbg:rgba(123,170,33,.15);--blue:#1071FF}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;color:var(--otext);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer}
+svg{flex:none}
+/* demo guide */
+.guide{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:7px 14px;font:13px Inter,"Segoe UI",sans-serif;flex:none}
+.guide a{color:#C9D1D6;text-decoration:none;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+.guide a:hover{background:rgba(255,255,255,.16);color:#fff}
+.guide .steps{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.guide .st{padding:3px 10px;border-radius:99px;color:#9AA6AD;background:rgba(255,255,255,.06);white-space:nowrap}
+.guide .st.on{background:var(--lime);color:var(--ink);font-weight:600}
+.guide .st.done{color:#C9E07A}
+.guide .rs{background:none;border:0;color:#C9D1D6;text-decoration:underline;font-size:12px}
+/* Outlook top bar */
+.obar{height:48px;background:var(--ob);color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px;flex:none}
+.obar .app{font-size:16px;font-weight:600;letter-spacing:.2px}
+.obar .search{flex:1;max-width:520px;margin:0 auto;background:rgba(255,255,255,.92);border-radius:6px;height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--odim)}
+.obar .me{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.obar .me img{width:100%;height:100%;object-fit:cover}
+.wrap{flex:1;display:flex;min-height:0}
+.rail{width:48px;background:var(--ogray);border-right:1px solid var(--oline);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;flex:none}
+.rail span{width:36px;height:36px;border-radius:6px;display:grid;place-items:center;color:var(--odim)}
+.rail span.on{background:var(--obl);color:var(--ob)}
+/* calendar left column */
+.lcol{width:232px;border-right:1px solid var(--oline);padding:12px;flex:none;overflow:auto;background:#FAFAFA}
+.newev{width:100%;height:36px;border:0;border-radius:6px;background:var(--ob);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.newev:hover{background:var(--obd)}
+.mini{margin-top:16px;font-size:12px}
+.mini .mh{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.mini table{width:100%;border-collapse:collapse;text-align:center}
+.mini td,.mini th{padding:3px 0;width:14.28%}
+.mini th{color:var(--odim);font-weight:400}
+.mini td.o{color:#BDBDBD}.mini td.t span{background:var(--ob);color:#fff;border-radius:50%;display:inline-block;width:20px;height:20px;line-height:20px}
+.mini td.wk{background:var(--obl)}
+.cals{margin-top:18px;font-size:13px}
+.cals div{display:flex;align-items:center;gap:8px;padding:4px 0}
+.cals i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* main area */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.tbar{height:44px;border-bottom:1px solid var(--oline);display:flex;align-items:center;gap:10px;padding:0 14px;flex:none}
+.tbar .ttl{font-size:16px;font-weight:600}
+.tbtn{border:1px solid var(--oline);background:#fff;border-radius:6px;height:30px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;color:var(--otext)}
+.tbtn:hover{background:var(--ogray)}
+.tbtn.pri{background:var(--ob);border-color:var(--ob);color:#fff}.tbtn.pri:hover{background:var(--obd)}
+.tbtn.addin{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.tbtn.addin b{color:var(--ink)}
+.tbtn.addin .dot{width:18px;height:18px;border-radius:4px;background:var(--ink);display:grid;place-items:center}
+.tbtn.addin.on{background:#F4F9DC}
+.pulse{animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:inset 0 0 0 1px var(--lime),0 0 0 6px rgba(189,215,49,.35)}}
+/* week view */
+.week{flex:1;overflow:auto;position:relative}
+.wh{display:grid;grid-template-columns:56px repeat(5,1fr);position:sticky;top:0;background:#fff;z-index:5;border-bottom:1px solid var(--oline)}
+.wh div{padding:8px 8px 6px;font-size:12px;color:var(--odim)}
+.wh div b{display:block;font-size:20px;font-weight:600;color:var(--otext)}
+.wh div.today b{color:var(--ob)}
+.grid{display:grid;grid-template-columns:56px repeat(5,1fr);position:relative}
+.hr{height:56px;border-bottom:1px solid #F0F0F0;font-size:11px;color:var(--odim);padding:2px 6px 0 0;text-align:right}
+.col{position:relative;border-left:1px solid #F0F0F0}
+.col .slot{height:56px;border-bottom:1px solid #F0F0F0}
+.ev{position:absolute;left:3px;right:5px;border-radius:4px;padding:4px 7px;font-size:12px;overflow:hidden;background:#DEECF9;border-left:3px solid var(--ob);color:#0B3A66;cursor:pointer}
+.ev b{display:block;font-weight:600}
+.ev.rz{background:#F1F7D4;border-left-color:var(--limed);color:var(--ink)}
+.ev .tag{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:99px;background:#fff}
+.ev .tag.ok{color:var(--green)}.ev .tag.wait{color:var(--ambt)}
+.hint{position:absolute;z-index:20;background:var(--ink);color:#fff;font:13px/1.35 Inter,"Segoe UI",sans-serif;padding:9px 12px;border-radius:10px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.hint b{color:var(--lime)}
+.hint::before{content:"";position:absolute;width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+.hint.up::before{top:-5px;left:22px}.hint.left::before{left:-5px;top:16px}
+/* event editor */
+.editor{flex:1;overflow:auto;padding:18px 26px;max-width:760px}
+.erow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0F0F0}
+.erow svg{color:var(--odim)}
+.erow input,.erow textarea,.erow select{border:0;outline:0;font:inherit;flex:1;background:transparent;color:var(--otext);padding:4px 0}
+.erow input.big{font-size:20px;font-weight:600}
+.erow .pill{border:1px solid var(--oline);border-radius:6px;padding:5px 9px;background:#fff;font:inherit}
+.erow textarea{min-height:120px;resize:vertical;line-height:1.5}
+.rzblock{margin:14px 0 0 34px;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:8px;padding:10px 14px;font:13px/1.5 Inter,"Segoe UI",sans-serif;color:var(--ink);background:#FBFCF4}
+.rzblock b{font-weight:600}
+/* Ride-EZ task pane */
+.pane{width:372px;border-left:1px solid var(--oline);display:flex;flex-direction:column;background:#fff;flex:none;font:14px/1.45 Inter,"Segoe UI",sans-serif;color:var(--ink)}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--oline);background:var(--ogray);font:600 13px "Segoe UI",sans-serif;color:var(--otext)}
+.ph .x{margin-left:auto;border:0;background:none;color:var(--odim);display:grid;place-items:center;padding:4px;border-radius:4px}
+.ph .x:hover{background:var(--oline)}
+.pb{flex:1;overflow:auto;padding:14px}
+.pb .logo{height:30px;display:block;margin:2px 0 10px}
+.lbl{font-size:12px;font-weight:700;color:var(--side);margin:12px 0 5px}
+.pb select,.pb input,.pb textarea{width:100%;border:1.5px solid #C9CFD3;border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink);background:#fff}
+.pb textarea{min-height:56px;resize:vertical}
+.box{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;border-top:1px solid #E7EAEB}
+.kv:first-child{border-top:0}
+.kv .k{color:var(--dim)}.kv .v{text-align:right;font-weight:600}
+.veh{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.veh img{width:86px;height:58px;object-fit:cover;border-radius:8px;background:#f4f5f5}
+.rego{display:inline-block;font:700 11.5px Poppins,sans-serif;letter-spacing:.7px;border:1.5px solid var(--ink);border-radius:5px;padding:0 5px;background:#fff;margin-top:3px}
+.fl{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}
+.fl .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fl .bar i{display:block;height:100%;background:var(--greenl)}
+#rzMap{height:150px;border-radius:10px;overflow:hidden;margin-top:8px;background:#E6EAEC;z-index:0;position:relative}
+.rt{display:flex;justify-content:space-around;text-align:center;font-size:12px;color:var(--dim);margin-top:6px}.rt b{display:block;font:600 16px Poppins,sans-serif;color:var(--ink)}
+.rbtn{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--lime);color:var(--ink);font:600 15px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+.rbtn:hover{background:#C9E040}
+.rbtn.sec{background:#fff;box-shadow:inset 0 0 0 1.5px #C9CFD3;font-size:14px;margin-top:8px}
+.rbtn.red{color:var(--redt)}
+.rbtn:disabled{opacity:.5;cursor:default}
+.status{display:flex;align-items:center;gap:10px;border-radius:10px;padding:12px;font-weight:600}
+.status.wait{background:var(--ambbg);color:var(--ambt)}
+.status.ok{background:var(--greenbg);color:var(--green)}
+.status.bad{background:rgba(255,49,8,.10);color:var(--redt)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(122,106,0,.25);border-top-color:var(--ambt);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+.err{color:var(--redt);font-size:13px;min-height:18px;margin-top:6px}
+/* portal bubble */
+.bubble{position:fixed;z-index:60;width:384px;background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06);font:14px/1.45 Inter,"Segoe UI",sans-serif;color:var(--ink);overflow:hidden;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:translateY(24px) scale(.96);opacity:0}}
+.bubble .bt{display:flex;align-items:center;gap:8px;background:var(--side);color:#fff;padding:9px 12px;font-size:12.5px}
+.bubble .bt img{height:18px}
+.bubble .bt .live{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--lime);font-weight:600}
+.bubble .bt .live i{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.3}}
+.bubble .bb{padding:12px 14px 14px}
+.bubble .who{display:flex;align-items:center;gap:10px}
+.bubble .who img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--line)}
+.pill2{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px}
+.pill2 i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill2.wait{background:var(--ambbg);color:var(--ambt)}.pill2.ok{background:var(--greenbg);color:var(--green)}.pill2.bad{background:rgba(255,49,8,.10);color:var(--redt)}
+.bubble .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bubble .acts button{min-height:40px;border-radius:9px;border:0;font:600 14px Poppins,sans-serif}
+.bubble .ap{background:var(--lime);color:var(--ink)}.bubble .dc{background:#fff;color:var(--redt);box-shadow:inset 0 0 0 1.5px #C9CFD3}
+.bubble .conn{font-size:11.5px;color:var(--dim);text-align:center;margin-top:10px}
+.bubble.mini{width:auto;cursor:pointer}
+.bubble.mini .bb{display:none}
+.bubble select{width:100%;border:1.5px solid #C9CFD3;border-radius:8px;padding:6px 8px;font:inherit;margin-top:4px}
+/* toasts */
+.otoast{position:fixed;left:62px;bottom:18px;z-index:70;width:340px;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06);padding:12px 14px;display:flex;gap:10px;cursor:pointer;animation:pop .35s ease}
+.otoast .ic{width:34px;height:34px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.otoast b{display:block}
+.otoast small{color:var(--odim)}
+/* email reading modal */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:20px}
+.mail{background:#fff;border-radius:10px;width:min(680px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mail .mhd{padding:16px 20px;border-bottom:1px solid var(--oline)}
+.mail .mhd h2{margin:0 0 8px;font-size:18px;font-weight:600}
+.mail .mhd .from{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--odim)}
+.mail .mhd .from img{width:36px;height:36px;border-radius:50%;background:var(--ink);padding:5px;object-fit:contain}
+.mail .mbd{padding:18px 20px;font:14px/1.6 "Segoe UI",sans-serif}
+.mail .mbd table{border-collapse:collapse;margin:10px 0 14px;font-size:13.5px}
+.mail .mbd td{padding:5px 14px 5px 0;vertical-align:top}.mail .mbd td:first-child{color:var(--odim)}
+.mail .mft{padding:12px 20px;border-top:1px solid var(--oline);display:flex;justify-content:flex-end}
+@media (max-width:1100px){.lcol{display:none}}
+</style>
+</head>
+<body>
+<div class="guide"><a href="../">← All demos</a><div class="steps" id="steps"></div><button class="rs" data-a="reset">Reset demo</button></div>
+<div class="obar">
+ <svg width="20" height="20" viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="16" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/><circle cx="16" cy="16" r="1.6"/></svg>
+ <span class="app">Outlook</span>
+ <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</div>
+ <span class="me" title="Alex Morgan"><img src="../demo/img/driver.png" alt="Alex Morgan"></span>
+</div>
+<div class="wrap">
+ <div class="rail" aria-hidden="true">
+  <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 7 8.5-7"/></svg></span>
+  <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+  <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.7.7 2.7 2.4 3 5.2"/></svg></span>
+ </div>
+ <div class="lcol" id="lcol"></div>
+ <div class="main" id="main"></div>
+ <div id="paneWrap"></div>
+</div>
+<div id="float"></div>
+<script>
+/* Ride-EZ for Outlook: standalone demo. Synthetic data only. No email is sent and no booking is made. */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)};
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const tl=t=>{const[h,m]=t.split(':').map(Number);return `${h%12||12}:${pad(m)} ${h<12?'am':'pm'}`};
+const dlong=s=>{const d=D(s);return `${DAYL[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]}`};
+const dshort=s=>{const d=D(s);return `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`};
+const km=(a,b)=>{const R=6371,x=Math.sin((b.lat-a.lat)*Math.PI/360)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin((b.lng-a.lng)*Math.PI/360)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const P={car:'<path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/><rect x="3" y="13" width="18" height="5" rx="1.5"/><path d="M6 18v2M18 18v2"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pin:'<path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+people:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5"/>',text:'<path d="M4 6h16M4 12h16M4 18h10"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',back:'<path d="M15 5l-7 7 7 7"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 7 8.5-7"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const I=(k,s=18,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+
+/* ---------- synthetic data (Wise Group sites from the Ride-EZ Wise showcase data) ---------- */
+const ME={name:'Alex Morgan',email:'alex.morgan@wisegroup.co.nz',photo:'../demo/img/driver.png',cc:'Workwise'};
+const ADMIN={name:'Natalie Hughes',role:'Fleet administrator'};
+const SITES=[
+ {id:'ham',name:'Mānuka House, Hamilton',address:'871 Victoria Street, Hamilton 3204',lat:-37.78089,lng:175.27692},
+ {id:'ham2',name:'Te Whare o te Hononga, Hamilton',address:'290 Tristram Street, Hamilton 3204',lat:-37.78344,lng:175.27297},
+ {id:'hame',name:'Kākāriki House, Hamilton East',address:'293 Grey Street, Hamilton East, Hamilton 3216',lat:-37.79468,lng:175.29332},
+ {id:'ell',name:'The Millennium Centre, Ellerslie',address:'Building B, 600 Great South Road, Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
+ {id:'man',name:'Harakeke House, Manukau',address:'15 Ronwood Avenue, Manukau City 2104',lat:-36.99077,lng:174.8764}];
+const VEH={name:'Toyota Yaris Cross',type:'Small SUV · Hybrid',rego:'ZKR482',photo:'../demo/img/yaris-cross.jpg',fuel:72};
+const VEH2={name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZHT209',photo:'../demo/img/yaris-2.jpg',fuel:88};
+const REPEATS=['Does not repeat','Every weekday','Every week','Every 2 weeks','Every month'];
+const COLLEAGUES=['Nobody','Mary Smith','Aroha Tane','Sam Wilson','Priya Patel'];
+const CCS=['Workwise','LinkPeople','Pathways','Real',"The People's Project",'Wise Management Services'];
+const DEFAULT_DEST={text:'Frankton, Hamilton 3204',lat:-37.79094,lng:175.25711};
+
+/* ---------- dates: the booking is on the next working day ---------- */
+function nextWorkday(){const d=new Date();do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);return ymd(d)}
+const TARGET=nextWorkday();
+const MONDAY=(()=>{const d=D(TARGET);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)})();
+const WEEK=[0,1,2,3,4].map(i=>addD(MONDAY,i));
+const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client review, Chartwell'],[1,'10:00','11:30','Workwise case review'],[2,'09:00','09:30','Team stand-up'],[2,'14:00','15:00','Partner agency meeting'],[3,'15:00','16:00','One-on-one with Natalie'],[4,'09:00','09:30','Team stand-up'],[4,'13:30','15:00','Regional team meeting']]
+ .map(([i,s,e,t])=>({d:WEEK[i],s,e,t})).filter(x=>!(x.d===TARGET&&x.s<'12:30'&&x.e>'09:30'));
+
+/* ---------- state ---------- */
+const fresh=()=>({view:'cal',ev:{title:'Client home visit – Frankton',date:TARGET,s:'10:00',e:'12:00',loc:DEFAULT_DEST.text,body:'Home visit with a Workwise client to review their employment plan.'},
+  pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false});
+let S=fresh();
+const STEPS=['1 · Create the event','2 · Book in Ride-EZ','3 · Fleet approves','4 · Confirmed in Outlook'];
+function step(){if(!S.bk)return S.view==='edit'?(S.pane?1:0):0;if(S.bk.status==='pending')return 2;return 3}
+let MAP=null,ROUTE=null;
+
+/* ---------- route (OSRM, falls back to a straight-line estimate) ---------- */
+async function route(a,b){
+  try{const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`)).json();if(j.code!=='Ok')throw 0;
+    return {line:j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]),km:j.routes[0].distance/1000,min:j.routes[0].duration/60,est:false}}
+  catch(e){const d=km(a,b)*1.3;return {line:[[a.lat,a.lng],[b.lat,b.lng]],km:d,min:d/45*60,est:true}}
+}
+async function geocode(q){
+  if(q.trim()===DEFAULT_DEST.text)return {...DEFAULT_DEST};
+  try{const j=await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1&bbox=166,-47.5,179,-34`)).json();const f=j.features[0];if(f)return {text:q,lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}catch(e){}
+  return null;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('steps').innerHTML=STEPS.map((t,i)=>`<span class="st ${i===step()?'on':i<step()?'done':''}">${i<step()?'✓ ':''}${t}</span>`).join('');
+  document.getElementById('lcol').innerHTML=lcol();
+  document.getElementById('main').innerHTML=S.view==='cal'?calView():editView();
+  document.getElementById('paneWrap').innerHTML=S.pane?paneHtml():'';
+  document.getElementById('float').innerHTML=bubbleHtml()+toastHtml()+mailHtml();
+  placeHints();
+  if(S.pane&&S.paneState==='form'&&ROUTE)drawMap();
+}
+function lcol(){
+  const t=D(TARGET),first=new Date(t.getFullYear(),t.getMonth(),1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  const today=ymd(new Date());let rows='';
+  for(let w=0;w<6;w++){rows+='<tr>';for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+w*7+i);const s=ymd(d);rows+=`<td class="${d.getMonth()!==t.getMonth()?'o':''} ${s===today?'t':''} ${WEEK.includes(s)?'wk':''}">${s===today?`<span>${d.getDate()}</span>`:d.getDate()}</td>`}rows+='</tr>'}
+  return `<button class="newev" data-a="newEvent" id="newEvBtn">${I('plus',16,2.4)}New event</button>
+  <div class="mini"><div class="mh"><span>${MONL[t.getMonth()]} ${t.getFullYear()}</span></div><table><tr>${['M','T','W','T','F','S','S'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>
+  <div class="cals"><div style="font-weight:600">My calendars</div><div><i style="background:var(--ob)"></i>Calendar</div><div><i style="background:var(--limed)"></i>Ride-EZ bookings</div></div>`;
+}
+function calView(){
+  const today=ymd(new Date()),H=[...Array(11)].map((_,i)=>8+i);
+  const evs=[...OTHER];if(S.saved)evs.push({d:S.ev.date,s:S.ev.s,e:S.ev.e,t:S.ev.title,mine:true});
+  const top=t=>{const[h,m]=t.split(':').map(Number);return (h-8)*56+m/60*56};
+  return `<div class="tbar"><span class="ttl">${MONL[D(MONDAY).getMonth()]} ${D(MONDAY).getFullYear()}</span><span style="color:var(--odim)">Work week · ${dshort(WEEK[0])} – ${dshort(WEEK[4])}</span></div>
+  <div class="week"><div class="wh"><div></div>${WEEK.map(d=>`<div class="${d===today?'today':''}">${DAYS[D(d).getDay()]}<b>${D(d).getDate()}</b></div>`).join('')}</div>
+  <div class="grid"><div>${H.map(h=>`<div class="hr">${h%12||12} ${h<12?'AM':'PM'}</div>`).join('')}</div>
+  ${WEEK.map(d=>`<div class="col">${H.map(()=>'<div class="slot"></div>').join('')}${evs.filter(e=>e.d===d).map(e=>{const rz=e.mine&&S.bk;return `<div class="ev ${rz?'rz':''}" ${e.mine?'data-a="openEvent" id="myEv"':''} style="top:${top(e.s)+1}px;height:${top(e.e)-top(e.s)-3}px"><b>${esc(e.t)}</b>${tl(e.s)} – ${tl(e.e)}${e.mine?`<br>${esc(S.ev.loc)}`:''}${rz?`<br><span class="tag ${S.bk.status==='approved'?'ok':'wait'}">${I('car',12,2.2)}${S.bk.status==='approved'?`${esc(S.bk.veh.name)} · Approved`:S.bk.status==='declined'?'Vehicle declined':'Vehicle awaiting approval'}</span>`:''}</div>`}).join('')}</div>`).join('')}</div></div>`;
+}
+function editView(){
+  const e=S.ev,b=S.bk;
+  return `<div class="tbar"><button class="tbtn pri" data-a="saveEvent">${I('save',16)}Save</button><button class="tbtn" data-a="discard">Discard</button><span style="width:1px;height:22px;background:var(--oline)"></span>
+   <button class="tbtn addin ${S.pane?'on':''} ${!S.pane&&!b?'pulse':''}" data-a="togglePane" id="addinBtn" title="Ride-EZ add-in"><span class="dot"><img src="../demo/img/logo-slate.png" alt="" style="width:14px;height:14px;object-fit:contain"></span><b>Ride-EZ</b> Book a vehicle</button></div>
+  <div class="editor">
+   <div class="erow">${I('cal',18)}<input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add a title"></div>
+   <div class="erow">${I('people',18)}<input placeholder="Invite required attendees" value=""></div>
+   <div class="erow">${I('clock',18)}<input type="date" class="pill" id="evDate" value="${e.date}" style="flex:none;width:auto"><select class="pill" id="evS">${times(e.s)}</select><span>to</span><select class="pill" id="evE">${times(e.e)}</select></div>
+   <div class="erow">${I('pin',18)}<input id="evLoc" value="${esc(e.loc)}" placeholder="Add a location"></div>
+   <div class="erow" style="align-items:flex-start">${I('text',18)}<textarea id="evBody">${esc(e.body)}</textarea></div>
+   ${b&&b.status!=='declined'?`<div class="rzblock"><b>Ride-EZ pool vehicle · ${b.status==='approved'?'Approved':'Awaiting approval'}</b><br>${b.status==='approved'?`${esc(b.veh.name)} ${esc(b.veh.rego)} · `:''}Pick up ${esc(b.site.name)}, ${tl(e.s)} ${dshort(e.date)} · Return by ${tl(b.ret)}<br>Booking reference #${b.no}${b.rider?` · Riding with ${esc(b.rider)}`:''}</div>`:''}
+  </div>`;
+}
+function times(sel){let o='';for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
+
+/* ---------- Ride-EZ task pane ---------- */
+function paneHtml(){
+  const b=S.bk,e=S.ev;
+  const head=`<div class="ph"><img src="../demo/img/logo-slate.png" alt="" style="width:18px;height:18px;object-fit:contain;background:var(--ink);border-radius:4px;padding:2px">Ride-EZ<button class="x" data-a="closePane" aria-label="Close">${I('x',16)}</button></div>`;
+  if(S.paneState==='loading')return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez"><div class="status wait"><span class="spin"></span>Reading your event…</div></div></div>`;
+  if(!b){const site=S.site;
+    return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez">
+    <div class="box"><div class="kv"><span class="k">When</span><span class="v">${dshort(e.date)}<br><span style="font-weight:400">${tl(e.s)} – ${tl(e.e)}</span></span></div><div class="kv"><span class="k">Going to</span><span class="v">${esc(S.dest?S.dest.text:e.loc)}</span></div><div class="kv"><span class="k">Driver</span><span class="v">${ME.name}</span></div></div>
+    <p class="note">Taken from your calendar event.</p>
+    <div class="lbl">Pick up from</div><select id="rzSite">${S.sites.map(x=>`<option value="${x.site.id}" ${x.site.id===site.id?'selected':''}>${esc(x.site.name)} · ${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</option>`).join('')}</select>
+    <div id="rzMap"></div><div class="rt" id="rzRt">${ROUTE?rtHtml():'<span>Planning the route…</span>'}</div>
+    <div class="lbl">Suggested vehicle</div>
+    <div class="veh"><img src="${VEH.photo}" alt=""><div style="flex:1"><b>${VEH.name}</b><div style="font-size:12px;color:var(--dim)">${VEH.type}</div><span class="rego">${VEH.rego}</span><div class="fl">Fuel<div class="bar"><i style="width:${VEH.fuel}%"></i></div><b>${VEH.fuel}%</b></div></div></div>
+    <div class="lbl">Repeat</div><select id="rzRep">${REPEATS.map(r=>`<option>${r}</option>`).join('')}</select>
+    <div class="lbl">Riding with you</div><select id="rzRider">${COLLEAGUES.map(r=>`<option>${r}</option>`).join('')}</select>
+    <div class="lbl">Cost centre</div><select id="rzCc">${CCS.map(r=>`<option ${r===ME.cc?'selected':''}>${esc(r)}</option>`).join('')}</select>
+    <div class="lbl">Note for Fleet <span style="font-weight:400">(optional)</span></div><textarea id="rzNote" placeholder="For example, I need a car with a child seat"></textarea>
+    <div class="err" id="rzErr"></div>
+    <button class="rbtn" data-a="book">${I('car',18)}Book vehicle</button>
+    <p class="note" style="text-align:center">Your booking goes to Fleet for approval.</p></div></div>`}
+  const st=b.status==='approved'?`<div class="status ok">${I('check',20,2.6)}Approved by ${ADMIN.name}</div>`:b.status==='declined'?`<div class="status bad">${I('x',20,2.6)}Declined by ${ADMIN.name}</div>`:`<div class="status wait"><span class="spin"></span>Sent to Fleet · awaiting approval</div>`;
+  return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez">${st}
+   ${b.status==='declined'?`<p class="note">Reason: ${esc(b.reason||'No reason given')}. You have been emailed.</p><button class="rbtn" data-a="rebook">Book again</button>`:`
+   <div class="lbl">Booking #${b.no}</div>
+   <div class="veh"><img src="${b.veh.photo}" alt=""><div style="flex:1"><b>${b.veh.name}</b><div style="font-size:12px;color:var(--dim)">${b.veh.type}</div><span class="rego">${b.veh.rego}</span></div></div>
+   <div class="box" style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${tl(e.s)} ${dshort(e.date)}<br><span style="font-weight:400">${esc(b.site.name)}</span></span></div><div class="kv"><span class="k">Return by</span><span class="v">${tl(b.ret)}</span></div><div class="kv"><span class="k">Going to</span><span class="v">${esc(b.dest.text)}</span></div><div class="kv"><span class="k">Distance</span><span class="v">${b.km.toFixed(1)} km each way</span></div>${b.rider?`<div class="kv"><span class="k">Riding with you</span><span class="v">${esc(b.rider)}</span></div>`:''}<div class="kv"><span class="k">Cost centre</span><span class="v">${esc(b.cc)}</span></div>${b.repeat!=='Does not repeat'?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeat)}</span></div>`:''}</div>
+   ${b.status==='approved'?`<div class="lbl">Keyless entry</div><div class="box" style="display:flex;gap:10px;align-items:flex-start">${I('key',20)}<span style="font-size:13px">Your keyless entry access is on your phone from ${tl(e.s)}. Open Ride-EZ on your phone, do the pre-start check, then unlock the car.</span></div>
+   <a class="rbtn" href="../demo/driver.html" target="_blank" style="text-decoration:none">${I('phone',18)}Open Ride-EZ on my phone</a>`:`<p class="note">You can keep working. Outlook updates this panel when Fleet decides.</p>`}
+   <button class="rbtn sec" data-a="changeBk">Change booking</button><button class="rbtn sec red" data-a="cancelBk">Cancel booking</button>`}</div></div>`;
+}
+const rtHtml=()=>`<div><b>${ROUTE.km.toFixed(1)} km</b>each way</div><div><b>${Math.max(1,Math.round(ROUTE.min))} min</b>driving${ROUTE.est?' (estimate)':''}</div>`;
+function drawMap(){
+  const el=document.getElementById('rzMap');if(!el||!window.L)return;
+  try{MAP&&MAP.remove()}catch(e){}
+  MAP=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
+  L.polyline(ROUTE.line,{color:'#38444D',weight:5,opacity:.85}).addTo(MAP);L.polyline(ROUTE.line,{color:'#BDD731',weight:2.5}).addTo(MAP);
+  const dot=c=>L.divIcon({className:'',html:`<div style="width:16px;height:16px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>`,iconSize:[16,16],iconAnchor:[8,8]});
+  L.marker(ROUTE.line[0],{icon:dot('#38444D')}).addTo(MAP);L.marker(ROUTE.line[ROUTE.line.length-1],{icon:dot('#FF3108')}).addTo(MAP);
+  MAP.fitBounds(ROUTE.line,{padding:[18,18],maxZoom:15});
+}
+async function planRoute(){
+  ROUTE=null;render();
+  const r=await route(S.site,S.dest);ROUTE=r;
+  if(S.pane&&!S.bk){const rt=document.getElementById('rzRt');if(rt)rt.innerHTML=rtHtml();drawMap()}
+}
+
+/* ---------- management portal bubble ---------- */
+function bubbleHtml(){
+  const b=S.bk;if(!b||!S.bubble)return '';
+  const pos='right:392px;bottom:20px';
+  const top=`<div class="bt"><img src="../demo/img/ride-ez-logo-on-slate.png" alt="ride-ez">Management portal · Approvals<span class="live"><i></i>Live</span></div>`;
+  if(S.bubble==='mini')return `<div class="bubble mini" style="${pos}" data-a="bubbleOpen">${top.replace('Management portal · Approvals',`Approvals · #${b.no} ${b.status==='approved'?'approved':b.status==='declined'?'declined':'waiting'}`)}</div>`;
+  const e=S.ev;
+  const done=b.status!=='pending';
+  return `<div class="bubble" style="${pos}">${top}<div class="bb">
+   <div class="small" style="font-size:12px;color:var(--dim);margin-bottom:8px">Signed in as ${ADMIN.name} · ${ADMIN.role}</div>
+   <div class="who"><img src="${ME.photo}" alt=""><div style="flex:1;min-width:0"><b>${ME.name}</b> · ${b.veh.name}<br><span class="pill2 ${b.status==='approved'?'ok':b.status==='declined'?'bad':'wait'}"><i></i>${b.status==='approved'?'Approved':b.status==='declined'?'Declined':'Awaiting approval'}</span> <span style="font-size:12px;color:var(--dim)">from Outlook</span></div></div>
+   <div class="box" style="margin-top:10px"><div class="kv"><span class="k">When</span><span class="v">${dshort(e.date)} · ${tl(e.s)} – ${tl(b.ret)}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(b.site.name)}</span></div><div class="kv"><span class="k">To</span><span class="v">${esc(b.dest.text)}</span></div><div class="kv"><span class="k">Purpose</span><span class="v">${esc(e.title)}</span></div><div class="kv"><span class="k">Cost centre</span><span class="v">${esc(b.cc)}</span></div><div class="kv"><span class="k">Licence</span><span class="v" style="color:var(--green)">✓ Valid · Class 1</span></div>${b.note?`<div class="kv"><span class="k">Note</span><span class="v" style="font-weight:400">${esc(b.note)}</span></div>`:''}</div>
+   ${done?`<div class="status ${b.status==='approved'?'ok':'bad'}" style="margin-top:10px;font-size:13px">${I(b.status==='approved'?'check':'x',18,2.6)}${b.status==='approved'?`Approved. Confirmation sent to ${ME.name}.`:`Declined. ${ME.name} has been emailed.`}</div>`
+   :`<div style="font-size:12px;color:var(--dim);margin-top:10px">Vehicle to approve</div><select id="bVeh"><option value="a">${VEH.name} ${VEH.rego} · fuel ${VEH.fuel}%</option><option value="b">${VEH2.name} ${VEH2.rego} · fuel ${VEH2.fuel}%</option></select>
+   <div class="acts"><button class="dc" data-a="decline">Decline</button><button class="ap" data-a="approve">Approve</button></div>`}
+   <div class="conn">${done?'This window closes by itself.':'This booking just arrived from Alex’s Outlook calendar.'}</div></div></div>`;
+}
+function toastHtml(){
+  if(!S.toast)return '';
+  return `<div class="otoast" data-a="openMail"><span class="ic"><img src="../demo/img/logo-slate.png" alt="" style="width:20px;height:20px;object-fit:contain"></span><div style="min-width:0"><b>${esc(S.toast.from)}</b><span style="font-size:13px">${esc(S.toast.subject)}</span><br><small>Just now · click to read</small></div></div>`;
+}
+function mailHtml(){
+  if(!S.mail||!S.bk)return '';const b=S.bk,e=S.ev;
+  return `<div class="modal" data-a="closeMail"><div class="mail" data-stop="1"><div class="mhd"><h2>${esc(S.toast?S.toast.subject:'Your pool vehicle booking is approved')}</h2><div class="from"><img src="../demo/img/logo-slate.png" alt=""><div><b style="color:var(--otext)">Ride-EZ Pool Vehicles</b> &lt;francis@directt.co.nz&gt;<br>To: ${ME.name} &lt;${ME.email}&gt;</div></div></div>
+  <div class="mbd">Kia ora ${ME.name.split(' ')[0]},<br><br>Your pool vehicle booking has been approved by ${ADMIN.name}. The details are below.
+  <table><tr><td>Booking</td><td>#${b.no}</td></tr><tr><td>Vehicle</td><td>${b.veh.name} (${b.veh.rego})</td></tr><tr><td>Pick up</td><td>${dlong(e.date)} at ${tl(e.s)}<br>${esc(b.site.name)}, ${esc(b.site.address)}</td></tr><tr><td>Return by</td><td>${tl(b.ret)}, to the same location</td></tr><tr><td>Going to</td><td>${esc(b.dest.text)}</td></tr><tr><td>Purpose</td><td>${esc(e.title)}</td></tr><tr><td>Cost centre</td><td>${esc(b.cc)}</td></tr></table>
+  Your keyless entry access will be available in the Ride-EZ app on your phone from the pick-up time. Please complete the pre-start check in the app before you unlock the vehicle, and lock it whenever you leave it.<br><br>If you need to change or cancel this booking, please open the Ride-EZ panel in your calendar event.<br><br>Ngā mihi,<br>Ride-EZ Pool Vehicles<br>Wise Group<br><br><span style="color:var(--odim);font-size:12px">Demo: this email was not sent.</span></div>
+  <div class="mft"><button class="tbtn pri" data-a="closeMail">Close</button></div></div></div>`;
+}
+
+/* ---------- guidance hints ---------- */
+function placeHints(){
+  document.querySelectorAll('.hint').forEach(h=>h.remove());
+  const add=(el,html,cls,dx,dy)=>{if(!el)return;const r=el.getBoundingClientRect();const h=document.createElement('div');h.className='hint '+cls;h.innerHTML=html;document.body.appendChild(h);
+    if(cls==='up'){h.style.left=(r.left+dx)+'px';h.style.top=(r.bottom+10)+'px'}else{h.style.left=(r.right+12)+'px';h.style.top=(r.top+dy)+'px'}};
+  if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'<b>Start here.</b> Click <b>New event</b> to plan a client visit.','left',0,0);
+  else if(S.view==='edit'&&!S.pane&&!S.bk)add(document.getElementById('addinBtn'),'Click <b>Ride-EZ</b> to book a pool car for this event, without leaving Outlook.','left',0,-6);
+  else if(S.view==='edit'&&S.bk&&S.bk.status==='approved'&&!S.saved)add(document.getElementById('addinBtn'),'Booking approved. Now click <b>Save</b> (top left) to put the event and its car in your calendar.','left',0,-6);
+}
+
+/* ---------- actions ---------- */
+function readEvent(){const g=id=>document.getElementById(id);if(!g('evTitle'))return;S.ev.title=g('evTitle').value;S.ev.date=g('evDate').value||S.ev.date;S.ev.s=g('evS').value;S.ev.e=g('evE').value;S.ev.loc=g('evLoc').value;S.ev.body=g('evBody').value}
+let bubbleTimer=null;
+document.addEventListener('click',async e=>{
+  const st=e.target.closest('[data-stop]');const t=e.target.closest('[data-a]');if(!t)return;if(st&&t.dataset.a==='closeMail'&&t.classList.contains('modal'))return;
+  const a=t.dataset.a;
+  if(a==='reset'){S=fresh();ROUTE=null;clearTimeout(bubbleTimer);render();return}
+  if(a==='newEvent'){if(S.saved||S.bk){S.view='edit';render();return}S.view='edit';render();return}
+  if(a==='openEvent'){S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
+  if(a==='discard'){if(!S.saved){S.pane=false}S.view='cal';render();return}
+  if(a==='saveEvent'){readEvent();S.saved=true;S.view='cal';S.pane=false;render();return}
+  if(a==='togglePane'||a==='changeBk'){readEvent();
+    if(S.pane&&a==='togglePane'){S.pane=false;render();return}
+    if(a==='changeBk'){S.bk=null;S.bubble=null;S.toast=null}
+    S.pane=true;S.paneState='loading';render();
+    const dest=await geocode(S.ev.loc);S.dest=dest||{...DEFAULT_DEST,text:S.ev.loc+' (approximate)'};
+    S.sites=SITES.map(site=>({site,d:km(site,S.dest)})).sort((x,y)=>x.d-y.d);S.site=S.sites[0].site;
+    await new Promise(r=>setTimeout(r,600));S.paneState='form';planRoute();return}
+  if(a==='closePane'){S.pane=false;render();return}
+  if(a==='book'){readEvent();
+    if(!S.ev.title.trim()||!S.ev.loc.trim()){document.getElementById('rzErr').textContent='Give the event a title and a location first.';return}
+    if(S.ev.e<=S.ev.s){document.getElementById('rzErr').textContent='The event must end after it starts.';return}
+    const r=ROUTE||await route(S.site,S.dest);
+    S.bk={no:Math.floor(4100+Math.random()*800),status:'pending',veh:VEH,site:S.site,dest:S.dest,km:r.km,ret:S.ev.e,repeat:document.getElementById('rzRep').value,rider:(v=>v==='Nobody'?'':v)(document.getElementById('rzRider').value),cc:document.getElementById('rzCc').value,note:document.getElementById('rzNote').value.trim()};
+    S.paneState='done';render();
+    bubbleTimer=setTimeout(()=>{S.bubble='open';render()},1600);return}
+  if(a==='approve'){const v=document.getElementById('bVeh').value;S.bk.veh=v==='b'?VEH2:VEH;S.bk.status='approved';render();
+    setTimeout(()=>{S.toast={from:'Ride-EZ Pool Vehicles',subject:'Your pool vehicle booking is approved'};render()},1200);
+    bubbleTimer=setTimeout(()=>{S.bubble='mini';render()},3500);return}
+  if(a==='decline'){S.bk.status='declined';S.bk.reason='No vehicle is free at that time';render();bubbleTimer=setTimeout(()=>{S.bubble='mini';render()},3500);return}
+  if(a==='bubbleOpen'){S.bubble='open';render();return}
+  if(a==='rebook'){S.bk=null;S.bubble=null;S.toast=null;S.paneState='form';render();if(ROUTE)drawMap();return}
+  if(a==='cancelBk'){S.bk=null;S.bubble=null;S.toast=null;S.pane=false;render();return}
+  if(a==='openMail'){S.mail=true;render();return}
+  if(a==='closeMail'){S.mail=false;S.toast=null;render();return}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='rzSite'){S.site=SITES.find(s=>s.id===e.target.value);planRoute()}
+});
+addEventListener('resize',placeHints);
+render();
+</script>
+</body>
+</html>
