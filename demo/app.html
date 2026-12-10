@@ -636,6 +636,11 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .kbig .kring{inset:-22px!important;width:calc(100% + 44px)!important;height:calc(100% + 44px)!important}
 .kbig:disabled{filter:grayscale(.6) brightness(.7);opacity:.6}
 .kbig .plock{width:52%!important}
+
+/* closest pick-up page: list under the map, not over it */
+.mapwrap.inpage{height:auto!important;min-height:0!important;margin:0 -14px!important}
+.mapwrap.inpage #map{position:relative;inset:auto;height:calc(100vh - 470px);min-height:260px}
+.mapwrap.inpage .ov{position:static;margin:12px 14px 0}
 </style>
 </head>
 <body>
@@ -1067,7 +1072,7 @@ function sitesBody(inWhen){
 function drawSites(){
   const s=S.search,near=nearest(s.pos);
   const cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
-  mkMap('map',{padTL:[30,70],padBR:[30,290],maxZoom:14,markers:[{...s.pos,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]},...(cus?[{lat:cus.lat,lng:cus.lng,html:'<div class="pinn on"><span>★</span></div>',size:[28,28],anchor:[14,28]}]:[]),...near.map((x,i)=>({lat:x.site.lat,lng:x.site.lng,html:`<div class="pinn ${s.site===x.site.id?'on':''}"><span>${i+1}</span></div>`,size:[28,28],anchor:[14,28],onClick:()=>pickSite(x.site.id)}))]});
+  mkMap('map',{padTL:[30,60],padBR:[30,30],maxZoom:14,markers:[{...s.pos,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]},...(cus?[{lat:cus.lat,lng:cus.lng,html:'<div class="pinn on"><span>★</span></div>',size:[28,28],anchor:[14,28]}]:[]),...near.map((x,i)=>({lat:x.site.lat,lng:x.site.lng,html:`<div class="pinn ${s.site===x.site.id?'on':''}"><span>${i+1}</span></div>`,size:[28,28],anchor:[14,28],onClick:()=>pickSite(x.site.id)}))]});
 }
 /* summary page */
 function vSummary(){
