@@ -1244,7 +1244,7 @@ function retPull(){return `<div class="rpull" id="rpull" role="button" aria-labe
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
 let RETANIM=false,RETFROM='#home',ENDING=false;
 function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
-function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=S.bk.rc.dmg?null:'postcheck';S.bk.banner=null;save();go('#final')}
+function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.returning=true;S.bk.banner=null;save();go('#final')}
 function closeReturn(){const r=document.getElementById('rsheet'),bk=document.getElementById('rback');const to=RETFROM==='#final'?'#home':RETFROM;if(!r){go(to);return}scrollTo(0,0);r.style.transition='transform .28s ease-in';r.style.transform='translateY(-100%)';if(bk)bk.style.opacity='0';setTimeout(()=>go(to),270)}
 function placeDock(){const d=document.getElementById('kdock');if(!d)return;const t=document.querySelector('.tabs');d.style.bottom=(d.classList.contains('wt')&&t?t.offsetHeight:0)+'px'}
 let DRAG=null;
@@ -1314,13 +1314,13 @@ function vFinal(){
   <p class="small dim" style="margin:0 2px 12px">Please check:</p>
   <div class="card">${RETURN_CHECKS.map(c=>`<label class="cbx"><input type="checkbox" data-rc="${c.k}" ${b.rc[c.k]?'checked':''}><span style="flex:1">${esc(ctext(c,b))}</span></label>`).join('')}</div>
   <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">FINAL VEHICLE CHECK</div>
-   ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">Not answered yet.</p>`}
-   <button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the damage check'}</button></div>
+   ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">This pops up once you have ticked every box above.</p>`}
+   ${b.rc.dmg||RETURN_CHECKS.every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
   <div class="card"><div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button></div>
    ${b.rc.odo?`<p class="hint" style="margin:6px 0 0">From the vehicle (demo). ${nf(b.rc.odo-b.outOdo)} km driven since pick-up.</p>`:''}
    <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:400}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button></div></div>
   <div class="err" id="rErr"></div>
-  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, then fetch the odometer and location. Return the keys to reception and your booking is completed.':'Tick every check, then fetch the odometer and location. The vehicle then locks and your booking is completed.'}</p>`}
+  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, then fetch the odometer and location. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, then fetch the odometer and location. The vehicle then locks and your booking is completed.'}</p>`}
   </main></div>`+(b.access==='keys'?'':keyDock(false));
 }
 function vPostQ(){
@@ -1585,7 +1585,7 @@ function cmd(action){
   return new Promise(res=>setTimeout(()=>{busy=null;const b=S.bk;
     if(action==='connect'){b.connected=true;log('connect');b.banner='Keyless entry connected';KEYPOP=true;save();render();res(true);return}
     b.locked=action==='lock';if(!b.locked)b.unlockAt=Date.now();log(action);b.banner=action==='lock'?'Vehicle successfully locked':'Vehicle successfully unlocked';
-    if(action==='unlock'){b.firstUnlock=true;sfx('unlock');if(!b.preDone)setTimeout(()=>{if(S.bk&&!S.bk.preDone){MODAL='precheck';render()}},700)}if(action==='lock')sfx('lock');
+    if(action==='unlock'){b.firstUnlock=true;sfx('unlock');if(!b.preDone&&!b.returning)setTimeout(()=>{if(S.bk&&!S.bk.preDone&&!S.bk.returning&&route()==='keys'){MODAL='precheck';render()}},700)}if(action==='lock')sfx('lock');
     save();render();res(true)},1400));
 }
 function bookErr(){
@@ -1620,7 +1620,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
   if(t.id==='dmArea'&&DM){DM.area=t.value;if(!DM.photo||DM.sample){DM.photo=AREA_IMG(t.value);DM.sample=!!DM.photo}render()}
-  if(t.dataset.rc){S.bk.rc[t.dataset.rc]=t.checked;save();render();maybeEnd()}
+  if(t.dataset.rc){const B=S.bk;B.rc[t.dataset.rc]=t.checked;if(RETURN_CHECKS.every(c=>B.rc[c.k])&&!B.rc.dmg&&!B.postAsked){B.postAsked=true;MODAL='postcheck'}save();render();maybeEnd()}
   if(t.dataset.lic&&t.files[0]){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const side=S.lic.front&&!S.lic.back?'back':'front';if(side==='front')S.lic={};S.lic[side]=c.toDataURL('image/jpeg',.75);save();render();toast(side==='front'?'Front saved. Now scan or upload the back.':'Back saved. Your licence will be checked by the administrator.')};img.src=rd.result};rd.readAsDataURL(t.files[0])}
   if(t.id==='dmPhoto'&&t.files[0]&&DM){const f=t.files[0],rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);DM.photo=c.toDataURL('image/jpeg',.7);DM.sample=false;render()};img.src=rd.result};rd.readAsDataURL(f)}
 });
