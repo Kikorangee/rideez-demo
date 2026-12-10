@@ -714,7 +714,7 @@ function countdown(){
   return left>=0?`<div class="cdl soon" id="cd">${I('clock',20,2.2)}Return in <b style="font-family:Poppins;font-variant-numeric:tabular-nums">${mm}:${pad(ss)}</b> · ${esc(SITE(b.site).short)}</div>`:`<div class="cd late" id="cd">${I('clock',20,2.2)}Overdue by <b>${mm}:${pad(ss)}</b> · please return the vehicle</div>`;
 }
 function topBar(title,back){
-  const rb=!back&&route()!=='home'?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button>`:'';
+  const rb=!back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button>`:'';
   return `<header class="top">${back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="ttl">${esc(title)}</div>`:`${rb}<img class="logo" src="img/logo-slate.png" alt="ride-ez" style="height:26px"><div class="who small" style="line-height:1.2;color:#C9D1D6">${esc(ME.name)}<br><span style="color:var(--lime)">${esc(ORG)}</span></div>`}${helpBtns()}</header>`+countdown();
 }
 function tabs(on){
@@ -1443,7 +1443,8 @@ document.addEventListener('click',async e=>{
       booked:'#home',rideshare:'#summary',inspect:'#home',started:'#home',keys:'#home',final:RETFROM&&RETFROM!=='#final'?RETFROM:'#keys',complete:'#home',
       trips:'#home',score:'#home',tripscore:'#home',reports:'#home',me:'#home',mail:PREV,dial:PREV};
     if(r==='complete'){S.justDone=false;save()}
-    if(r==='where'&&LOCOV){LOCOV=false;render();return}
+    if(r==='home'||r===''){S.signedIn=false;save();render();return}
+    if(['where','when'].includes(r)&&LOCOV){LOCOV=false;render();return}
     let to=PARENT[r]||(r.startsWith('trip-')?'#trips':r.startsWith('confirm-')?'#summary':'#home');
     if(to==='#home'&&B&&B.status==='active'&&['started','final'].includes(r))to='#keys';
     go(to);return}
