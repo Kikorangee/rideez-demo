@@ -439,6 +439,9 @@ main:has(+.kdock.wt){padding-bottom:150px}
 .wfl{font:600 15px Poppins;margin:6px 0 0}
 select.lmsel{margin-top:6px;background-color:var(--lime);border-color:var(--lime);color:var(--slate);font-weight:600;font-size:16px;padding:14px 12px;border-radius:14px}
 .or{text-align:center}
+.kret{margin:-6px -20px 0}
+.kret .rpull{border-radius:0 0 18px 18px}
+.ksh .kplate{margin-top:22px}
 </style>
 </head>
 <body>
@@ -950,7 +953,7 @@ function vKeys(){
   const v=VEH(b.vk),L=b.locked,C=b.connected,last=[...b.events].reverse().find(e=>e.action==='lock'||e.action==='unlock');
   const anim=KEYANIM;KEYANIM=false;
   return `<div class="ksh${anim?' anim':''}" id="ksh">
-   <div class="ktop" id="kgrab"><span class="kgrip"></span><div class="small dim">Swipe down to return to your booking</div></div>
+   <div class="kret">${retPull()}</div>
    <div class="kplate" aria-label="Registration ${esc(v.rego)}">${esc(v.rego)}</div>
    ${C?`<div class="kconn on">${I('bt',18,2.2)}Connected</div>`:`<button class="btn dark kcbtn" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',20)+'Connect to vehicle'}</button><p class="small dim" style="text-align:center;margin:6px 10px 0">Bluetooth on, within 30 metres of the vehicle.</p>`}
    <div class="kmain">
@@ -993,7 +996,7 @@ document.addEventListener('pointerdown',e=>{
   if(hb&&!hb.disabled){e.preventDefault();hb.classList.add('holding');const tx=document.getElementById('holdTxt');if(tx)tx.textContent='Keep holding…';
     HOLD=setTimeout(()=>{HOLD=null;hb.classList.remove('holding');hb.classList.add('done');cmd('unlock')},1000);return}
   const sh=e.target.closest('#ksh');
-  if(sh&&!e.target.closest('button')){DRAG={k:'sheet',y:e.clientY,el:sh,dy:0};sh.style.transition='none';sh.setPointerCapture&&sh.setPointerCapture(e.pointerId)}
+
 });
 document.addEventListener('pointermove',e=>{
   if(!DRAG)return;const dy=e.clientY-DRAG.y;
