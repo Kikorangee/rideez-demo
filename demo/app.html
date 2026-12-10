@@ -836,7 +836,7 @@ function repDates(){
 }
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
 function bkBlocked(){return topBar('Book a vehicle',true)+`<main><div class="card empty">${I('car',36,1.6)}<p style="margin:8px 0 0"><b>You already have a booking.</b><br>Finish it before booking another vehicle in this demo.</p><div class="btns"><button class="btn" data-go="#home">Go to Home</button></div></div></main>`+tabs('home')}
-const stepHead=(n,t)=>`<div class="stephd"><span>Step ${n} of 4</span><h2>${esc(t)}</h2></div>`;
+const stepHead=(n,t)=>`<div class="stephd"><span>Step ${n} of 3</span><h2>${esc(t)}</h2></div>`;
 /* step 1: who */
 function vBook(){
   if(hasBk())return bkBlocked();
@@ -880,16 +880,17 @@ ${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnig
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
   </div>
-  <div class="err" id="bkErr"></div></main>`+tabs('home');
+  <div class="whenq" style="border:0;margin:18px 2px 10px;padding:0">Where are you now?</div>
+  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">${s.pos?esc(s.pos.label):'Click to find me now'}</div></div>${I('chev',18)}</button>
+  ${s.pos?`<div style="height:12px"></div>`+sitesBody():''}
+  <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
 /* step 3: where are you now (GPS map slides over the bottom half) */
 function vWhere(){
-  if(hasBk())return bkBlocked();
+  if(hasBk())return bkBlocked();go('#when');return '';
   const s=S.search,site=SITE(s.site);
   return topBar('Book a vehicle',true)+`<main>${stepHead(3,'Where are you now?')}
   <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">${s.pos?esc(s.pos.label):'Click to find me now'}</div></div>${I('chev',18)}</button>
-  <div style="height:10px"></div>
-  <div class="pick lm" id="puHead">${I('pin',22)}<div style="flex:1"><div class="l">${site?'Pick-up location':s.pos?'Confirmed location':'Pick-up location'}</div><div class="val">${site?esc(site.name):s.pos?esc(s.pos.label):'Find your location first'}</div>${site?`<div class="small">${esc(site.address)}</div>`:''}</div></div>
   ${s.pos?`<div style="height:12px"></div>`+sitesBody():''}
   <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
@@ -908,9 +909,9 @@ function addrPicker(selId,inpId,listId,cur){
   <div class="ac lmin"><input id="${inpId}" placeholder="Start typing an address" autocomplete="off" value="${esc(cur&&!cur.office?cur.name:'')}"><div class="list" id="${listId}" style="display:none"></div></div>`}
 function vGoing(){
   if(hasBk())return bkBlocked();
-  const s=S.search,site=SITE(s.site);if(!site){go('#where');return ''}
+  const s=S.search,site=SITE(s.site);if(!site){go('#when');return ''}
   const same=s.retMode==='pickup';
-  return topBar('Book a vehicle',true)+`<main>${stepHead(4,'Return address')}
+  return topBar('Book a vehicle',true)+`<main>${stepHead(3,'Return address')}
   <button class="pick ${same?'sel':''}" data-a="retYes">${I('pin',22)}<div style="flex:1"><div class="l kfrom">Same as pick-up address</div><div class="val">${esc(site.name)}</div><div class="small">${esc(site.address)}</div></div>${I('chev',18)}</button>
   <div class="or" style="margin:14px 0">or return it somewhere else</div>
   ${addrPicker('bkRetWf','retAddr','acListR',s.retMode==='other'?s.retTo:null)}
@@ -944,7 +945,7 @@ function vLocate(){
 function startGeo(){
   if(GEO&&GEO.state==='busy')return;
   GEO={state:'busy'};render();
-  const done=(lat,lng,acc,fb,label)=>{if(!GEO||GEO.state!=='busy')return;GEO={state:'done',lat,lng,acc,fallback:fb,label:label||`Near the ${nearest({lat,lng},1)[0].site.short} (${lat.toFixed(4)}, ${lng.toFixed(4)})`};if(['locate','where'].includes(route()))render()};
+  const done=(lat,lng,acc,fb,label)=>{if(!GEO||GEO.state!=='busy')return;GEO={state:'done',lat,lng,acc,fallback:fb,label:label||`Near the ${nearest({lat,lng},1)[0].site.short} (${lat.toFixed(4)}, ${lng.toFixed(4)})`};if(['locate','where','when'].includes(route()))render()};
   const fb=()=>done(FALLBACK_POS.lat,FALLBACK_POS.lng,0,true,FALLBACK_POS.label);
   const t=setTimeout(fb,9000);
   if(!navigator.geolocation){clearTimeout(t);setTimeout(fb,1200);return}
@@ -957,7 +958,10 @@ function vSites(){
   return topBar('Pick-up location',true)+`<main>`+sitesBody()+`</main>`;
 }
 /* choosing a pick-up place moves straight on to the next step */
-function pickSite(id){const s=S.search;s.site=id;save();render();setTimeout(()=>{if(['where','sites'].includes(route())&&s.site===id)go('#going')},450)}
+function whenErr(){const s=S.search;let m=timeErr();if(!m&&s.repeat==='pick'&&!s.picked.length)m='Add at least one extra date, or set the booking to "Does not repeat".';if(!m&&s.repeat&&s.repeat!=='pick'&&!repDates().length)m='Choose when the repeats end.';if(!m&&!s.purpose)m='Please choose the purpose of the trip.';return m}
+function pickSite(id){const s=S.search;s.site=id;save();render();
+  if(route()==='when'){const m=whenErr();if(m){const e=document.getElementById('bkErr');if(e){e.textContent=m;e.scrollIntoView({behavior:'smooth',block:'center'})}return}}
+  setTimeout(()=>{if(['where','sites','when'].includes(route())&&s.site===id)go('#going')},450)}
 function showConfirmSite(){if(route()!=='where')return;requestAnimationFrame(()=>{const c=document.querySelector('[data-a=confirmSite]'),t=document.querySelector('.tabs');if(!c)return;const over=c.getBoundingClientRect().bottom-(innerHeight-(t?t.offsetHeight:0)-12);if(over>0)scrollBy({top:over,behavior:'smooth'})})}
 function sitesBody(){
   const s=S.search,near=nearest(s.pos),cus=s.site&&s.site.startsWith('c')?SITE(s.site):null;
@@ -1377,9 +1381,9 @@ function render(){
   scrollTo(0,same?y:0);
   if(SCROLL==='bottom'&&r==='book'){SCROLL=null;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
   initWheels();placeDock();placePull();
-  if(r==='sites'||(r==='where'&&S.search.pos))drawSites();
-  if((r==='locate'||(r==='where'&&LOCOV))&&GEO&&GEO.state==='done')mkMap(r==='where'?'locMap':'map',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
-  if((r==='locate'||(r==='where'&&LOCOV))&&!GEO)startGeo();
+  if(r==='sites'||(['where','when'].includes(r)&&S.search.pos&&!OPEN))drawSites();
+  if((r==='locate'||(['where','when'].includes(r)&&LOCOV))&&GEO&&GEO.state==='done')mkMap(r==='locate'?'map':'locMap',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
+  if((r==='locate'||(['where','when'].includes(r)&&LOCOV))&&!GEO)startGeo();
   if(r==='summary'&&S.search.retMode==='other'){const s=S.search;routeMap('sumMap',SITE(s.site),s.dest,false,'sumInfo')}
   if(r==='best'){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0],p=vPos(v,site);mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[{...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]}]})}
   if(r==='started'&&S.bk)routeMap('stMap',SITE(S.bk.site),S.bk.dest,false,'stInfo');
@@ -1420,10 +1424,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepeat'){s.repeat=t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
-  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(s.purpose&&route()==='when'){
-    let m=timeErr();if(!m&&s.repeat==='pick'&&!s.picked.length)m='Add at least one extra date, or set the booking to "Does not repeat".';if(!m&&s.repeat&&s.repeat!=='pick'&&!repDates().length)m='Choose when the repeats end.';
-    if(m){s.purpose='';save();t.value='';document.getElementById('bkErr').textContent=m+' Then choose the purpose again.';return}
-    go('#where')}}
+  if(t.id==='bkPurpose'){s.purpose=t.value;save();const e=document.getElementById('bkErr');if(e)e.textContent=''}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
@@ -1438,7 +1439,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,s=S.search;
   if(a==='back'&&route()!=='damage'){const r=route(),B=S.bk;
-    const PARENT={book:'#home',when:'#book',where:'#when',going:'#where',summary:'#going',best:'#summary',results:'#summary',sites:'#where',locate:'#where',
+    const PARENT={book:'#home',when:'#book',where:'#when',going:'#when',summary:'#going',best:'#summary',results:'#summary',sites:'#when',locate:'#when',
       booked:'#home',rideshare:'#summary',inspect:'#home',started:'#home',keys:'#home',final:RETFROM&&RETFROM!=='#final'?RETFROM:'#keys',complete:'#home',
       trips:'#home',score:'#home',tripscore:'#home',reports:'#home',me:'#home',mail:PREV,dial:PREV};
     if(r==='complete'){S.justDone=false;save()}
@@ -1461,9 +1462,9 @@ document.addEventListener('click',async e=>{
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
   if(a==='relocate'){GEO=null;startGeo();return}
-  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();if(route()==='where'){const h=document.getElementById('puHead');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}return}
+  if(a==='confirmPos'){s.pos={lat:GEO.lat,lng:GEO.lng,label:GEO.label};s.site=null;LOCOV=false;save();render();if(['where','when'].includes(route())){const h=document.querySelector('.mapwrap');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}return}
   if(a==='setSite'){pickSite(b.dataset.id);return}
-  if(a==='confirmSite'){if(!s.site)return;go('#going');return}
+  if(a==='confirmSite'){if(!s.site)return;pickSite(s.site);return}
   if(a==='acPick'&&b.dataset.ctx==='dest'){const x=AC.items[+b.dataset.i];s.dest={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};save();afterDest();return}
   if(a==='acPick'&&b.dataset.ctx==='ret'){const x=AC.items[+b.dataset.i];s.retMode='other';s.retTo={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};s.dest=s.retTo;save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
   if(a==='retYes'){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();render();setTimeout(()=>{if(route()==='going'&&s.retMode==='pickup')go('#summary')},450);return}
