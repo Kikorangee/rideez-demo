@@ -880,9 +880,8 @@ ${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnig
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
   </div>
-  <div class="whenq" style="border:0;margin:18px 2px 10px;padding:0">Where are you now?</div>
-  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">${s.pos?esc(s.pos.label):'Click to find me now'}</div></div>${I('chev',18)}</button>
-  ${s.pos?`<div style="height:12px"></div>`+sitesBody():''}
+  ${s.pos?`<div style="height:16px"></div>`+sitesBody():`<div class="whenq" style="border:0;margin:18px 2px 10px;padding:0">Where are you now?</div>
+  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">Click to find me now</div></div>${I('chev',18)}</button>`}
   <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
 /* step 3: where are you now (GPS map slides over the bottom half) */
