@@ -600,6 +600,10 @@ main .card input[type=date]{background:var(--slate);color:#fff;border-color:var(
 .wlbl{font:700 17px Poppins;margin:16px 2px 8px}
 .orl{font:700 15px Poppins;margin:10px 4px}
 main .card .ac input{min-height:60px;border-radius:14px}
+.wlbl{margin:16px 2px 8px!important}
+.card>.wlbl:first-child{margin-top:0!important}
+#timeErr:empty{display:none}
+main .card .fs{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -911,8 +915,8 @@ function vWhen(){
   if(hasBk())return bkBlocked();
   if(!OPEN)freshenTimes();
   const s=S.search,rd=repDates(),te=timeErr();
-  return topBar('Book a vehicle',true)+`<main><div class="band">When:</div>
-  <div class="card">
+  return topBar('Book a vehicle',true)+`<main>
+  <div class="card"><div class="wlbl" style="margin-top:0">When:</div>
    <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l kfrom">From</div><div class="val" id="lblP">${esc(pickLabel(s))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div style="height:10px"></div>
     <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
