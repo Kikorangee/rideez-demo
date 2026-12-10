@@ -613,6 +613,29 @@ select#bkDriver{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27htt
 select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%274%27%20width%3D%2712%27%20height%3D%2717%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M9%204h6v3H9z%27/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E")!important;background-repeat:no-repeat,no-repeat!important;background-position:left 14px center,right 12px center!important;background-size:20px 20px,20px 20px!important;padding-left:46px!important}
 .ac input#puAddr{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%277%27/%3E%3Cpath%20d%3D%27M20%2020l-3.5-3.5%27/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 14px center!important;background-size:20px 20px!important;padding-left:46px!important}
 .ac input#retAddr{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%277%27/%3E%3Cpath%20d%3D%27M20%2020l-3.5-3.5%27/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 14px center!important;background-size:20px 20px!important;padding-left:46px!important}
+
+.kline{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#E3EEFF;color:#0B4FB3;font-weight:600;font-size:14.5px}
+.kline.keys{background:var(--bg);color:var(--slate)}
+.modal .in.setup .f{margin-top:10px}
+
+/* key page: black background, one glossy lock button (red locked, green unlocked) */
+.ksh{background:#0E1113!important;color:#fff}
+.ksh .klbl{color:#fff}
+.ksh .small.dim,.ksh .dim{color:#AEB6BC!important}
+.ksh .kconn.on{background:rgba(123,170,33,.18);color:#BDE36A}
+.ksh .kback{background:#22282C;color:#fff}
+.kbig{border:0!important;transition:transform .12s,filter .2s}
+.kbig.locked,.kbig.unlocked{box-shadow:0 0 0 7px #9EA5AA,0 0 0 10px #5E666C,0 0 0 12px #D7DBDE,0 14px 30px rgba(0,0,0,.6)!important}
+.kbig.locked{background:radial-gradient(circle at 50% 38%,#FF3B2F 0%,#E0140B 45%,#9C0802 100%)!important}
+.kbig.unlocked{background:radial-gradient(circle at 50% 38%,#7EE03A 0%,#3FA31A 45%,#1F6A0B 100%)!important}
+.kbig.locked::before,.kbig.unlocked::before{content:"";position:absolute;left:18%;right:18%;top:6%;height:34%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.08));pointer-events:none}
+.kbig:not(:disabled):active,.kbig.holding{transform:scale(.97)!important}
+.kbig.locked:not(:disabled):active,.kbig.locked.holding,.kbig.unlocked:not(:disabled):active{box-shadow:0 0 0 7px #9EA5AA,0 0 0 10px #5E666C,0 0 0 12px #D7DBDE,0 6px 14px rgba(0,0,0,.6)!important}
+.kbig .plock{width:44%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.kbig .kin b{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.kbig .kring{inset:-22px!important;width:calc(100% + 44px)!important;height:calc(100% + 44px)!important}
+.kbig:disabled{filter:grayscale(.6) brightness(.7);opacity:.6}
+.kbig .plock{width:52%!important}
 </style>
 </head>
 <body>
@@ -715,13 +738,13 @@ const vPos=(v,site)=>({lat:site.lat+v.off[0],lng:site.lng+v.off[1]});
 const KEY='rideez-driver-demo-v4';
 function roundNow(){const d=new Date();d.setSeconds(0,0);const m=d.getMinutes();d.setMinutes(Math.ceil(m/5)*5);return d}
 function freshSearch(){const p=roundNow();let r=new Date(p.getTime()+3*36e5);if(ymd(r)!==ymd(p))r=new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,55);
-  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
+  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,access:'',bt:null,btSwitched:false,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
 const fresh=()=>({signedIn:false,search:freshSearch(),bk:null,history:[],reports:[],seq:348,routes:{},custom:{},lic:{}});
 let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rdOf=s=>addDays(s.pd,s.nights||0);
-let WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
+let ACCOPEN=false,WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
 
 /* ---------- routes (OSRM, cached) ---------- */
 async function getRoute(a,b,back){
@@ -835,13 +858,13 @@ function vHome(){
   let body='';
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
     body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl">Booking #${b.no} · confirmed</span><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:22px"></div>
-    <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
+    <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>${keyLine(b.access)}
     <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
     </div>
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
     <div class="card">${healthHtml(b)}</div>
-    <div class="btns"><button class="btn" data-go="#inspect">${I('check',20,2.4)}Vehicle inspection</button></div>`;
+    <div class="btns"><button class="btn" data-a="finishInspect">${I('key',20)}Start booking</button></div>`;
   }else if(b&&b.status==='blocked'){const v=VEH(b.vk);
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
@@ -895,6 +918,8 @@ function repDates(){
 }
 /* Who page moves on once who is driving and the purpose are both chosen */
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
+function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
+const keyLine=a=>a==='keyless'?`<div class="kline">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:a==='keys'?`<div class="kline keys">${I('key',16)}Regular keys, collected from reception.</div>`:'';
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
 function bkBlocked(){return topBar('Book a vehicle',true)+`<main><div class="card empty">${I('car',36,1.6)}<p style="margin:8px 0 0"><b>You already have a booking.</b><br>Finish it before booking another vehicle in this demo.</p><div class="btns"><button class="btn" data-go="#home">Go to Home</button></div></div></main>`+tabs('home')}
 const stepHead=(n,t)=>`<div class="stephd"><span>Step ${n} of 2</span><h2>${esc(t)}</h2></div>`;
@@ -907,8 +932,7 @@ function vBook(){
   <div class="whoc"><div class="whoq">Is this booking for yourself or someone else?</div>
    <button class="btn whob ${WHO_PICK&&s.forWho==='me'?'on':''}" data-a="forWho" data-v="me">${I('user',22)}For myself</button>
    <button class="btn whob ${other?'on':''}" data-a="forWho" data-v="other">${I('seat',22)}Someone else</button>
-   ${other?`<label class="f" style="margin:6px 0 0;width:100%">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
-   <label class="f" style="margin:6px 0 0;width:100%">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label></div>
+</div>
   </main>`+tabs('home');
 }
 /* keep the default pick-up time current: if the saved one has passed, move it to now (rounded up) and the return 3 hours later */
@@ -1065,7 +1089,7 @@ function vResults(){
   const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}
   return topBar('Select vehicle',true)+`<main>
   <p class="small dim" style="margin:2px 4px 10px"><b style="color:var(--slate)">${VEH_TPL.length} vehicles</b> at ${esc(site.name)}<br>${esc(DT(s.pd,s.pt))} → ${esc(DT(rdOf(s),s.rt))}</p>
-  ${VEH_TPL.map(v=>`<div class="card"><div class="vc">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}
+  ${VEH_TPL.map(v=>`<div class="card"><div class="vc">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${keyLine(S.search.access)}
    <div class="btns" style="margin-top:10px"><button class="btn sm dark" style="width:100%" data-a="bookVeh" data-id="${v.k}">Select this vehicle</button></div></div>`).join('')}
   </main>`;
 }
@@ -1075,7 +1099,7 @@ function vBest(){
   <p class="small dim" style="margin:2px 4px 10px">Best match for your trip from ${esc(site.short)}.</p>
   <div class="card best"><div class="pic"><img src="${v.photo}" alt="${esc(v.name)}"></div>
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="vname">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div></div><span class="rego">${esc(v.rego)}</span></div>
-   ${fuelBar(v.level)}
+   ${fuelBar(v.level)}${keyLine(S.search.access)}
    <div class="kv" style="margin-top:8px"><span class="k">Why this one</span><span class="v" style="font-weight:400">Highest fuel level at this site and free for your whole booking</span></div>
    <div class="kv"><span class="k">Pick up</span><span class="v" style="font-weight:400">${esc(site.name)}<br><span class="small dim">${esc(site.address)}</span></span></div></div>
   <div class="sec">Where the vehicle is now</div>
@@ -1143,7 +1167,9 @@ function vStarted(){
   ${b.retTo?`<div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
   <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>`:''}
   <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
-  <div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div></div></main>`;
+  ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
+  <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
+  :`<div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div>`}</div></main>`;
 }
 
 /* ---------- active booking ---------- */
@@ -1152,16 +1178,20 @@ function vActive(){
   const b=S.bk,v=VEH(b.vk);
   return topBar()+`<main>${b.banner?`<div class="banner">${I('check',18,2.6)}<span>${esc(b.banner)}</span><button data-a="closeBanner" aria-label="Dismiss">${I('x',16)}</button></div>`:''}
    <div class="actmid"><div class="small b7 dim">BOOKING #${b.no} · IN PROGRESS</div><div class="kplate sm">${esc(v.rego)}</div>
-    <div class="row" style="justify-content:center;gap:8px;font-weight:600;color:${b.locked?'var(--slate)':'var(--redt)'}">${I(b.locked?'lock':'unlock',20)}${b.connected?(b.locked?'Locked':'Unlocked'):'Key not connected yet'}</div>
+    ${b.access==='keys'?`<div class="row" style="justify-content:center;gap:8px;font-weight:600">${I('key',20)}Regular keys</div>
+    <p class="dim" style="margin:18px 6px 0">Lock the vehicle with the keys whenever you leave it.<br>Swipe down on <b style="color:var(--slate)">Return vehicle</b> when you are back.</p></div>
+  </main>`+tabs('home'):`<div class="row" style="justify-content:center;gap:8px;font-weight:600;color:${b.locked?'var(--slate)':'var(--redt)'}">${I(b.locked?'lock':'unlock',20)}${b.connected?(b.locked?'Locked':'Unlocked'):'Key not connected yet'}</div>
     <p class="dim" style="margin:18px 6px 0">Swipe up on <b style="color:var(--slate)">Keyless entry</b> to lock or unlock the vehicle.<br>Swipe down on <b style="color:var(--slate)">Return vehicle</b> when you are back.</p></div>
-  </main>`+keyDock(true)+tabs('home');
+  </main>`+keyDock(true)+tabs('home')}`;
 }
 function keyDue(b){const due=toDate(b.rd,b.rt).getTime(),m=Math.round((due-Date.now())/60000);
   return `${I('clock',22,2.2)}<div>Return by <b>${esc(tlabel(b.rt))}</b> · ${esc(b.rd===ymd(new Date())?'today':dshort(b.rd))}<br><span>${m>=0?`${esc(durTxt(m))} left`:`Overdue by ${esc(durTxt(-m))}`}</span></div>`}
 setInterval(()=>{const k=document.getElementById('kdue');if(k&&S.bk)k.innerHTML=keyDue(S.bk)},15000);
+/* white padlock for the glossy key button; the keyhole is cut out so the button colour shows through */
+function padlock(open){return `<svg viewBox="0 0 100 110" class="plock" aria-hidden="true"><path d="${open?'M30 52V34a20 20 0 0 1 40 0v4':'M30 54V36a20 20 0 0 1 40 0v18'}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" ${open?'transform="translate(26 -10) rotate(12 50 40)"':''}/><path fill="#fff" fill-rule="evenodd" d="M50 42a30 30 0 1 1 0 60a30 30 0 1 1 0-60zM50 62a7 7 0 1 0 0.01 0zM46 70h8l2 16h-12z"/></svg>`}
 function keyDock(withTabs){return `<div class="kdock${withTabs?' wt':''}" id="kdock" role="button" aria-label="Keyless entry: swipe up to open your digital key"><span class="kgrip"></span><div class="kdl">${I('key',20,2.2)}<span>Keyless entry</span><span class="kup">${I('down',18,2.4)}</span></div></div>`}
 function vKeys(){
-  const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
+  const b=S.bk;if(!b||b.status!=='active'||b.access==='keys'){go('#home');return ''}
   const v=VEH(b.vk),L=b.locked,C=b.connected,last=[...b.events].reverse().find(e=>e.action==='lock'||e.action==='unlock');
   const anim=KEYANIM;KEYANIM=false;const pop=KEYPOP;setTimeout(()=>{KEYPOP=false},0);
   return `<div class="ksh${anim?' anim':''}" id="ksh">
@@ -1170,8 +1200,8 @@ function vKeys(){
    ${!C?`<div class="kmain kconnonly"><button class="btn kcbtn kcbig" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',30,2.2)+'Connect to vehicle'}</button><p class="small dim" style="text-align:center;margin:10px 10px 0">Make sure Bluetooth is on and you are within 30 metres of the vehicle.</p></div>`:`
    <div class="kconn on">${I('bt',18,2.2)}Connected</div>
    <div class="kmain ${KEYPOP?'kpop':''}">
-    ${L?`<button class="kbig locked" id="holdUnlock" ${!C||busy?'disabled':''} aria-label="Press and hold to unlock"><svg class="kring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span class="kin">${busy==='unlock'?'<span class="spin"></span>':I('lock',58,2)}<b>${busy==='unlock'?'Unlocking…':'Locked'}</b></span></button>`
-      :`<button class="kbig unlocked" data-a="lock" ${!C||busy?'disabled':''} aria-label="Press to lock"><span class="kin">${busy==='lock'?'<span class="spin"></span>':I('unlock',58,2)}<b>${busy==='lock'?'Locking…':'Unlocked'}</b></span></button>`}
+    ${L?`<button class="kbig locked" id="holdUnlock" ${!C||busy?'disabled':''} aria-label="Press and hold to unlock"><svg class="kring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span class="kin">${busy==='unlock'?'<span class="spin"></span>':padlock(false)}<b>${busy==='unlock'?'Unlocking…':'Locked'}</b></span></button>`
+      :`<button class="kbig unlocked" data-a="lock" ${!C||busy?'disabled':''} aria-label="Press to lock"><span class="kin">${busy==='lock'?'<span class="spin"></span>':padlock(true)}<b>${busy==='lock'?'Locking…':'Unlocked'}</b></span></button>`}
     <div class="klbl" id="holdTxt">${!C?'Connect to use your key':L?'Press and hold to unlock':'Press to lock'}</div>
     <div class="small dim">${last?`${last.action==='lock'?'Locked':'Unlocked'} at ${esc(hm(last.at))}`:''}</div>
     <div class="kdue" id="kdue">${keyDue(b)}</div>
@@ -1188,14 +1218,14 @@ function sfx(kind){const c=actx();if(!c)return;const t=c.currentTime+.02;
   if(kind==='keys'){for(let i=0;i<9;i++){const at=t+i*.05+Math.random()*.035,f=2300+Math.random()*2900,g=.05+Math.random()*.05;tone(c,at,f,.22,g);tone(c,at,f*2.76,.12,g*.6);tone(c,at,f*5.4,.07,g*.35);hiss(c,at,.02,.18,7000,2)}}
   if(kind==='lock'){tone(c,t,70,.16,.7,'triangle');hiss(c,t,.09,1.4,500,.9);tone(c,t+.2,1480,.09,.18,'square');tone(c,t+.2,2960,.06,.05)}
   if(kind==='unlock'){hiss(c,t,.06,1.2,900,1);tone(c,t,120,.09,.5,'triangle');hiss(c,t+.11,.035,1,2600,1.5);tone(c,t+.11,420,.04,.2,'square');try{navigator.vibrate&&navigator.vibrate([25,60,25])}catch(e){}}}
-function openKeys(){if(!S.bk||S.bk.status!=='active')return;KEYFROM='#'+route();KEYANIM=true;sfx('keys');go('#keys')}
+function openKeys(){if(!S.bk||S.bk.status!=='active'||S.bk.access==='keys')return;KEYFROM='#'+route();KEYANIM=true;sfx('keys');go('#keys')}
 function closeKeys(){const k=document.getElementById('ksh');if(!k){go(KEYFROM);return}k.style.transition='transform .28s ease-in';k.style.transform='translateY(100%)';setTimeout(()=>go(['#keys','#started'].includes(KEYFROM)?'#home':KEYFROM),270)}
 const RET_ROUTES=['home','trips','score','reports','me'];
 function retPull(){return `<div class="rpull" id="rpull" role="button" aria-label="Return vehicle: swipe down to finish your booking"><div class="rpl">${I('flag',19,2.2)}<span>Return vehicle</span><span class="rdn">${I('down',18,2.4)}</span></div><span class="kgrip"></span></div>`}
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
 let RETANIM=false,RETFROM='#home',ENDING=false;
 function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
-function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.banner=null;save();go('#final')}
+function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=S.bk.rc.dmg?null:'postcheck';S.bk.banner=null;save();go('#final')}
 function closeReturn(){const r=document.getElementById('rsheet'),bk=document.getElementById('rback');const to=RETFROM==='#final'?'#home':RETFROM;if(!r){go(to);return}scrollTo(0,0);r.style.transition='transform .28s ease-in';r.style.transform='translateY(-100%)';if(bk)bk.style.opacity='0';setTimeout(()=>go(to),270)}
 function placeDock(){const d=document.getElementById('kdock');if(!d)return;const t=document.querySelector('.tabs');d.style.bottom=(d.classList.contains('wt')&&t?t.offsetHeight:0)+'px'}
 let DRAG=null;
@@ -1264,17 +1294,15 @@ function vFinal(){
   <h2 style="font-size:19px;margin:4px 2px 4px">Before you leave the vehicle</h2>
   <p class="small dim" style="margin:0 2px 12px">Please check:</p>
   <div class="card">${RETURN_CHECKS.map(c=>`<label class="cbx"><input type="checkbox" data-rc="${c.k}" ${b.rc[c.k]?'checked':''}><span style="flex:1">${esc(ctext(c,b))}</span></label>`).join('')}</div>
-  <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">DAMAGE REPORT</div><h3>Notice any vehicle damage?</h3>
-   <p class="small dim" style="margin:4px 0 10px">Do a final walk-around of the vehicle before you finish, just in case.</p>
-   ${dmgList(b.damage.filter(d=>d.ctx==='post'))}
-   ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:''}
-   <div class="btns two" style="margin-top:10px"><button class="btn dark" data-a="postYes">${b.damage.some(d=>d.ctx==='post')?'Report more':'Yes'}</button><button class="btn red ${b.rc.dmg==='no'?'on':''}" data-a="postNo">No${b.damage.some(d=>d.ctx==='post')?' more':''}</button></div></div>
+  <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">FINAL VEHICLE CHECK</div>
+   ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">Not answered yet.</p>`}
+   <button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the damage check'}</button></div>
   <div class="card"><div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button></div>
    ${b.rc.odo?`<p class="hint" style="margin:6px 0 0">From the vehicle (demo). ${nf(b.rc.odo-b.outOdo)} km driven since pick-up.</p>`:''}
    <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:400}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button></div></div>
   <div class="err" id="rErr"></div>
-  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>Locking the vehicle and finishing up…</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">Tick every check, answer the damage question, then fetch the odometer and location. The vehicle then locks and your booking is completed.</p>`}
-  </main></div>`+keyDock(false);
+  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, then fetch the odometer and location. Return the keys to reception and your booking is completed.':'Tick every check, then fetch the odometer and location. The vehicle then locks and your booking is completed.'}</p>`}
+  </main></div>`+(b.access==='keys'?'':keyDock(false));
 }
 function vPostQ(){
   const b=S.bk;if(!b||b.status!=='ending'){go('#home');return ''}
@@ -1301,7 +1329,7 @@ function vComplete(){
   <p class="small dim" style="margin:4px 0 0">${esc(v.name)} ${esc(v.rego)} · ${esc(ME.name)} · booking #${b.no}</p>
   <div class="notice ${t.ok?'n-ok':'n-bad'}" style="margin:14px 0 0;text-align:left">${I('clock',22)}<div><div class="headline" style="margin:0;font-size:16px">${esc(t.head)}</div><div class="small" style="margin-top:3px">${esc(t.sub)}</div></div></div>
   <div class="sumr">
-   <div class="tick" style="border-top:0"><span class="${b.lockedAtEnd?'g':'r'}">${I(b.lockedAtEnd?'check':'x',20,2.6)}</span><span style="flex:1"><b>Vehicle locked</b></span><span class="small dim">${esc(hm(b.inAt))}</span></div>
+   <div class="tick" style="border-top:0"><span class="${b.lockedAtEnd?'g':'r'}">${I(b.lockedAtEnd?'check':'x',20,2.6)}</span><span style="flex:1"><b>${b.access==='keys'?'Vehicle locked and keys returned':'Vehicle locked'}</b></span><span class="small dim">${esc(hm(b.inAt))}</span></div>
    <div class="tick"><span class="${fuelOk?'g':'r'}">${I(fuelOk?'check':'x',20,2.6)}</span><div style="flex:1"><b>Fuel ${fuelOk?'above a quarter tank':'below a quarter tank'}</b>${fuelBar(b.inFuel,'Tank')}</div></div>
    <div class="tick"><span class="g">${I('check',20,2.6)}</span><span style="flex:1"><b>${pre+post} damage report${pre+post===1?'':'s'} submitted</b><br><span class="small dim">${pre} before the trip · ${post} at return</span></span></div>
    <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>${nf(b.inOdo-b.outOdo)} km driven</b></span></div>
@@ -1429,6 +1457,29 @@ function vMe(){
   <button class="resetlink" data-a="reset">Reset demo</button></main>`+tabs('me');
 }
 function modal(){
+  if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
+   return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
+   ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
+   <label class="f">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+   ${ACCOPEN?`<div class="lbl2" style="margin-top:12px">Vehicle access options</div>
+    <div class="btns two" style="margin:0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
+    ${s.access==='keyless'||s.btSwitched?`<div class="lbl2" style="margin-top:12px">Do you have a Bluetooth-enabled phone?</div>
+     <div class="btns two" style="margin:0"><button class="btn retb ${s.bt==='yes'?'on':''}" data-a="btYes">Yes</button><button class="btn retb red ${s.bt==='no'?'on':''}" data-a="btNo">No</button></div>`:''}
+    ${s.btSwitched?`<div class="notice n-info" style="margin:10px 0 0">${I('key',20)}<div>No problem. This booking will use regular keys, which you collect from reception.</div></div>`:''}
+    ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}`
+   :`<button class="btn sec2" style="width:100%;margin-top:12px" data-a="accOpen">${I('key',18)}Vehicle access options</button>`}
+   <div class="btns two" style="margin-top:14px"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn" data-a="setupGo" ${setupDone()?'':'disabled'}>Continue</button></div></div></div>`}
+  if(MODAL==='precheck'){const b=S.bk,pre=b?b.damage.filter(d=>d.ctx==='pre'):[];
+   return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Pre-start vehicle check</h2>
+   <p class="small dim" style="margin:6px 0 10px;text-align:center">Before you drive, walk around the vehicle. Notice any vehicle damage?</p>
+   ${dmgList(pre)}
+   <div class="btns two"><button class="btn" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}${pre.length?'Report more':'Report damage'}</button><button class="btn" data-a="preNone">${I('check',18,2.4)}${pre.length?'No more damage':'No damage'}</button></div>
+   <p class="small dim" style="margin:10px 0 0">If anything makes the vehicle unsafe to drive, report it as Unsafe and do not drive.</p></div></div>`}
+  if(MODAL==='postcheck'){const b=S.bk;
+   return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Final vehicle check</h2>
+   <p style="margin:8px 0 12px;text-align:center;font:600 18px Poppins">Notice any vehicle damage?</p>
+   <p class="small dim" style="margin:0 0 12px;text-align:center">Do a final walk-around of the vehicle before you finish.</p>
+   <div class="btns two"><button class="btn pqb" data-a="postYes">Yes</button><button class="btn red pqb" data-a="postNo">No</button></div></div></div>`}
   if(MODAL==='keyintro')return `<div class="modal"><div class="in kintro"><div class="ok" style="width:56px;height:56px;margin:0 auto 8px;display:grid;place-items:center;border-radius:50%;background:#E3EEFF;color:#1071FF">${I('bt',28,2.2)}</div>
    <h2 style="font-size:20px">Keyless vehicle unlock and lock</h2>
    <div class="ktext"><p>The vehicle you have booked today is equipped with keyless entry, which connects to your mobile phone via Bluetooth. This secure feature allows you to lock and unlock the vehicle directly through the Ride-EZ app.</p>
@@ -1482,7 +1533,7 @@ function cmd(action){
   return new Promise(res=>setTimeout(()=>{busy=null;const b=S.bk;
     if(action==='connect'){b.connected=true;log('connect');b.banner='Keyless entry connected';KEYPOP=true;save();render();res(true);return}
     b.locked=action==='lock';if(!b.locked)b.unlockAt=Date.now();log(action);b.banner=action==='lock'?'Vehicle successfully locked':'Vehicle successfully unlocked';
-    if(action==='unlock'){b.firstUnlock=true;sfx('unlock')}if(action==='lock')sfx('lock');
+    if(action==='unlock'){b.firstUnlock=true;sfx('unlock');if(!b.preDone)setTimeout(()=>{if(S.bk&&!S.bk.preDone){MODAL='precheck';render()}},700)}if(action==='lock')sfx('lock');
     save();render();res(true)},1400));
 }
 function bookErr(){
@@ -1503,7 +1554,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmNote'&&DM)DM
   if(t.id==='puAddr'||t.id==='destAddr'||t.id==='retAddr'){clearTimeout(acTimer);const q=t.value,c={destAddr:'dest',retAddr:'ret'}[t.id]||'pu';acTimer=setTimeout(()=>runAC(q,c),350)}});
 document.addEventListener('change',e=>{
   const t=e.target,s=S.search;
-  if(t.id==='bkDriver'){s.driver=t.value;save();whoNext()}
+  if(t.id==='bkDriver'){s.driver=t.value;save();if(MODAL==='setup')render()}
   if(t.id==='bkRepOn'){s.repOn=t.checked;if(s.repOn){if(!s.repeat)s.repeat='w1';if(!s.until)s.until=addDays(s.pd,28)}else{s.repeat=''}save();render();return}
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
@@ -1511,7 +1562,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
   if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;return}
-  if(t.id==='bkPurpose'){s.purpose=t.value;save();const e=document.getElementById('bkErr');if(e)e.textContent='';whoNext()}
+  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){ACCOPEN=true;render()}}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
@@ -1542,7 +1593,12 @@ document.addEventListener('click',async e=>{
   if(a==='startCall'){CALL=Date.now();render();return}
   if(a==='endCall'){CALL=null;render();return}
   if(a==='key'){return}
-  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;save();render();whoNext();return}
+  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=!!s.access;save();MODAL='setup';render();return}
+  if(a==='accOpen'){ACCOPEN=true;render();return}
+  if(a==='access'){s.access=b.dataset.v;s.bt=s.access==='keyless'?null:s.bt;s.btSwitched=false;save();render();return}
+  if(a==='btYes'){s.bt='yes';s.access='keyless';s.btSwitched=false;save();render();return}
+  if(a==='btNo'){s.bt='no';s.access='keys';s.btSwitched=true;save();render();return}
+  if(a==='setupGo'){if(!setupDone())return;MODAL=null;save();go('#when');return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
   if(a==='tpDone'){readWheels();OPEN=null;render();return}
   if(a==='overnight'){s.nights=b.dataset.v==='1'?Math.max(1,s.nights||1):0;save();render();return}
@@ -1572,7 +1628,7 @@ document.addEventListener('click',async e=>{
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!s.site||!s.dest){go('#when');return}
     const rd=repDates(),v=VEH(b.dataset.id);S.seq++;
-    S.bk={no:S.seq,vk:v.k,legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
+    S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
     save();go('#rideshare');return}
@@ -1580,19 +1636,22 @@ document.addEventListener('click',async e=>{
   if(a==='rsAccept'){S.bk.rider='accepted';log('rideshare',RIDER.name);MODAL='thanks';save();render();return}
   if(a==='rsDecline'){MODAL='decline';render();return}
   if(a==='rsDeclineOk'){S.bk.rider='declined';MODAL=null;save();go('#home');toast('Request declined. Your colleague has been emailed.');return}
-  if(a==='newDamage'){DM={ctx:b.dataset.ctx,area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
+  if(a==='newDamage'){MODAL=null;DM={ctx:b.dataset.ctx,area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='noDamage'){S.bk.noDamage=true;save();render();scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});return}
   if(a==='dmSev'){DM.severity=b.dataset.s;render();return}
   if(a==='dmRmPhoto'){DM.photo=null;DM.sample=false;render();return}
-  if(a==='dmDiscard'){const c=DM.ctx;DM=null;go(c==='pre'?'#inspect':'#final');return}
+  if(a==='dmDiscard'){const c=DM.ctx;DM=null;if(c==='pre'){MODAL='precheck';go(S.bk&&S.bk.access==='keys'?'#started':'#keys');return}go('#final');return}
   if(a==='dmSubmit'){const err=document.getElementById('dmErr');
     if(!DM.area){err.textContent='Please choose where you found the damage.';return}
     if(DM.severity==='unsafe'&&!String(DM.note).trim()){err.textContent='Please describe why the vehicle is unsafe.';return}
     const rep={...DM,at:Date.now(),no:S.bk.no,vk:S.bk.vk};delete rep.sample;
     S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
-    go('#inspect');toast('Damage report saved.');return}
+    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted (demo).');return}
+     MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
   if(a==='finishInspect'){startTrip();return}
+  if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
+  if(a==='preNone'){const B=S.bk;if(!B.damage.some(d=>d.ctx==='pre'))B.noDamage=true;B.preDone=true;MODAL=null;save();if(B.access==='keys')go('#home');else render();toast('Pre-start check saved. Drive safely.');return}
   if(a==='clearBlocked'){S.history.unshift(Object.assign(S.bk,{status:'blocked'}));S.bk=null;save();render();return}
   if(a==='connect'){cmd('connect');return}
   if(a==='unlock'||a==='lock'){cmd(a);return}
@@ -1608,19 +1667,20 @@ document.addEventListener('click',async e=>{
   if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();maybeEnd()},1200);return}
   if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;save();render();maybeEnd()},1200);return}
   if(a==='lockEnd'){await endAndLock();return}
-  if(a==='postYes'){DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
-  if(a==='postNo'){S.bk.rc.dmg='no';save();render();maybeEnd();return}
+  if(a==='postYes'){MODAL=null;DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
+  if(a==='postAsk'){MODAL='postcheck';render();return}
+  if(a==='postNo'){MODAL=null;S.bk.rc.dmg='no';save();render();maybeEnd();return}
   if(a==='toFront'){S.justDone=false;save();go('#tripscore');return}
   if(a==='scoreDone'){go('#home');return}
   if(a==='reset'){S=Object.assign(fresh(),{signedIn:true});DM=null;MODAL=null;GEO=null;OPEN=null;save();go('#home');toast('Demo reset.');return}
   if(a==='signout'){S.signedIn=false;save();render();return}
 });
 async function endAndLock(){const B=S.bk;if(!B||B.status!=='active')return;
+    if(B.access==='keys'){log('keys','Keys returned to reception');B.locked=true;B.lockedAtEnd=true;B.banner=null;MODAL=null;save();finish();return}
     if(!B.connected){busy='lock';render();await new Promise(r=>setTimeout(r,800));busy=null;B.connected=true}
     if(!B.locked){const ok=await cmd('lock');if(!ok)return;B.events[B.events.length-1].note='Locked at the end of the booking'}else{log('lock','Locked at the end of the booking');sfx('lock')}
     B.lockedAtEnd=true;B.banner=null;MODAL=null;save();finish()}
 function startTrip(){const B=S.bk;
-  if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.status='blocked';save();go('#home');return}
   B.status='active';B.outAt=Date.now();B.outOdo=B.tel.odo;log('start');save();go('#started')}
 /* driver score: six measurements, each scored 0-100, combined with the weightings set in Account */
 const SPEED_LIMIT=50;
