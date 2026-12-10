@@ -553,6 +553,9 @@ select option{background:#fff;color:var(--slate)}
 .ppct{font:700 17px Poppins}
 .homebadge .badge{width:210px}
 .homebadge .sslogan{font-size:15.5px}
+.btn.retb{flex-direction:column;gap:4px;line-height:1.2}
+.retfield{display:flex;gap:10px;align-items:flex-start;background:var(--slate);color:#fff;border-radius:14px;padding:14px;margin-top:6px;font-weight:400}
+.retfield b{font-size:16px}.retfield .small{color:#C9D1D6}
 </style>
 </head>
 <body>
@@ -774,14 +777,14 @@ function vHome(){
   if(b&&b.status==='active')return vActive();
   let body='';
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
-    body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl">Booking #${b.no} · approved</span><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:22px"></div>
+    body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl">Booking #${b.no} · confirmed</span><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:22px"></div>
     <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
     <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
     </div>
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
     <div class="card">${healthHtml(b)}</div>
-    <div class="btns"><button class="btn" data-go="#inspect">${I('check',20,2.4)}Start pre-start inspection</button></div>`;
+    <div class="btns"><button class="btn" data-go="#inspect">${I('check',20,2.4)}Vehicle inspection</button></div>`;
   }else if(b&&b.status==='blocked'){const v=VEH(b.vk);
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
@@ -794,7 +797,7 @@ function vHome(){
 }
 
 function vRideshare(){
-  const b=S.bk;if(!b||b.status!=='approved'||(b.rider!=='pending'&&!MODAL)){go(b&&b.status==='approved'?'#booked':'#home');return ''}
+  const b=S.bk;if(!b||b.status!=='approved'||(b.rider!=='pending'&&!MODAL)){go('#home');return ''}
   return topBar('Ride share request',true)+`<main><h2 style="font-size:19px;margin:4px 2px 10px">Someone would like to ride with you</h2>${rideshareCard(b)}<p class="small dim" style="margin:4px 4px 0">Once you answer, your booking is ready to start.</p></main>`;
 }
 /* ---------- book ---------- */
@@ -909,12 +912,12 @@ function addrPicker(selId,inpId,listId,cur){
 function vGoing(){
   if(hasBk())return bkBlocked();
   const s=S.search,site=SITE(s.site);if(!site){go('#when');return ''}
-  const same=s.retMode==='pickup';
+  const m=s.retMode;
   return topBar('Book a vehicle',true)+`<main>${stepHead(3,'Return address')}
-  <button class="pick ${same?'sel':''}" data-a="retYes">${I('pin',22)}<div style="flex:1"><div class="l kfrom">Same as pick-up address</div><div class="val">${esc(site.name)}</div><div class="small">${esc(site.address)}</div></div>${I('chev',18)}</button>
-  <div class="or" style="margin:14px 0">or return it somewhere else</div>
-  ${addrPicker('bkRetWf','retAddr','acListR',s.retMode==='other'?s.retTo:null)}
-  ${s.retMode==='other'&&s.retTo?`<div class="chosen">${I('flag',18)}<div><b>${esc(s.retTo.name)}</b>${s.retTo.sub?`<div class="small dim">${esc(s.retTo.sub)}</div>`:''}</div></div>`:''}
+  <div class="btns two" style="margin:0"><button class="btn retb ${m==='pickup'?'on':''}" data-a="retYes">${I('pin',18)}Same as pick-up address</button><button class="btn retb ${m==='other'?'on':''}" data-a="retNo">${I('flag',18)}Somewhere else</button></div>
+  ${m==='pickup'?`<label class="f wfl" style="margin-top:16px">Return address<div class="retfield">${I('pin',18)}<div><b>${esc(site.name)}</b><div class="small">${esc(site.address)}</div></div></div></label>`:''}
+  ${m==='other'?`<div style="height:14px"></div>${addrPicker('bkRetWf','retAddr','acListR',s.retTo)}
+   ${s.retTo?`<div class="chosen">${I('flag',18)}<div><b>${esc(s.retTo.name)}</b>${s.retTo.sub?`<div class="small dim">${esc(s.retTo.sub)}</div>`:''}</div></div>`:''}`:''}
   <div class="err" id="bkErr"></div></main>`+tabs('home');
 }
 const retName=b=>b.retTo?b.retTo.name:SITE(b.site).name;
@@ -1467,8 +1470,8 @@ document.addEventListener('click',async e=>{
   if(a==='confirmSite'){if(!s.site)return;pickSite(s.site);return}
   if(a==='acPick'&&b.dataset.ctx==='dest'){const x=AC.items[+b.dataset.i];s.dest={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};save();afterDest();return}
   if(a==='acPick'&&b.dataset.ctx==='ret'){const x=AC.items[+b.dataset.i];s.retMode='other';s.retTo={office:null,name:x.name,sub:x.sub,lat:x.lat,lng:x.lng};s.dest=s.retTo;save();render();setTimeout(()=>{if(route()==='going')go('#summary')},450);return}
-  if(a==='retYes'){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();render();setTimeout(()=>{if(route()==='going'&&s.retMode==='pickup')go('#summary')},450);return}
-  if(a==='retNo'){s.retMode='other';save();render();requestAnimationFrame(()=>{const i=document.getElementById('bkRetWf');if(i)scrollTo({top:i.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})});return}
+  if(a==='retYes'){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();render();setTimeout(()=>{if(route()==='going'&&s.retMode==='pickup')go('#summary')},900);return}
+  if(a==='retNo'){s.retMode='other';s.retTo=null;save();render();requestAnimationFrame(()=>{const i=document.getElementById('bkRetWf');if(i)scrollTo({top:i.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})});return}
   if(a==='acPick'){const x=AC.items[+b.dataset.i],id='c'+Date.now();S.custom[id]={id,name:x.name,short:x.name,address:x.sub||x.name,lat:x.lat,lng:x.lng};pickSite(id);return}
   if(a==='next'){const st=b.dataset.step,er=document.getElementById('bkErr');let m='';
     if(st==='who'){if(s.forWho==='other'&&!s.driver)m='Please choose the driver.'}
@@ -1488,7 +1491,7 @@ document.addEventListener('click',async e=>{
   if(a==='bookedNext'){go('#home');return}
   if(a==='rsAccept'){S.bk.rider='accepted';log('rideshare',RIDER.name);MODAL='thanks';save();render();return}
   if(a==='rsDecline'){MODAL='decline';render();return}
-  if(a==='rsDeclineOk'){S.bk.rider='declined';MODAL=null;save();go('#booked');toast('Request declined. Your colleague has been emailed.');return}
+  if(a==='rsDeclineOk'){S.bk.rider='declined';MODAL=null;save();go('#home');toast('Request declined. Your colleague has been emailed.');return}
   if(a==='newDamage'){DM={ctx:b.dataset.ctx,area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='noDamage'){S.bk.noDamage=true;save();render();scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});return}
   if(a==='dmSev'){DM.severity=b.dataset.s;render();return}
@@ -1510,7 +1513,7 @@ document.addEventListener('click',async e=>{
   if(a==='wReset'){S.scoreW=null;save();render();toast('Weightings reset.');return}
   if(a==='closeBanner'){S.bk.banner=null;save();render();return}
   if(a==='endBk'){MODAL='end';render();return}
-  if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#booked');return}render();return}
+  if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#home');return}render();return}
   if(a==='confirmEnd'){MODAL=null;S.bk.banner=null;save();go('#final');return}
   if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();maybeEnd()},1200);return}
   if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;save();render();maybeEnd()},1200);return}
