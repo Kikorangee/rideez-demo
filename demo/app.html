@@ -760,9 +760,9 @@ const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.p
   licence:{number:'BK123456',version:'671',cls:'Class 1 (Full) · Car licence',issued:'2022-05-01',expires:'2032-05-01',dob:'1969-03-21'}};
 const ORG='Demo Company';
 /* road user charges (demo): end distance is the licence's odometer limit; image to be replaced with the mock licence */
-const RUC={vk:'a',licence:'RUC-0004 1182',weight:'Light vehicle (type 1)',endKm:50000,img:''};
+const RUC={vk:'c',weight:'Light vehicle (type 1)'};
 /* each vehicle's RUC licence end distance (demo): ZHT209 has only 300 km left so the trip warning can be shown */
-const RUCS={a:{licence:'RUC-0004 1182',endKm:50000},b:{licence:'RUC-0004 0957',endKm:36000},c:{licence:'RUC-0004 1310',endKm:53206}};
+const RUCS={a:{licence:'RUC-0004 1182',endKm:50000},b:{licence:'RUC-0004 0957',endKm:36000},c:{licence:'847808015',endKm:159593,img:'img/ruc-licence.jpg'}};
 const rucLeft=v=>RUCS[v.k].endKm-Math.round(v.odo);
 const rucLine=v=>{const l=rucLeft(v);return `<div class="rucline ${l<2000?'low':''}">${I('odo',15)}RUC: ${nf(l)} km remaining</div>`};
 let RUCWARN=null;
@@ -781,7 +781,7 @@ const FALLBACK_POS={lat:-36.8862,lng:174.8095,label:'Ellerslie, Auckland (demo p
 const VEH_TPL=[
  {k:'a',name:'Toyota Yaris Cross',type:'Small SUV · Hybrid',rego:'ZKR482',photo:'img/yaris-cross.jpg',odo:48210,level:72,seats:5,tyres:[33,33,32,33],off:[0.00018,-0.00022]},
  {k:'b',name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZMP317',photo:'img/yaris-1.jpg',odo:31544,level:46,seats:5,tyres:[32,33,33,31],off:[-0.00025,0.0003]},
- {k:'c',name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZHT209',photo:'img/yaris-2.jpg',odo:52906,level:88,seats:5,tyres:[33,33,33,33],off:[0.0003,0.00035]}];
+ {k:'c',name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZHT209',photo:'img/yaris-2.jpg',odo:159293,level:88,seats:5,tyres:[33,33,33,33],off:[0.0003,0.00035]}];
 const TYRE_OK=33;
 const PURPOSES=['Client home visit','Whānau hui','Community outreach','Employment support appointment','Housing inspection','Mental health support visit','Partner agency meeting','Training session','Court support','Health clinic transport','Site visit','Regional team meeting','Youth programme','Supported living check-in'];
 const DRIVERS=['Aroha Tane','Sam Wilson','Priya Patel','James Walker','Mere Paki','Daniel Chen','Hannah Reid','Tomasi Latu'];
@@ -1513,10 +1513,10 @@ function vReports(){
   :`<div class="card empty">${I('warn',36,1.6)}<p style="margin:8px 0 0">No damage reports yet.<br>Reports you make during inspections appear here.</p></div>`}
   </main>`+tabs('reports');
 }
-function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),RL=RUCS[v.k],left=RL.endKm-odo,pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
+function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),RL=RUCS[v.k],left=Math.max(0,RL.endKm-odo),pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
   return `<div class="card"><div class="vc">${vimg(v)}<div><div class="b7">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
    <div class="lbl2" style="margin-top:12px">Current RUC licence</div>
-   <div class="ruclic">${RUC.img?`<img src="${RUC.img}" alt="Road user charges licence for ${esc(v.rego)}">`:`<div class="rucph">RUC licence copy goes here</div>`}</div>
+   <div class="ruclic">${RL.img?`<img src="${RL.img}" alt="Road user charges licence for ${esc(v.rego)}">`:`<div class="rucph">RUC licence copy goes here</div>`}</div>
    <div class="kv"><span class="k">Licence number</span><span class="v">${esc(RL.licence)}</span></div>
    <div class="kv"><span class="k">Odometer reading</span><span class="v">${nf(odo)} km</span></div>
    <div class="kv"><span class="k">End distance</span><span class="v">${nf(RL.endKm)} km</span></div>
