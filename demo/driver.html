@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#1e262c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{height:100%;background:#1e262c url(img/background.png) center/cover no-repeat;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 body{display:grid;place-items:center}
 /* a phone shape that always fits the window: height leads, width follows a 9 : 19.5 ratio */
 .phone{height:min(900px,calc(100vh - 24px));aspect-ratio:9/19.5;max-width:calc(100vw - 24px);background:#0d1013;border-radius:clamp(36px,6vh,54px);padding:clamp(9px,1.4vh,13px);position:relative;display:flex;flex-direction:column;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 2px #3a444c,inset 0 0 0 2px #262c31}
@@ -34,8 +34,6 @@ body{display:grid;place-items:center}
 </head>
 <body>
 <a class="alld" href="../" target="_top">← All demos</a>
-<div class="brand l"><img src="img/ride-ez-logo-on-slate.png" alt="ride-ez" style="height:64px;border-radius:8px"><div class="tag">Book <b>·</b> Approve <b>·</b> Drive</div><div class="sub">Pool vehicle booking with keyless entry, live vehicle data and ride sharing, on your phone.</div></div>
-<div class="brand r"><div class="pill"><span>Developed by</span><img src="img/directtrack.png" alt="DirectTrack" style="height:30px"></div><div class="pill"><span>Powered by</span><img src="img/webfleet.png" alt="Webfleet" style="height:28px"></div><div class="sub">Authorised Webfleet integration partner</div></div>
 <div class="phone" aria-label="Ride-EZ driver app in a phone frame">
   <span class="btn-side" style="left:-5px;top:17%;height:5%"></span><span class="btn-side" style="left:-5px;top:24%;height:8%"></span><span class="btn-side" style="right:-5px;top:21%;height:10%"></span>
   <div class="screen">
