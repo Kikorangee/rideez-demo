@@ -572,6 +572,13 @@ select option{background:#fff;color:var(--slate)}
 .khelp .hb.call{background:var(--lime);color:var(--slate)}
 .ksh .kplate{margin-top:62px!important}
 .kback,.khelp{top:68px}
+
+/* When page: every box the same size */
+main .card .pick,main .card select{min-height:60px!important;box-sizing:border-box;border-radius:14px!important;padding:8px 14px!important;font-size:16px}
+main .card select{padding-right:40px!important}
+main .card .pick .val{font-size:16px!important;font-weight:600}
+main .card .pick .l.kfrom{font-size:12.5px!important;line-height:1.1}
+main .card .pick.dk,main .card .pick.lm{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -898,9 +905,10 @@ ${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnig
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}</div>
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+   ${s.pos?'':`<div class="fs" style="margin:14px 0 0"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('gps',16)}Where are you now?</div>
+    <button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Click to find me now</div></div>${I('chev',18)}</button></div>`}
   </div>
-  ${s.pos?`<div style="height:16px"></div>`+sitesBody():`<div class="whenq" style="border:0;margin:18px 2px 10px;padding:0">Where are you now?</div>
-  <button class="pick dk" data-a="locOpen">${I('gps',22)}<div style="flex:1"><div class="l">Your location</div><div class="val">Click to find me now</div></div>${I('chev',18)}</button>`}
+  ${s.pos?`<div style="height:16px"></div>`+sitesBody():''}
   <div class="err" id="bkErr"></div></main>`+(LOCOV?locSheet():'')+tabs('home');
 }
 /* step 3: where are you now (GPS map slides over the bottom half) */
