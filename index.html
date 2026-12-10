@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ride-EZ demos</title>
+<link rel="icon" href="demo/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#38444D;--side:#455560;--dim:#748088;--line:#E3E6E7;--bg:#F1F3F3;--lime:#BDD731;--limed:#96B30C}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:var(--ink);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header img{height:34px;display:block}
+header .wf{display:flex;align-items:center;gap:8px;color:#C9D1D6;font-size:12px;background:#fff;border-radius:8px;padding:6px 10px}
+header .wf img{height:18px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:36px 24px}
+h1{font:600 28px Poppins,system-ui,sans-serif;margin:0 0 6px}
+.lead{color:var(--dim);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px var(--line);padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;border-top:4px solid var(--lime);transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.10),0 0 0 1px var(--line)}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+.card h2{font:600 18px Poppins,system-ui,sans-serif;margin:0}
+.card p{margin:0;color:var(--side);font-size:14px}
+.card .go{margin-top:auto;font:600 14px Poppins,system-ui,sans-serif;color:var(--limed)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid var(--line);background:#fff;font-size:12px;color:var(--dim)}
+footer img{height:18px;display:block}
+</style>
+</head>
+<body>
+<header><img src="demo/img/ride-ez-logo-on-slate.png" alt="ride-ez"><span class="wf">Powered by <img src="demo/img/webfleet.png" alt="Webfleet"></span></header>
+<main>
+  <h1>Ride-EZ demos</h1>
+  <p class="lead">Pool vehicle booking for Wise Group. Choose a demo to open it. All demos use made-up data.</p>
+  <div class="grid">
+    <a class="card" href="demo/driver.html">
+      <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+      <h2>Driver app</h2>
+      <p>Book a pool vehicle on your phone, do the pre-start inspection, unlock the car with keyless entry, then return and lock it.</p>
+      <span class="go">Open demo →</span>
+    </a>
+  </div>
+</main>
+<footer><span style="display:flex;align-items:center;gap:8px">Developed by <img src="demo/img/directtrack.png" alt="DirectTrack"></span><span>Demo only · no vehicle is contacted</span></footer>
+</body>
+</html>
