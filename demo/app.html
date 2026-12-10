@@ -556,6 +556,12 @@ select option{background:#fff;color:var(--slate)}
 .btn.retb{flex-direction:column;gap:4px;line-height:1.2}
 .retfield{display:flex;gap:10px;align-items:flex-start;background:var(--slate);color:#fff;border-radius:14px;padding:14px;margin-top:6px;font-weight:400}
 .retfield b{font-size:16px}.retfield .small{color:#C9D1D6}
+.vret{margin:16px 0 0;background:var(--slate);color:#fff;border-radius:16px;padding:16px;text-align:center}
+.vrh{font:700 13px Poppins;letter-spacing:1px;text-transform:uppercase;color:var(--lime)}
+.vra{font:700 22px/1.2 Poppins;margin-top:8px}
+.vrs{font-size:15px;color:#C9D1D6;margin-top:4px}
+.vrt{font:700 40px/1 Poppins;margin-top:14px;color:var(--lime)}
+.vrd{font:600 17px Poppins;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1070,10 +1076,9 @@ function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
   <p style="margin:8px 0 0;font:600 17px Poppins">Drive safely, ${esc(ME.first)}</p>
-  <div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
-  <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>
-  <p class="small dim" style="margin:12px 0 0">A few things to remember:</p>
-  <ul><li>Return the vehicle by ${esc(DT(b.rd,b.rt))} with at least a quarter tank of fuel.</li><li>Leave it clean, with all rubbish removed.</li><li>Always lock the vehicle when you leave it unattended.</li></ul>
+  ${b.retTo?`<div id="stMap" class="mapbox tall" style="margin-top:14px"></div><div class="rt" id="stInfo"></div>
+  <p class="small dim" style="margin:12px 0 0">${esc(SITE(b.site).name)} → ${esc(b.dest.name)}</p>`:''}
+  <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
   <div class="btns"><button class="btn" data-a="openKeys">${I('key',20)}Continue to keyless entry</button></div></div></main>`;
 }
 
@@ -1388,7 +1393,7 @@ function render(){
   if((r==='locate'||(['where','when'].includes(r)&&LOCOV))&&!GEO)startGeo();
   if(r==='summary'&&S.search.retMode==='other'){const s=S.search;routeMap('sumMap',SITE(s.site),s.dest,false,'sumInfo')}
   if(r==='best'){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0],p=vPos(v,site);mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[{...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]}]})}
-  if(r==='started'&&S.bk)routeMap('stMap',SITE(S.bk.site),S.bk.dest,false,'stInfo');
+  if(r==='started'&&S.bk&&S.bk.retTo)routeMap('stMap',SITE(S.bk.site),S.bk.dest,false,'stInfo');
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
 }
