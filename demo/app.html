@@ -581,6 +581,19 @@ main .card .pick .l.kfrom{font-size:12.5px!important;line-height:1.1}
 main .card .pick.dk,main .card .pick.lm{box-shadow:none!important}
 main .card:has(+.mapwrap){margin-bottom:4px}
 .mapwrap.inpage{margin-top:0}
+.ticks2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tick2{display:flex;align-items:center;gap:8px;background:var(--slate);color:#fff;border-radius:14px;min-height:56px;padding:8px 12px;font-weight:600;font-size:14.5px;cursor:pointer}
+.tick2 input{width:20px;height:20px;accent-color:var(--lime);flex:none;margin:0}
+.tick2 span{display:flex;align-items:center;gap:6px}
+.tick2.on{box-shadow:0 0 0 3px var(--lime)}
+.legs{margin-top:10px}
+.leg{position:relative;margin-top:8px}
+.leg .lbl2{margin:0 0 4px}
+.legrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.legrow input{background:var(--slate);color:#fff;border-color:var(--slate);border-radius:14px;min-height:52px}
+.legrow input::placeholder{color:#C9D1D6}
+.legx{position:absolute;right:0;top:-2px;border:0;background:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;color:var(--slate)}
+main .card input[type=date]{background:var(--slate);color:#fff;border-color:var(--slate);border-radius:14px;min-height:56px;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -683,7 +696,7 @@ const vPos=(v,site)=>({lat:site.lat+v.off[0],lng:site.lng+v.off[1]});
 const KEY='rideez-driver-demo-v4';
 function roundNow(){const d=new Date();d.setSeconds(0,0);const m=d.getMinutes();d.setMinutes(Math.ceil(m/5)*5);return d}
 function freshSearch(){const p=roundNow();let r=new Date(p.getTime()+3*36e5);if(ymd(r)!==ymd(p))r=new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,55);
-  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
+  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
 const fresh=()=>({signedIn:false,search:freshSearch(),bk:null,history:[],reports:[],seq:348,routes:{},custom:{},lic:{}});
 let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
@@ -804,7 +817,7 @@ function vHome(){
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
     body=`<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl">Booking #${b.no} · confirmed</span><img src="img/wisegroup-navy.png" alt="Wise Group" style="height:22px"></div>
     <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>
-    <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
+    <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}</div>
     </div>
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
@@ -900,10 +913,11 @@ function vWhen(){
     <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
 ${s.nights?`<p class="hint" style="margin:-4px 2px 14px">${I('moon',14)} Overnight booking: ${s.nights} night${s.nights===1?'':'s'}. Keep the vehicle somewhere secure overnight and lock it.</p>`:''}
-   <div class="fs"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('repeat',16)}Is this a recurring booking?</div>
-    <select id="bkRepeat">${REPEAT.map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
+   <div class="fs"><div class="ticks2"><label class="tick2 ${s.repOn?'on':''}"><input type="checkbox" id="bkRepOn" ${s.repOn?'checked':''}><span>${I('repeat',16)}Repeat booking</span></label><label class="tick2 ${s.multi?'on':''}"><input type="checkbox" id="bkMulti" ${s.multi?'checked':''}><span>${I('flag',16)}Multiple trips</span></label></div>
+    ${s.repOn?`<select id="bkRepeat" style="margin-top:10px">${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
     ${s.repeat&&s.repeat!=='pick'?`<label class="f" style="margin:10px 0 0">Until<input type="date" id="bkUntil" min="${s.pd}" value="${esc(s.until)}"></label>`:''}
     ${s.repeat==='pick'?`<label class="f" style="margin:10px 0 0">Add a start date<input type="date" id="bkAdd" min="${addDays(s.pd,1)}"></label>`:''}
+    ${s.multi?`<div class="legs">${(s.legs||[]).map((l,i)=>`<div class="leg"><div class="lbl2">Trip ${i+1}</div><div class="legrow"><input data-leg="${i}" data-f="from" placeholder="Start" value="${esc(l.from||'')}"><input data-leg="${i}" data-f="to" placeholder="Stop" value="${esc(l.to||'')}"></div>${(s.legs||[]).length>1?`<button class="legx" data-a="legRm" data-i="${i}" aria-label="Remove trip ${i+1}">${I('x',14)}</button>`:''}</div>`).join('')}<button class="btn sm" style="width:100%;margin-top:8px" data-a="legAdd">${I('plus',16)}Add another trip</button></div>`:''}
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}</div>
    <div class="fs" style="margin:0"><div class="lbl2">Purpose of trip</div>
     <select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
@@ -1011,6 +1025,7 @@ function vSummary(){
   return topBar('Your trip',true)+`<main>
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Tu Meke, ${esc(ME.first)}!</h2>
    <div class="kv"><span class="k">Pick up</span><span class="v">${esc(site.name)}<br><span class="small dim" style="font-weight:400">${esc(site.address)}</span></span></div>
+   ${s.multi&&(s.legs||[]).some(l=>l.from||l.to)?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${s.legs.filter(l=>l.from||l.to).map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}
    <div class="kv"><span class="k">Return to</span><span class="v">${s.retTo?`${esc(s.retTo.name)}${s.retTo.sub?`<br><span class="small dim" style="font-weight:400">${esc(s.retTo.sub)}</span>`:''}`:'Same as pick-up address'}</span></div>
    <div class="kv"><span class="k">When</span><span class="v">${esc(tlabel(s.pt))}<br><span class="small dim" style="font-weight:400">${esc(dlong(s.pd))}</span></span></div>
    ${s.retMode==='other'?`<div id="sumMap" class="mapbox" style="margin-top:10px;height:170px"></div><div class="rt" id="sumInfo"></div>`:''}</div>
@@ -1281,7 +1296,7 @@ function tripDetail(b,mapId){
   const v=VEH(b.vk),s=SITE(b.site),done=b.status==='returned';
   return `<div class="card"><div class="vc">${vimg(v)}<div style="min-width:0"><div class="b7">${esc(v.name)} <span class="small dim" style="font-weight:400">#${b.no}</span></div><span class="rego">${esc(v.rego)}</span><div style="margin-top:4px">${statusPill(b)}</div></div></div>
   ${mapId?`<div class="lbl2" style="margin:12px 0 6px">${done?'Route taken':'Planned route'}</div><div id="${mapId}" class="mapbox"></div><div class="rt" id="${mapId}Info"></div>`:''}
-  <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}</span></div><div class="kv"><span class="k">From</span><span class="v" style="font-weight:400">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.purpose?`<div class="kv"><span class="k">Purpose</span><span class="v" style="font-weight:400">${esc(b.purpose)}</span></div>`:''}
+  <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}</span></div><div class="kv"><span class="k">From</span><span class="v" style="font-weight:400">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.purpose?`<div class="kv"><span class="k">Purpose</span><span class="v" style="font-weight:400">${esc(b.purpose)}</span></div>`:''}
   ${b.outAt?`<div class="kv"><span class="k">Collected</span><span class="v">${esc(hm(b.outAt))}<br><span class="small dim">${nf(b.outOdo)} km</span></span></div>`:''}${b.inAt?`<div class="kv"><span class="k">Returned</span><span class="v">${esc(hm(b.inAt))}<br><span class="small dim">${nf(b.inOdo)} km · ${nf(b.inOdo-b.outOdo)} km driven</span></span></div><div class="kv"><span class="k">Parked</span><span class="v" style="font-weight:400">${esc(b.rc.park||'')}</span></div><div class="kv"><span class="k">Fuel at return</span><span class="v">${Math.round(b.inFuel)}%</span></div>`:''}
   ${b.rider==='accepted'?`<div class="kv"><span class="k">Ride share</span><span class="v">${esc(RIDER.name)}</span></div>`:''}<div class="kv"><span class="k">Damage reports</span><span class="v">${b.damage.length}</span></div></div></div>`;
 }
@@ -1456,10 +1471,14 @@ function bookErr(){
 }
 document.addEventListener('submit',e=>{if(e.target.dataset.f==='login'){e.preventDefault();S.signedIn=true;save();location.hash='#home';render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmNote'&&DM)DM.note=t.value;
+  if(t.dataset.leg!==undefined&&t.dataset.f&&S.search.legs[+t.dataset.leg]){S.search.legs[+t.dataset.leg][t.dataset.f]=t.value;save()}
   if(t.id==='puAddr'||t.id==='destAddr'||t.id==='retAddr'){clearTimeout(acTimer);const q=t.value,c={destAddr:'dest',retAddr:'ret'}[t.id]||'pu';acTimer=setTimeout(()=>runAC(q,c),350)}});
 document.addEventListener('change',e=>{
   const t=e.target,s=S.search;
   if(t.id==='bkDriver'){s.driver=t.value;save();if(s.driver&&route()==='book')go('#when')}
+  if(t.id==='bkRepOn'){s.repOn=t.checked;if(s.repOn){if(!s.repeat)s.repeat='w1';if(!s.until)s.until=addDays(s.pd,28)}else{s.repeat=''}save();render();return}
+  if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
+  if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
   if(t.id==='bkRepeat'){s.repeat=t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
@@ -1500,6 +1519,8 @@ document.addEventListener('click',async e=>{
   if(a==='tpDone'){readWheels();OPEN=null;render();return}
   if(a==='overnight'){s.nights=b.dataset.v==='1'?Math.max(1,s.nights||1):0;save();render();return}
   if(a==='nights'){s.nights=Math.max(1,Math.min(14,(s.nights||1)+(+b.dataset.d)));save();render();return}
+  if(a==='legAdd'){s.legs=(s.legs||[]).concat([{from:'',to:''}]);save();render();return}
+  if(a==='legRm'){s.legs.splice(+b.dataset.i,1);save();render();return}
   if(a==='repRm'){s.picked=s.picked.filter(x=>x!==b.dataset.d);save();render();return}
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
@@ -1523,7 +1544,7 @@ document.addEventListener('click',async e=>{
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!purpose||!s.site||!s.dest){go('#when');return}
     const rd=repDates(),v=VEH(b.dataset.id);S.seq++;
-    S.bk={no:S.seq,vk:v.k,site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
+    S.bk={no:S.seq,vk:v.k,legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
     save();go('#rideshare');return}
