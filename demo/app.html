@@ -270,7 +270,7 @@ main{padding-bottom:110px}
 .wheels::before{content:"";position:absolute;left:8px;right:8px;top:calc(6px + 60px);height:30px;border-radius:8px;background:rgba(189,215,49,.28);pointer-events:none}
 .wheel{flex:1;height:150px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
 .wheel::-webkit-scrollbar{display:none}
-.wheel .pad{height:60px}
+.wheel .wpad{height:60px;margin:0;padding:0}
 .wheel .it{height:30px;line-height:30px;text-align:center;scroll-snap-align:center;font-size:15px;color:var(--side);white-space:nowrap;cursor:pointer;user-select:none}
 .wheel .it.on{font-weight:700;color:var(--ink)}
 .wheel.date{flex:2.2}
@@ -426,6 +426,11 @@ main:has(+.kdock.wt){padding-bottom:150px}
 .pqdue{display:flex;gap:12px;align-items:center;text-align:left;background:var(--ambbg);color:#5c5000;border-radius:14px;padding:14px 16px;margin:22px 0 6px;font-size:18px;line-height:1.35}
 .pqdue b{font-family:Poppins}
 .pqb{min-height:64px;font-size:20px}
+.whomid{display:flex;flex-direction:column;min-height:calc(100vh - 140px);box-sizing:border-box}
+.whoc{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding-bottom:40px}
+.whoq{font:600 18px Poppins;text-align:center;margin-bottom:6px}
+.whob{min-height:68px;font-size:19px;border-radius:16px;background:var(--slate);color:var(--lime);box-shadow:0 6px 16px rgba(56,68,77,.3)}
+.whob.on{box-shadow:0 0 0 3px var(--lime),0 6px 16px rgba(56,68,77,.3)}
 </style>
 </head>
 <body>
@@ -533,7 +538,7 @@ let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rdOf=s=>addDays(s.pd,s.nights||0);
-let LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
+let WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
 
 /* ---------- routes (OSRM, cached) ---------- */
 async function getRoute(a,b,back){
@@ -670,7 +675,7 @@ function vRideshare(){
 }
 /* ---------- book ---------- */
 function wheelCol(id,items,val,cls=''){
-  return `<div class="wheel ${cls}" id="${id}" data-wheel="${id}"><div class="pad"></div>${items.map(([v,l])=>`<div class="it ${v===val?'on':''}" data-v="${v}">${esc(l)}</div>`).join('')}<div class="pad"></div></div>`;
+  return `<div class="wheel ${cls}" id="${id}" data-wheel="${id}"><div class="wpad"></div>${items.map(([v,l])=>`<div class="it ${v===val?'on':''}" data-v="${v}">${esc(l)}</div>`).join('')}<div class="wpad"></div></div>`;
 }
 function pickerHtml(which){
   const s=S.search,t=which==='p'?s.pt:s.rt,[hh,mm]=t.split(':').map(Number);
@@ -711,13 +716,17 @@ const stepHead=(n,t)=>`<div class="stephd"><span>Step ${n} of 4</span><h2>${esc(
 function vBook(){
   if(hasBk())return bkBlocked();
   const s=S.search;
-  return topBar('Book a vehicle',true)+`<main>${stepHead(1,'Who is driving?')}
-  <div class="card"><div class="lbl2">Is this booking for yourself or someone else?</div>
-   <div class="seg2"><button class="${s.forWho==='me'?'on':''}" data-a="forWho" data-v="me">For myself</button><button class="${s.forWho==='other'?'on':''}" data-a="forWho" data-v="other">Someone else</button></div>
-   ${s.forWho==='other'?`<label class="f" style="margin:12px 0 0">Driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>
-  <div class="err" id="bkErr"></div>
-  <div class="btns"><button class="btn" data-a="next" data-step="who">Next</button></div></main>`+tabs('home');
+  const other=s.forWho==='other'&&WHO_OTHER;
+  return topBar('Book a vehicle',true)+`<main class="whomid">${stepHead(1,'Who is driving?')}
+  <div class="whoc"><div class="whoq">Is this booking for yourself or someone else?</div>
+   <button class="btn whob" data-a="forWho" data-v="me">${I('user',22)}For myself</button>
+   <button class="btn whob ${other?'on':''}" data-a="forWho" data-v="other">${I('seat',22)}Someone else</button>
+   ${other?`<label class="f" style="margin:6px 0 0;width:100%">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>
+  </main>`+tabs('home');
 }
+/* keep the default pick-up time current: if the saved one has passed, move it to now (rounded up) and the return 3 hours later */
+function freshenTimes(){const s=S.search;if(toDate(s.pd,s.pt)>=new Date())return;
+  const f=freshSearch();s.pd=f.pd;s.pt=f.pt;if(toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt)){s.rt=f.rt;s.nights=0}save()}
 function timeErr(){const s=S.search;
   if(toDate(s.pd,s.pt)<new Date(Date.now()-15*60000))return 'The pick-up time is in the past.';
   if(toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt))return 'The return time must be after the pick-up time.';
@@ -725,6 +734,7 @@ function timeErr(){const s=S.search;
 /* step 2: when */
 function vWhen(){
   if(hasBk())return bkBlocked();
+  if(!OPEN)freshenTimes();
   const s=S.search,rd=repDates(),te=timeErr();
   return topBar('Book a vehicle',true)+`<main>${stepHead(2,'When do you need it?')}
   <div class="card">
@@ -1175,7 +1185,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmNote'&&DM)DM
   if(t.id==='puAddr'||t.id==='destAddr'){clearTimeout(acTimer);const q=t.value,c=t.id==='destAddr'?'dest':'pu';acTimer=setTimeout(()=>runAC(q,c),350)}});
 document.addEventListener('change',e=>{
   const t=e.target,s=S.search;
-  if(t.id==='bkDriver'){s.driver=t.value;save()}
+  if(t.id==='bkDriver'){s.driver=t.value;save();if(s.driver&&route()==='book')go('#when')}
   if(t.id==='bkRepeat'){s.repeat=t.value;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render()}
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
@@ -1197,7 +1207,7 @@ document.addEventListener('click',async e=>{
   if(a==='startCall'){CALL=Date.now();render();return}
   if(a==='endCall'){CALL=null;render();return}
   if(a==='key'){return}
-  if(a==='forWho'){s.forWho=b.dataset.v;if(s.forWho==='me')s.driver='';save();render();return}
+  if(a==='forWho'){s.forWho=b.dataset.v;if(s.forWho==='me'){s.driver='';WHO_OTHER=false;save();go('#when');return}WHO_OTHER=true;save();render();return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
   if(a==='tpDone'){readWheels();OPEN=null;render();return}
   if(a==='overnight'){s.nights=b.dataset.v==='1'?Math.max(1,s.nights||1):0;save();render();return}
