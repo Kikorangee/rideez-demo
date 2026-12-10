@@ -431,6 +431,8 @@ main:has(+.kdock.wt){padding-bottom:150px}
 .whoq{font:600 18px Poppins;text-align:center;margin-bottom:6px}
 .whob{min-height:68px;font-size:19px;border-radius:16px;background:var(--slate);color:var(--lime);box-shadow:0 6px 16px rgba(56,68,77,.3)}
 .whob.on{box-shadow:0 0 0 3px var(--lime),0 6px 16px rgba(56,68,77,.3)}
+.pick.dk.open,.pick.lm.open{border-radius:14px 14px 0 0}
+.pick.lm.bad{box-shadow:0 0 0 3px var(--red)}
 </style>
 </head>
 <body>
@@ -738,9 +740,9 @@ function vWhen(){
   const s=S.search,rd=repDates(),te=timeErr();
   return topBar('Book a vehicle',true)+`<main>${stepHead(2,'When do you need it?')}
   <div class="card">
-   <div class="fs"><button class="pick ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',20)}<div style="flex:1"><div class="l">Pick-up date and time</div><div class="val" id="lblP">${esc(DT(s.pd,s.pt))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
+   <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l">Pick-up date and time</div><div class="val" id="lblP">${esc(DT(s.pd,s.pt))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div style="height:8px"></div>
-    <button class="pick ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',20)}<div style="flex:1"><div class="l">Return date and time</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
+    <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l">Return date and time</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
    <div class="fs"><div class="lbl2" style="display:flex;gap:6px;align-items:center">${I('moon',16)}Are you taking this vehicle overnight?</div>
     <div class="seg2"><button class="${!s.nights?'on':''}" data-a="overnight" data-v="0">No, same day</button><button class="${s.nights?'on':''}" data-a="overnight" data-v="1">Yes, overnight</button></div>
