@@ -953,7 +953,7 @@ const durTxt=m=>{m=Math.abs(Math.round(m));const pl=(n,w)=>`${n} ${w}${n===1?'':
 const km=(a,b)=>{const R=6371,dl=(b.lat-a.lat)*Math.PI/180,dn=(b.lng-a.lng)*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 
 /* ---------- synthetic data (made-up offices; pins checked against OpenStreetMap) ---------- */
-const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.png',role:'Community support worker',
+const ME={name:'Alex Morgan',first:'Alex',user:'alex.morgan',photo:'img/driver.png?v=2',role:'Community support worker',
   licence:{number:'BK123456',version:'671',cls:'Class 1 (Full) · Car licence',issued:'2022-05-01',expires:'2032-05-01',dob:'1969-03-21'}};
 const ORG='Demo Company';
 /* road user charges (demo): end distance is the licence's odometer limit; image to be replaced with the mock licence */
@@ -1226,7 +1226,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('focusin',e=>{if(e.target&&['bkRepeat','bkUntil','bkAdd'].includes(e.target.id)){clearTimeout(WHENT);WHENT=null}});
 /* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
 function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;if(MODAL==='setup'&&setupDone()){MODAL=null;save();if(route()==='when')render();else go('#when')}},ms)}
-const rememberAccess=s=>{S.pref={access:s.access,bt:s.bt};save()};
+const rememberAccess=s=>{if(S.pref&&S.pref.both)return;S.pref={access:s.access,bt:s.bt};save()};
 function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
 const keyLine=a=>a==='keyless'?`<div class="kline">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:a==='keys'?`<div class="kline keys">${I('key',16)}Regular keys, collected from reception.</div>`:'';
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
@@ -1689,8 +1689,7 @@ function vComplete(){
   const b=S.history[0];if(!b||!S.justDone){go('#home');return ''}
   const v=VEH(b.vk),t=timing(b),pre=b.damage.filter(d=>d.ctx==='pre').length,post=b.damage.filter(d=>d.ctx==='post').length,fuelOk=b.inFuel>=25;
   return topBar('Booking completed',true)+`<main style="padding-top:14px"><div class="card done" style="padding-top:20px"><h2 style="font-size:21px">Booking completed</h2>
-  <div class="pics" style="margin-top:12px"><img src="${v.photo}" alt="${esc(v.name)}"><img class="round" src="${ME.photo}" alt="${esc(ME.name)}"></div>
-  <p class="small dim" style="margin:4px 0 0">${esc(v.name)} ${esc(v.rego)} · ${esc(ME.name)} · booking #${b.no}</p>
+  <p class="small dim" style="margin:10px 0 0">${esc(v.name)} ${esc(v.rego)} · ${esc(ME.name)} · booking #${b.no}</p>
   <div class="notice ${t.ok?'n-ok':'n-bad'}" style="margin:14px 0 0;text-align:left">${I('clock',22)}<div><div class="headline" style="margin:0;font-size:16px">${esc(t.head)}</div><div class="small" style="margin-top:3px">${esc(t.sub)}</div></div></div>
   <div class="sumr">
    <div class="tick" style="border-top:0"><span class="${b.lockedAtEnd?'g':'r'}">${I(b.lockedAtEnd?'check':'x',20,2.6)}</span><span style="flex:1"><b>${b.access==='keys'?'Vehicle locked and keys returned':'Vehicle locked'}</b></span><span class="small dim">${esc(hm(b.inAt))}</span></div>
@@ -1836,8 +1835,8 @@ function vMe(){
    <div class="btns two"><label class="btn sm dark" style="width:100%">${I('cam',16)}Scan licence<input type="file" accept="image/*" capture="environment" data-lic="1" hidden></label><label class="btn sm sec2" style="width:100%">${I('add',16)}Upload photo<input type="file" accept="image/*" data-lic="1" hidden></label></div>
    <p class="hint" style="margin:8px 0 0">Scan or upload the front, then the back. The administrator checks them before your licence is approved.</p></div>
   <div class="sec">Vehicle access</div>
-  <div class="card" style="padding:4px 14px">${[['keyless','Keyless','Unlock and lock with Bluetooth on this phone'],['keys','Regular keys','Collect the keys from reception']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-acc="${k}" ${S.pref&&S.pref.access===k?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
-   <p class="small dim" style="margin:6px 0 10px">${S.pref&&S.pref.access?'Used for every new booking.':'Nothing ticked: you will be asked on your next booking.'}</p></div>
+  <div class="card" style="padding:4px 14px">${[['keyless','Keyless','Unlock and lock with Bluetooth on this phone'],['keys','Regular keys','Collect the keys from reception']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-acc="${k}" ${S.pref&&(S.pref.access===k||S.pref.both)?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
+   <p class="small dim" style="margin:6px 0 10px">${S.pref&&S.pref.both?'Both ticked: you will choose keyless or regular keys on each booking.':S.pref&&S.pref.access?'Used for every new booking.':'Nothing ticked: you will be asked on your next booking.'}</p></div>
   <div class="sec">Road user charges · last driven vehicle</div>
   ${rucCard()}
   <div class="sec">Help</div>
@@ -2012,7 +2011,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
   if(t.id==='parkAway'){S.bk.parkAway=t.checked;if(S.bk.rc.park)parkCheck(S.bk);save();return}
-  if(t.dataset&&t.dataset.acc){S.pref=t.checked?{access:t.dataset.acc,bt:t.dataset.acc==='keyless'?'yes':null}:null;save();render();return}
+  if(t.dataset&&t.dataset.acc){const on=[...document.querySelectorAll('[data-acc]')].filter(x=>x.checked).map(x=>x.dataset.acc);S.pref=on.length>1?{both:true}:on.length?{access:on[0],bt:on[0]==='keyless'?'yes':null}:null;save();render();return}
   if(t.id==='sumShare'){s.rsOn=t.checked;save();return}
   if(t.id==='bkPrev'){if(t.value!=='')usePrev(t.value);return}
   if(t.id==='bkRepeat'){const v=t.value==='none'?'':t.value;s.repAns=!!t.value;s.repeat=v;s.repOn=!!v;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render();if(s.repAns)whenAuto(v?3000:1200)}
