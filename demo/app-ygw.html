@@ -1058,7 +1058,14 @@ async function multiMap(id,legs,infoId){const st=tripStops(legs);if(!st.length)r
   mkMap(id,{line:r.line.length?r.line:null,markers:st.map((p,i)=>({lat:p.lat,lng:p.lng,html:`<div class="numpin">${i+1}</div>`,size:[26,26],anchor:[13,13]}))});
   const inf=infoId&&document.getElementById(infoId);
   if(inf)inf.innerHTML=`<div><b>${nf(r.km,1)} km</b><span class="small dim">total distance</span></div><div><b>${durTxt(r.min).replace(' minutes',' min').replace(' minute',' min')}</b><span class="small dim">driving${r.est?' (estimate)':''}</span></div>`}
-const legList=legs=>`<div class="stopl" style="text-align:left">${legs.map((l,i)=>`<div><span class="numpin sm">${i+1}</span><div><b>${esc(l.from||'?')} → ${esc(l.to||'?')}</b></div></div>`).join('')}</div>`;
+const legList=(legs,cur)=>`<div class="stopl" style="text-align:left">${legs.map((l,i)=>{const lv=l.vk?VEH(l.vk):null;return `<div><span class="numpin sm">${i+1}</span><div><b>${esc(l.from||'?')} → ${esc(l.to||'?')}</b>${l.pd?`<span>${esc(DT(l.pd,l.pt))}${lv?` · ${esc(lv.rego)}`:''}${cur!=null?(i<cur?' · Returned':i===cur?' · Current trip':''):''}</span>`:''}</div></div>`}).join('')}</div>`;
+/* multiple trips: each trip has its own time and vehicle; the booking runs them in order */
+let LEGALL=false;
+function legStart(d){const s=S.search,L=s.legs||[],p=L[L.length-1];s.legDraft=d;s.legStage='when';s.site=d.site;s.dest=d.dest;TODONE=false;OPEN=null;LEGALL=false;
+  if(p){s.ptNow=false;s.pd=p.rd;s.pt=p.rt;setDur('2');s.dur=''}save();go('#when')}
+function legApply(B){const L=B.legs[B.cur],v=VEH(L.vk);B.vk=v.k;B.site=L.site;B.dest=L.dest;B.retTo=L.dest.office===L.site?null:L.dest;B.pd=L.pd;B.pt=L.pt;B.rd=L.rd;B.rt=L.rt;B.nights=L.nights||0;
+  Object.assign(B,{connected:false,locked:true,firstUnlock:false,unlockAt:null,preDone:false,postAsked:false,inRange:false,noDamage:false,outAt:null,outOdo:null,inOdo:null,inAt:null,inFuel:null,rc:{},parkM:null,parkPos:null,parkAway:false,returning:false,lockedAtEnd:false,banner:null,overNow:false,beltChecked:false,
+    tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}})}
 const stopList=legs=>`<div class="stopl">${tripStops(legs).map((p,i)=>`<div><span class="numpin sm">${i+1}</span><div><b>${esc(p.name)}</b><span>${esc(p.labels.join(' · '))}</span></div></div>`).join('')}</div>`;
 
 /* ---------- frame ---------- */
@@ -1141,7 +1148,7 @@ function vHome(){
   if(b&&b.status==='approved'){const v=VEH(b.vk),s=SITE(b.site);
     body=`${b.approved?'':`<div class="apbar"><span class="spin"></span><div><b>Pending approval</b><span>Waiting for the fleet administrator to approve booking #${b.no}.</span></div></div>`}<div class="lightcard"><div class="row" style="justify-content:space-between"><span class="lbl" style="${b.approved?'':'color:#7A6A00'}">Booking #${b.no} · ${b.approved?'approved':'pending approval'}</span></div>
     <div class="vc" style="margin-top:10px">${vimg(v)}<div style="min-width:0"><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div>${keyLine(b.access)}
-    <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}<div class="kv"><span class="k">Cost centre</span><span class="v">${esc(ME.cc)}</span></div></div>
+    <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}${b.nights?`<br><span class="small" style="color:var(--limed)">${b.nights} night${b.nights===1?'':'s'}</span>`:''}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}${l.pd?`<br><span class="small dim">${esc(DT(l.pd,l.pt))}${l.vk?` · ${esc(VEH(l.vk).rego)}`:''}</span>`:''}`).join('<br>')}</span></div>`:''}${b.driver?`<div class="kv"><span class="k">Driver</span><span class="v">${esc(b.driver)}</span></div>`:''}${b.repeatTxt?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeatTxt)}</span></div>`:''}<div class="kv"><span class="k">Cost centre</span><span class="v">${esc(ME.cc)}</span></div></div>
     </div>
     ${b.rider==='accepted'?rideshareCard(b):''}
     <div class="sec">Vehicle health</div>
@@ -1220,11 +1227,11 @@ function prevTrips(){const out=[],seen=new Set((S.favs||[]).map(tripSig));(S.his
   SAMPLE_PREV.forEach(t=>{const k=tripSig(t);if(!seen.has(k)){seen.add(k);out.push(t)}});return out.slice(0,6)}
 const prevLabel=t=>t.legs?t.legs.map(l=>l.from).concat([t.legs[t.legs.length-1].to]).join(' → '):`${SITE(t.site).name} → ${t.dest===t.site?'same place':(SITE(t.dest)||t.destObj||{name:'?'}).name}`;
 function usePrev(i,turbo){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
-  if(t.legs){s.multi=true;s.legs=t.legs;const l=t.legs[t.legs.length-1];s.dest=l.dest;s.retMode=l.dest.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null}
+  if(t.legs){s.multi=true;s.legs=[];s.repeat='';s.repOn=false;const q=t.legs.map(l=>({site:l.site,from:l.from,dest:l.dest,to:l.to}));s.legDraft=q.shift();s.legQueue=q;s.legStage='when';s.dest=s.legDraft.dest;s.retMode='other';s.retTo=null;TODONE=false}
   else{const d=SITE(t.dest)||t.destObj;const o=d.office?d:{office:d.id,name:d.name,sub:d.address,lat:d.lat,lng:d.lng};s.multi=false;s.legs=[];s.dest=o;s.retMode=o.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?o:null}
   /* Turbo Book reuses the trip's purpose; the purpose pop-up only appears when the trip has none */
   if(turbo){WHO_PICK=true;s.forWho='me';if(t.purpose)s.purpose=t.purpose;if(!s.purpose){MODAL='setup';ACCOPEN=false}else if(!s.access){MODAL='setup';ACCOPEN=true}else MODAL=null;save();go('#when');return}
-  if(!s.repAns){s.repAns=true;s.repeat=''}save();go('#summary')}
+  if(!s.repAns){s.repAns=true;s.repeat=''}save();go(s.multi?'#when':'#summary')}
 /* the When page moves on once the To time is set; opening Repeat booking stops that so a repeat can be chosen */
 let TODONE=false;
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#bkRepeat,#bkUntil,#bkAdd')){clearTimeout(WHENT);WHENT=null}},true);
@@ -1255,29 +1262,30 @@ function freshenTimes(){const s=S.search;
   if(!s.ptNow&&toDate(s.pd,s.pt)>=new Date())return;
   const n=new Date(),old=s.pd+' '+s.pt;s.ptNow=true;s.pd=ymd(n);s.pt=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
   if(old!==s.pd+' '+s.pt&&toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt)){const f=freshSearch();s.rt=f.rt;s.nights=0}save()}
-const pickLabel=s=>s.ptNow?`Today · Now (${tlabel(s.pt)})`:DT(s.pd,s.pt);
+const pickLabel=s=>s.ptNow?`Today · Now (${tlabel(s.pt)})`:s.pd===ymd(new Date())?`Today · ${tlabel(s.pt)}`:DT(s.pd,s.pt);
 function timeErr(){const s=S.search;
   if(toDate(s.pd,s.pt)<new Date(Date.now()-15*60000))return 'The pick-up time is in the past.';
   if(toDate(rdOf(s),s.rt)<=toDate(s.pd,s.pt))return 'The return time must be after the pick-up time.';
+  {const L=s.multi&&s.legStage==='when'?(s.legs||[]):[],p=L[L.length-1];if(p&&toDate(s.pd,s.pt)<toDate(p.rd,p.rt))return `This trip must start after trip ${L.length} ends (${DT(p.rd,p.rt)}).`}
   return ''}
 /* step 2: when */
 function vWhen(){
   if(hasBk())return bkBlocked();
   if(!OPEN)freshenTimes();
-  const s=S.search,rd=repDates(),te=timeErr();
+  const s=S.search,rd=repDates(),te=timeErr(),leg=s.multi&&s.legStage==='when'&&s.legDraft,N=(s.legs||[]).length+1;
   return topBar('Book a vehicle',true)+`<main class="pgwhen">
-  <div class="card"><div class="wlbl" style="margin-top:0">When:</div>
+  <div class="card">${leg?`<div class="wlbl" style="margin-top:0">Trip ${N}: when</div><div class="small dim" style="margin:-2px 0 10px">${esc(s.legDraft.from)} → ${esc(s.legDraft.to)}</div>`:'<div class="wlbl" style="margin-top:0">When:</div>'}
    <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l kfrom">From</div><div class="val" id="lblP">${esc(pickLabel(s))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div style="height:10px"></div>
     <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(toLabel(s))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="durs">${DURS.map(([h,l])=>`<button class="${s.dur===h?'on':''}" data-a="dur" data-h="${h}">${l}</button>`).join('')}</div>
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
-   <select id="bkRepeat"><option value="">Repeat booking</option><option value="none" ${s.repAns&&!s.repeat?'selected':''}>Does not repeat</option>${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
+   ${leg?'':`<select id="bkRepeat"><option value="">Repeat booking</option><option value="none" ${s.repAns&&!s.repeat?'selected':''}>Does not repeat</option>${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
     ${s.repeat&&s.repeat!=='pick'?`<label class="f" style="margin:10px 0 0">Until<input type="date" id="bkUntil" min="${s.pd}" value="${esc(s.until)}"></label>`:''}
     ${s.repeat==='pick'?`<label class="f" style="margin:10px 0 0">Add a start date<input type="date" id="bkAdd" min="${addDays(s.pd,1)}"></label>`:''}
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}
   ${prevTrips().length?`<select id="bkPrev" style="margin-top:10px"><option value="">Favourite or previous trip</option>${(S.favs||[]).length?`<optgroup label="Favourites">${S.favs.map((t,i)=>`<option value="f${i}">★ ${esc(prevLabel(t))}</option>`).join('')}</optgroup>`:''}<optgroup label="Previous trips">${prevTrips().map((t,i)=>`<option value="${i}">${esc(prevLabel(t))}</option>`).join('')}</optgroup></select>`:''}
-  <button class="pick dk" style="margin-top:10px;width:100%" data-a="multiOn">${I('flag',22)}<div style="flex:1;text-align:left"><div class="val">Multiple trips</div></div>${I('chev',18)}</button>
+  <button class="pick dk" style="margin-top:10px;width:100%" data-a="multiOn">${I('flag',22)}<div style="flex:1;text-align:left"><div class="val">Multiple trips</div></div>${I('chev',18)}</button>`}
   </div>
   ${!whenErr()?`<div class="btns"><button class="btn" data-a="whenNext">Continue</button></div>`:''}
   <div class="err" id="bkErr"></div></main>`+tabs('home');
@@ -1313,8 +1321,8 @@ function vDropoff(){
 }
 /* summary of earlier booking steps, carried to the next page */
 function bkSum(pu){const s=S.search,site=SITE(s.site),rp=REPEAT.find(r=>r[0]===s.repeat);
-  return `<div class="card bksum"><div class="srow"><div><span class="sl">When</span><b>${esc(pickLabel(s))}</b><span>to ${esc(DT(rdOf(s),s.rt))}${s.repeat?` · ${esc(rp?rp[1]:'')}`:''}</span></div><button class="puchg" data-go="#when">Change</button></div>
-   ${s.multi&&(s.legs||[]).length?`<div class="srow"><div><span class="sl">Trips added</span>${s.legs.map((l,i)=>`<span>${i+1}. ${esc(l.from)} → ${esc(l.to)}</span>`).join('')}</div></div>`:''}
+  return `<div class="card bksum">${s.multi?'':`<div class="srow"><div><span class="sl">When</span><b>${esc(pickLabel(s))}</b><span>to ${esc(DT(rdOf(s),s.rt))}${s.repeat?` · ${esc(rp?rp[1]:'')}`:''}</span></div><button class="puchg" data-go="#when">Change</button></div>`}
+   ${s.multi&&(s.legs||[]).length?`<div class="srow"><div><span class="sl">Trips added</span>${s.legs.map((l,i)=>`<span>${i+1}. ${esc(l.from)} → ${esc(l.to)}${l.pd?` · ${esc(DT(l.pd,l.pt))} · ${esc(VEH(l.vk).rego)}`:''}</span>`).join('')}</div></div>`:''}
    ${pu&&site?`<div class="srow"><div><span class="sl">${s.multi?`Trip ${(s.legs||[]).length+1} pick up`:'Pick up'}</span><b>${esc(site.name)}</b><span>${esc(site.address)}</span></div><button class="puchg" data-go="#pickup">Change</button></div>`:''}</div>`}
 /* step 3: where are you now (GPS map slides over the bottom half) */
 function vWhere(){
@@ -1393,7 +1401,7 @@ function pickSite(id){const s=S.search;s.site=id;PUEDIT=false;if(s.retMode==='pi
   s.puAuto=false;save();setTimeout(()=>{if(['pickup','sites'].includes(route())&&s.site===id)go(s.retMode&&!s.multi?'#summary':'#dropoff')},700)}
 function finishWhen(){const s=S.search;let m=whenErr();if(!m&&!SITE(s.site))m='Please choose a pick-up address.';if(!m&&!s.dest)m='Please choose a drop-off address.';
   if(m){const e=document.getElementById('bkErr');if(e){e.textContent=m;e.scrollIntoView({behavior:'smooth',block:'center'})}return}
-  if(s.multi){const o=SITE(s.site);s.legs=(s.legs||[]).concat([{site:o.id,from:o.name,dest:s.dest,to:s.dest.name}]);save();setTimeout(()=>{if(route()==='dropoff'){MODAL='moreTrips';render()}},450);return}
+  if(s.multi){const o=SITE(s.site),d={site:o.id,from:o.name,dest:s.dest,to:s.dest.name};save();setTimeout(()=>{if(route()==='dropoff')legStart(d)},450);return}
   setTimeout(()=>{if(['dropoff','going'].includes(route()))go('#summary')},450)}
 function showConfirmSite(){if(route()!=='where')return;requestAnimationFrame(()=>{const c=document.querySelector('[data-a=confirmSite]'),t=document.querySelector('.tabs');if(!c)return;const over=c.getBoundingClientRect().bottom-(innerHeight-(t?t.offsetHeight:0)-12);if(over>0)scrollBy({top:over,behavior:'smooth'})})}
 function sitesBody(inWhen){
@@ -1419,27 +1427,40 @@ function vTurbo(){const F=S.favs||[],P=prevTrips();
   </main>`+tabs('home')}
 function vSummary(){
   const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest&&S.rsPref!=='no'&&s.forWho!=='other')MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
+  if(s.multi&&(s.legs||[]).some(l=>!l.vk)){go('#when');return ''}
   const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],multi=s.multi&&(s.legs||[]).length,rp=REPEAT.find(r=>r[0]===s.repeat),fav=isFav();
   return topBar('Confirm your booking',true)+`<main>
   <div class="card cfm">
    <div class="kv"><span class="k">Purpose</span><span class="v">${esc(s.purpose||'Not chosen')}</span></div>
    <div class="kv"><span class="k">Cost centre</span><span class="v">${esc(ME.cc)}</span></div>
-   <div class="kv cg"><span class="k">When</span><span class="v">${esc(DT(s.pd,s.pt))}<br><span class="small dim">to ${esc(DT(rdOf(s),s.rt))}${s.repeat?` · ${esc(rp?rp[1]:'')}`:''}</span></span><button class="puchg" data-go="#when">Change</button></div>
-   ${multi?`<div class="kv cg"><span class="k">Trips</span><span class="v" style="font-weight:500">${s.legs.map((l,i)=>`${i+1}. ${esc(l.from)} → ${esc(l.to)}`).join('<br>')}</span></div>`:`
+   ${multi?'':`<div class="kv cg"><span class="k">When</span><span class="v">${esc(DT(s.pd,s.pt))}<br><span class="small dim">to ${esc(DT(rdOf(s),s.rt))}${s.repeat?` · ${esc(rp?rp[1]:'')}`:''}</span></span><button class="puchg" data-go="#when">Change</button></div>`}
+   ${multi?'':`
    <div class="kv cg"><span class="k">Pick up</span><span class="v">${esc(site.name)}<br><span class="small dim">${s.puAuto?'Closest office to you':esc(site.address)}</span></span><button class="puchg" data-a="puChangeSum">Change</button></div>
    <div class="kv cg"><span class="k">Drop off</span><span class="v">${s.retMode==='other'?`${esc(s.retTo.name)}${s.retTo.sub?`<br><span class="small dim">${esc(s.retTo.sub)}</span>`:''}`:'Same as pick-up address'}</span><button class="puchg" data-go="#dropoff">Change</button></div>`}
-   ${multi?stopList(s.legs):''}
    <button class="favb ${fav?'on':''}" data-a="favToggle">${fav?'★ Saved as a favourite':'☆ Save this trip as a favourite'}</button></div>
-  ${v?`<div class="card"><div class="lbl2">Your vehicle</div><div class="vc" style="margin-top:8px">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${rucLine(v)}
+  ${multi?s.legs.map((l,i)=>{const lv=VEH(l.vk);return `<div class="card"><div class="lbl2">Trip ${i+1}</div><div style="margin-top:4px"><b>${esc(l.from)} → ${esc(l.to)}</b><div class="small dim">${esc(DT(l.pd,l.pt))} to ${esc(DT(l.rd,l.rt))}</div></div><div class="vc" style="margin-top:10px">${vimg(lv)}<div style="flex:1;min-width:0"><div class="b7">${esc(lv.name)}</div><span class="rego">${esc(lv.rego)}</span></div></div></div>`}).join(''):''}
+  ${v&&!multi?`<div class="card"><div class="lbl2">Your vehicle</div><div class="vc" style="margin-top:8px">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${rucLine(v)}
    <button class="linkb" data-go="#results">Choose a different vehicle</button></div>`:''}
   ${s.rsAns?`<div class="card"><div class="row"><img class="av" src="${RIDER.photo}" alt=""><div style="flex:1"><b>${s.rsAns==='accepted'?`${esc(RIDER.name)} will ride with you`:'Ride share request declined'}</b><div class="small dim">${esc(RIDER.office)}</div></div><button class="puchg" data-a="rsReopen">Change</button></div></div>`:''}
-  ${v?`<div class="btns"><button class="btn bookb" data-a="bookVeh" data-id="${v.k}">${I('check',20,2.6)}Book this vehicle</button></div>`:''}
+  ${multi?`<div class="btns"><button class="btn bookb" data-a="bookVeh" data-id="${s.legs[0].vk}">${I('check',20,2.6)}Book these trips</button></div>`:v?`<div class="btns"><button class="btn bookb" data-a="bookVeh" data-id="${v.k}">${I('check',20,2.6)}Book this vehicle</button></div>`:''}
   </main>`;
 }
 /* favourites: trips the driver saved from the confirm page */
 const tripKey=s=>JSON.stringify([s.site,s.retMode==='other'?(s.retTo&&(s.retTo.office||s.retTo.name)):s.site,s.multi?(s.legs||[]).map(l=>l.site+'>'+l.to):null]);
 function isFav(){return (S.favs||[]).some(f=>f.key===tripKey(S.search))}
 /* vehicles */
+function vLegVeh(){
+  if(hasBk())return bkBlocked();
+  const s=S.search,d=s.legDraft;if(MODAL==='moreTrips')return topBar('Book a vehicle',true)+'<main></main>'+tabs('home');if(!s.multi||!d||s.legStage!=='veh'){go('#when');return ''}
+  const N=(s.legs||[]).length+1,st=toDate(s.pd,s.pt).getTime(),en=toDate(rdOf(s),s.rt).getTime();
+  const taken=(s.legs||[]).filter(l=>toDate(l.pd,l.pt).getTime()<en&&toDate(l.rd,l.rt).getTime()>st).map(l=>l.vk);
+  const avail=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)&&!taken.includes(x.k)).sort((a,b)=>b.level-a.level),v=avail[0];
+  const card=(x,sug)=>`<div class="card">${sug?'<div class="lbl2">Suggested vehicle</div>':''}<div class="vc" style="margin-top:${sug?8:0}px">${vimg(x)}<div style="flex:1;min-width:0"><div class="b7">${esc(x.name)}</div><div class="small dim">${esc(x.type)} · ${x.seats} seats</div><span class="rego">${esc(x.rego)}</span></div></div>${fuelBar(x.level)}${rucLine(x)}
+   <div class="btns" style="margin-top:10px"><button class="btn ${sug?'':'sm dark'}" style="width:100%" data-a="legVeh" data-id="${x.k}">Select this vehicle</button></div></div>`;
+  return topBar('Book a vehicle',true)+`<main><div class="card bksum"><div class="srow"><div><span class="sl">Trip ${N}</span><b>${esc(d.from)} → ${esc(d.to)}</b><span>${esc(DT(s.pd,s.pt))} to ${esc(DT(rdOf(s),s.rt))}</span></div><button class="puchg" data-a="legBackWhen">Change</button></div></div>
+  <div class="wlbl" style="margin:14px 4px 8px">Trip ${N}: vehicle</div>
+  ${v?card(v,true)+(LEGALL?avail.slice(1).map(x=>card(x,false)).join(''):(avail.length>1?`<button class="linkb" data-a="legAll">Choose a different vehicle</button>`:'')):'<div class="card">No vehicle is free at this time. Please change the time.</div>'}
+  </main>`+tabs('home')}
 function vResults(){
   const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}
   return topBar('Select vehicle',true)+`<main>
@@ -1519,10 +1540,10 @@ function vDamage(){
 function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done">
-  <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div><div class="vrt">${I('clock',18)}${esc(tlabel(b.pt))}</div></div>
+  <div class="vret vpick" style="margin-top:0"><div class="vrh">${b.legs&&b.legs.length>1&&b.legs[0].vk?`Trip ${(b.cur||0)+1} of ${b.legs.length} · pick up`:'Pick up'}</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div><div class="vrt">${I('clock',18)}${esc(b.pd===ymd(new Date())?tlabel(b.pt):DT(b.pd,b.pt))}</div></div>
   <div id="stMap" class="mapbox tall" style="margin-top:12px${b.legs&&b.legs.length?';height:170px':''}"></div><div class="rt" id="stInfo" hidden></div>
   ${LOCV?`<p class="small" style="margin:8px 0 0;text-align:left"><span class="vdot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${esc(VEH(b.vk).name)} ${esc(VEH(b.vk).rego)} is shown on the map.</p>`:''}
-  ${b.legs&&b.legs.length?`<div class="lbl2" style="margin:14px 0 0;text-align:left">Your trips</div>${legList(b.legs)}`:''}
+  ${b.legs&&b.legs.length?`<div class="lbl2" style="margin:14px 0 0;text-align:left">Your trips</div>${legList(b.legs,b.legs[0].vk?(b.cur||0):null)}`:''}
   <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide vehicle location':'See vehicle location'}</button></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
@@ -1722,7 +1743,7 @@ function tripDetail(b,mapId){
   const v=VEH(b.vk),s=SITE(b.site),done=b.status==='returned';
   return `<div class="card"><div class="vc">${vimg(v)}<div style="min-width:0"><div class="b7">${esc(v.name)} <span class="small dim" style="font-weight:400">#${b.no}</span></div><span class="rego">${esc(v.rego)}</span><div style="margin-top:4px">${statusPill(b)}</div></div></div>
   ${mapId?`<div class="lbl2" style="margin:12px 0 6px">${done?'Route taken':'Planned route'}</div><div id="${mapId}" class="mapbox"></div><div class="rt" id="${mapId}Info"></div>`:''}
-  <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}</span></div><div class="kv"><span class="k">From</span><span class="v" style="font-weight:400">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}`).join('<br>')}</span></div>`:''}${b.purpose?`<div class="kv"><span class="k">Purpose</span><span class="v" style="font-weight:400">${esc(b.purpose)}</span></div>`:''}
+  <div style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${esc(DT(b.pd,b.pt))}</span></div><div class="kv"><span class="k">Return</span><span class="v">${esc(DT(b.rd,b.rt))}</span></div><div class="kv"><span class="k">From</span><span class="v" style="font-weight:400">${esc(s.name)}</span></div><div class="kv"><span class="k">Return to</span><span class="v">${esc(b.dest.name)}</span></div>${b.legs&&b.legs.length?`<div class="kv"><span class="k">Trips</span><span class="v" style="font-weight:400">${b.legs.map(l=>`${esc(l.from||'?')} → ${esc(l.to||'?')}${l.pd?`<br><span class="small dim">${esc(DT(l.pd,l.pt))}${l.vk?` · ${esc(VEH(l.vk).rego)}`:''}</span>`:''}`).join('<br>')}</span></div>`:''}${b.purpose?`<div class="kv"><span class="k">Purpose</span><span class="v" style="font-weight:400">${esc(b.purpose)}</span></div>`:''}
   ${b.outAt?`<div class="kv"><span class="k">Collected</span><span class="v">${esc(hm(b.outAt))}<br><span class="small dim">${nf(b.outOdo)} km</span></span></div>`:''}${b.inAt?`<div class="kv"><span class="k">Returned</span><span class="v">${esc(hm(b.inAt))}<br><span class="small dim">${nf(b.inOdo)} km · ${nf(b.inOdo-b.outOdo)} km driven</span></span></div><div class="kv"><span class="k">Parked</span><span class="v" style="font-weight:400">${esc(b.rc.park||'')}</span></div><div class="kv"><span class="k">Fuel at return</span><span class="v">${Math.round(b.inFuel)}%</span></div>`:''}
   ${b.rider==='accepted'?`<div class="kv"><span class="k">Ride share</span><span class="v">${esc(RIDER.name)}</span></div>`:''}<div class="kv"><span class="k">Damage reports</span><span class="v">${b.damage.length}</span></div></div></div>`;
 }
@@ -1873,7 +1894,7 @@ function modal(){
   if(MODAL==='moreTrips'){const L=S.search.legs||[];
    return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',32,2.8)}</div>
    <h2 style="font-size:20px">Trip ${L.length} added</h2><p style="margin:6px 0 10px">Do you wish to add another trip, or confirm your trips?</p>
-   <div class="tripl">${L.map((l,i)=>`<div><b>Trip ${i+1}</b><span>${esc(l.from)} → ${esc(l.to)}</span></div>`).join('')}</div>
+   <div class="tripl">${L.map((l,i)=>`<div><b>Trip ${i+1}</b><span>${esc(l.from)} → ${esc(l.to)}</span>${l.pd?`<span class="small dim">${esc(DT(l.pd,l.pt))} · ${esc(VEH(l.vk).name)} ${esc(VEH(l.vk).rego)}</span>`:''}</div>`).join('')}</div>
    <div class="btns two"><button class="btn sec2" data-a="tripAdd">${I('plus',18,2.4)}Add another trip</button><button class="btn" data-a="tripsDone">${I('check',18,2.6)}Confirm trips</button></div></div></div>`}
   if(MODAL==='retfetch'){const b=S.bk;if(!b)return '';
    return `<div class="modal"><div class="in kintro retf"><h2 style="font-size:20px;text-align:center">Odometer and parking</h2>
@@ -1921,6 +1942,7 @@ function modal(){
   if(MODAL==='end')return `<div class="modal"><div class="in"><h2 style="font-size:18px">End booking?</h2><p class="small dim" style="margin:8px 0 0">Are you sure you want to finish your booking? You will lock the vehicle in the final steps.</p><div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn dark" data-a="confirmEnd">Confirm</button></div></div></div>`;
   if(MODAL==='drive'){const b=S.bk,s=SITE(b.site);return `<div class="modal"><div class="in"><div class="done" style="padding:0"><div class="ok" style="width:60px;height:60px">${I('car',30,2.2)}</div></div><h2 style="font-size:19px">Drive safely, ${esc(ME.first)}</h2><p style="margin:10px 0 0;font-size:14.5px">Remember, your vehicle is due back on <b>${esc(DT(b.rd,b.rt))}</b> at</p><p style="margin:4px 0 0;font-size:14.5px"><b>${esc(s.name)}</b><br><span class="small dim">${esc(s.address)}</span></p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
   if(MODAL==='decline')return `<div class="modal"><div class="in" style="text-align:left"><h2 style="font-size:18px">Decline seat request?</h2><p class="small dim" style="margin:6px 0 10px">${esc(RIDER.name)} will be emailed that you are unable to take them.</p><label class="f">Reason <span class="hint">(optional)</span><input id="rsReason" maxlength="200"></label><div class="btns two"><button class="btn sec2" data-a="closeModal">Back</button><button class="btn red" data-a="rsDeclineOk">Decline</button></div></div></div>`;
+  if(MODAL==='legDone'&&S.bk&&S.bk.legs&&S.bk.legs.length){const B=S.bk,L=B.legs[B.cur],lv=VEH(L.vk);return `<div class="modal"><div class="in"><h2 style="font-size:19px">Trip ${B.cur} returned</h2><p style="margin:10px 0 0;font-size:14.5px">Next is trip ${B.cur+1} of ${B.legs.length}:</p><p style="margin:6px 0 0;font-size:14.5px"><b>${esc(L.from)} → ${esc(L.to)}</b><br>${esc(DT(L.pd,L.pt))}<br>${esc(lv.name)} · ${esc(lv.rego)}</p><div class="btns"><button class="btn" data-a="legNext">Continue</button></div></div></div>`}
   if(MODAL==='sentTo'&&S.sentTo)return `<div class="modal"><div class="in"><h2 style="font-size:19px">Booking confirmed</h2><p style="margin:10px 0 0;font-size:14.5px">Booking #${S.sentTo.no} has been made for ${esc(S.sentTo.driver)}. All of the necessary booking steps will be sent to ${esc(S.sentTo.driver)}.</p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`;
   if(MODAL==='thanks')return `<div class="modal"><div class="in"><div class="done" style="padding:0"><img src="${RIDER.photo}" alt="" style="width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px var(--lime)"></div><h2 style="font-size:19px;margin-top:10px">Thanks for being a considerate driver</h2><p style="margin:10px 0 0;font-size:14.5px">We have sent ${esc(RIDER.first)} a confirmation email to say you’ll be riding together.</p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`;
   return '';
@@ -1968,7 +1990,7 @@ function render(){
   if(!S.signedIn){app.innerHTML=vLogin();markNext();return}
   if(r.startsWith('confirm-'))h=vConfirm(r.slice(8));
   else if(r.startsWith('trip-'))h=vTrip(r.slice(5));
-  else h=({home:vHome,book:vBook,when:vWhen,turbo:vTurbo,pickup:vPickup,dropoff:vDropoff,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
+  else h=({home:vHome,book:vBook,when:vWhen,turbo:vTurbo,pickup:vPickup,dropoff:vDropoff,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,legveh:vLegVeh,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
   if(h==='')return;
   const same=LASTVIEW===r;LASTVIEW=r;const y=scrollY;
   app.innerHTML=h+modal();
@@ -2070,7 +2092,7 @@ document.addEventListener('click',async e=>{
   if(a==='setupGo'){if(!setupDone())return;MODAL=null;save();go('#when');return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
   if(a==='tpDone'){const w=OPEN;readWheels();OPEN=null;render();if(route()==='when'){if(w==='r')TODONE=true;if(S.search.repAns)whenAuto(1500);else if(TODONE)whenAuto(2500,true)}return}
-  if(a==='whenNext'){quickGo();return}
+  if(a==='whenNext'){if(s.multi&&s.legStage==='when'&&s.legDraft){if(timeErr())return;s.legStage='veh';LEGALL=false;save();go('#legveh');return}quickGo();return}
   if(a==='dur'){setDur(b.dataset.h);TODONE=true;render();whenAuto(700,true);return}
   if(a==='puNext'){if(SITE(S.search.site))go('#dropoff');return}
   if(a==='overnight'){s.nights=b.dataset.v==='1'?Math.max(1,s.nights||1):0;save();render();return}
@@ -2081,9 +2103,17 @@ document.addEventListener('click',async e=>{
   /* every new booking starts with nothing chosen: purpose, access, times, addresses */
   if(a==='bookNew'){S.search=freshSearch();if(S.pref&&S.pref.access){S.search.access=S.pref.access;S.search.bt=S.pref.bt}PUEDIT=false;TODONE=false;VEHMAP=false;ACCOPEN=false;WHO_PICK=false;WHO_OTHER=false;clearTimeout(SETUPT);clearTimeout(WHENT);save();WHO_PICK=true;ACCOPEN=false;MODAL='setup';save();go('#when');return}
   if(a==='scoreMk'){SCOREMK=!SCOREMK;render();if(SCOREMK)requestAnimationFrame(()=>{const c=document.querySelector('.sbreak');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});return}
-  if(a==='multiOn'){s.multi=true;s.legs=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
+  if(a==='multiOn'){s.multi=true;s.legs=[];s.repeat='';s.repOn=false;s.legStage=null;s.legDraft=null;s.legQueue=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
   if(a==='tripAdd'){s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;MODAL=null;save();go('#pickup');return}
-  if(a==='tripsDone'){const L=s.legs||[];if(!L.length)return;const f=L[0],l=L[L.length-1];s.site=f.site;s.dest=l.dest;s.retMode=l.dest.office===f.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null;MODAL=null;save();go('#summary');return}
+  if(a==='legAll'){LEGALL=true;render();return}
+  if(a==='legBackWhen'){s.legStage='when';save();go('#when');return}
+  if(a==='legVeh'){const v=VEH(b.dataset.id),d=s.legDraft;if(!v||!d)return;
+    {const P=SITE(d.site);let km=0;if(d.dest&&(Math.abs(d.dest.lat-P.lat)>1e-4||Math.abs(d.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,d.dest,false);busy=null;km=r.km}const left=rucLeft(v);if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
+    s.legs=(s.legs||[]).concat([{...d,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights||0,vk:v.k}]);s.legDraft=null;s.legStage=null;LEGALL=false;
+    if((s.legQueue||[]).length){legStart(s.legQueue.shift());return}
+    MODAL='moreTrips';save();render();return}
+  if(a==='legNext'){MODAL=null;if(S.bk)startTrip();return}
+  if(a==='tripsDone'){const L=s.legs||[];if(!L.length)return;const f=L[0],l=L[L.length-1];s.site=f.site;s.dest=l.dest;if(f.pd){s.ptNow=false;s.pd=f.pd;s.pt=f.pt;s.rt=l.rt;s.nights=Math.round((toDate(l.rd,'00:00')-toDate(f.pd,'00:00'))/864e5)}s.retMode=l.dest.office===f.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null;MODAL=null;save();go('#summary');return}
   if(a==='locV'){LOCV=!LOCV;render();return}
   if(a==='vehMapT'){VEHMAP=!VEHMAP;render();if(VEHMAP)requestAnimationFrame(()=>{const m=document.getElementById('vehMap');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})});return}
   if(a==='favToggle'){const k=tripKey(s);S.favs=S.favs||[];if(isFav())S.favs=S.favs.filter(f=>f.key!==k);else S.favs.unshift({key:k,site:s.site,dest:s.retMode==='other'?(s.retTo.office||null):s.site,destObj:s.retMode==='other'?s.retTo:null,legs:s.multi&&(s.legs||[]).length?s.legs:null,purpose:s.purpose});save();render();toast(isFav()?'Saved as a favourite.':'Removed from favourites.');return}
@@ -2117,12 +2147,13 @@ document.addEventListener('click',async e=>{
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!s.site||!s.dest){go('#when');return}
     const rd=repDates(),v=VEH(b.dataset.id);if(!v||(S.unsafe||[]).includes(v.k))return;
-    {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.multi&&(s.legs||[]).length){busy='ruc';const r=await multiRoute(tripStops(s.legs));busy=null;km=r.km}else if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
+    {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.multi&&(s.legs||[]).length){/* each trip's vehicle was checked when it was chosen */}else if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
      if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
     S.seq++;
     S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
+    if(S.bk.legs.length&&S.bk.legs[0].vk){S.bk.cur=0;legApply(S.bk)}
     /* booking for someone else: keyless entry and the return go to that driver, so the booking ends here for the booker */
     if(s.forWho==='other'){if(EMBED){S.bk.rider='none';save();render();return}S.sentTo={driver:s.driver,no:S.bk.no};S.bk=null;S.search=freshSearch();MODAL='sentTo';save();go('#home');return}
     /* spare seats offered: a colleague's ride share request comes in for the driver to accept or decline */
@@ -2148,7 +2179,7 @@ document.addEventListener('click',async e=>{
     {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}S.unsafe=(S.unsafe||[]).concat([B.vk]);S.history.unshift(B);S.bk=null;MODAL=null;save();go('#results');toast('Unsafe damage reported. Please choose another vehicle. It will need to be approved again.');return}
      B.preDone=true;MODAL=null;save();go(B.access==='keys'?'#home':'#keys');toast('Damage report saved. Drive safely.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
-  if(a==='rucOther'){MODAL=null;go('#results');return}
+  if(a==='rucOther'){MODAL=null;if(route()==='legveh'){LEGALL=true;render();return}go('#results');return}
   if(a==='approvedGo'){MODAL=null;if(S.bk&&S.bk.approved)startTrip();else render();return}
   if(a==='finishInspect'){if(!S.bk||!S.bk.approved)return;startTrip();return}
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
@@ -2203,7 +2234,9 @@ function tripScore(b){
   const base=sum?Math.round(MEASURES.reduce((a,[k])=>a+parts[k]*W[k],0)/sum):0,bonus=b.rider==='accepted'?RS_BONUS:0,total=Math.min(100,base+bonus);
   const detail={speed:sp?`${sp} time${sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding',belt:be?`${be} seatbelt alert${be===1?'':'s'}`:'No seatbelt alerts',place:parts.place?`Parked at the booked drop-off: ${retName(b)}`:(b.parkM!=null?`Parked ${nf(b.parkM/1000,1)} km from the booked drop-off`:'Not returned to the booked drop-off'),clean:parts.clean?'Rubbish removed':'Rubbish not removed',time:late>5?`Returned ${durTxt(late)} late`:late<0?`Returned ${durTxt(-late)} early`:'Returned on time',damage:dm?`${dm} damage report${dm===1?'':'s'} at return`:'No damage reported'};
   return {total,base,bonus,parts,detail,W,sum}}
-function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
+function finish(){const B=S.bk;
+  if(B.legs&&B.legs.length&&B.legs[0].vk&&(B.cur||0)<B.legs.length-1){const L=B.legs[B.cur];L.done={inAt:Date.now(),inOdo:B.rc.odo,inFuel:B.tel.fuel,outOdo:B.outOdo,park:B.rc.park};B.cur=(B.cur||0)+1;legApply(B);B.status='approved';MODAL='legDone';save();go('#home');return}
+B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
 addEventListener('hashchange',()=>{const r=route();if(['mail','dial'].includes(r)){if(!['mail','dial'].includes(LASTVIEW))PREV='#'+(LASTVIEW||'home')}else{MAILSENT=false;CALL=null}render()});
 render();
