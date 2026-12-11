@@ -5,7 +5,7 @@
 <script>if(window.top===window.self){location.replace('driver.html'+location.hash)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#38444D">
-<title>Ride-EZ Driver · Demo</title>
+<title>Ride-EZ Driver</title>
 <link rel="icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -740,6 +740,15 @@ body{font-weight:500;color:#2B353C}
 /* odometer and parking pop-up */
 .retf .fetch .val{flex:1}
 .retf .fok{display:grid;place-items:center;width:40px;color:var(--green)}
+
+/* RUC under 500 km: flashing red warning */
+.rucline.crit{background:#FF3108;color:#fff;font-weight:700;border-radius:10px;padding:8px 10px;animation:rucfl 1s ease-in-out infinite}
+.rucline.crit svg{color:#fff}
+.rucalert{display:flex;gap:10px;align-items:flex-start;background:#FF3108;color:#fff;border-radius:12px;padding:12px;margin-top:12px;animation:rucfl 1s ease-in-out infinite}
+.rucalert b{display:block;font:700 16px Poppins}
+.rucalert span{display:block;font-size:14px;margin-top:2px}
+@keyframes rucfl{0%,100%{background:#FF3108;box-shadow:0 0 0 0 rgba(255,49,8,.55)}50%{background:#B81E00;box-shadow:0 0 0 6px rgba(255,49,8,0)}}
+@media (prefers-reduced-motion:reduce){.rucline.crit,.rucalert{animation:none}}
 </style>
 </head>
 <body>
@@ -811,7 +820,8 @@ const RUC={vk:'c',weight:'Light vehicle (type 1)'};
 /* each vehicle's RUC licence end distance (demo): ZHT209 has only 300 km left so the trip warning can be shown */
 const RUCS={a:{licence:'RUC-0004 1182',endKm:50000},b:{licence:'RUC-0004 0957',endKm:36000},c:{licence:'847808015',endKm:159593,img:'img/ruc-licence.jpg'}};
 const rucLeft=v=>RUCS[v.k].endKm-Math.round(v.odo);
-const rucLine=v=>{const l=rucLeft(v);return `<div class="rucline ${l<2000?'low':''}">${I('odo',15)}RUC: ${nf(l)} km remaining</div>`};
+const RUC_CRIT=500;
+const rucLine=v=>{const l=rucLeft(v);return l<RUC_CRIT?`<div class="rucline crit">${I('warn',16,2.4)}RUC warning: only ${nf(Math.max(0,l))} km remaining</div>`:`<div class="rucline ${l<2000?'low':''}">${I('odo',15)}RUC: ${nf(l)} km remaining</div>`};
 let RUCWARN=null;
 const SITES=[
  {id:'ell',name:'Ellerslie office',short:'Ellerslie office',address:'Ellerslie, Auckland 1051',lat:-36.89681,lng:174.8023},
@@ -824,7 +834,7 @@ const SITES=[
  {id:'rot',name:'Rotorua office',short:'Rotorua office',address:'Rotorua Central, Rotorua 3010',lat:-38.138,lng:176.247},
  {id:'wgn',name:'Wellington office',short:'Wellington office',address:'Te Aro, Wellington 6011',lat:-41.29605,lng:174.77851},
  {id:'chc',name:'Christchurch office',short:'Christchurch office',address:'Middleton, Christchurch 8024',lat:-43.54402,lng:172.58989}];
-const FALLBACK_POS={lat:-36.8862,lng:174.8095,label:'Ellerslie, Auckland (demo position)'};
+const FALLBACK_POS={lat:-36.8862,lng:174.8095,label:'Ellerslie, Auckland'};
 const VEH_TPL=[
  {k:'a',name:'Toyota Yaris Cross',type:'Small SUV · Hybrid',rego:'ZKR482',photo:'img/yaris-cross.jpg',odo:48210,level:72,seats:5,tyres:[33,33,32,33],off:[0.00018,-0.00022]},
  {k:'b',name:'Toyota Yaris',type:'Hatchback · Hybrid',rego:'ZMP317',photo:'img/yaris-1.jpg',odo:31544,level:46,seats:5,tyres:[32,33,33,31],off:[-0.00025,0.0003]},
@@ -909,7 +919,7 @@ function countdown(){
 }
 function topBar(title,back){
   const rb=!back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button>`:'';
-  return `<header class="top">${back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="ttl">${esc(title)}</div>`:`${rb}<img class="logo" src="img/logo-slate.png" alt="ride-ez" style="height:26px"><div class="who small" style="line-height:1.2;color:#C9D1D6">${esc(ME.name)}<br><span style="color:var(--lime)">${esc(ORG)}</span></div>`}${helpBtns()}</header>`+countdown();
+  return `<header class="top">${back?`<button class="back" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="ttl">${esc(title)}</div>`:`${rb}<img class="logo" src="img/logo-slate.png" alt="ride-ez" style="height:26px"><div class="who small" style="line-height:1.2;color:#C9D1D6">${esc(ME.name)}</div>`}${helpBtns()}</header>`+countdown();
 }
 function tabs(on){
   const t=[['home','home','Home'],['trips','car','My trips'],['score','gauge','Driver score'],['reports','warn','Damage reports'],['me','user','Account']];
@@ -929,7 +939,7 @@ function vLogin(){
   return `<div class="intro"><div class="wfbar"><span class="small dim">Powered by</span><img src="img/webfleet.png" alt="Webfleet"></div><div class="ban"><div class="face"><img src="${ME.photo}" alt="${esc(ME.name)}"></div></div>
   <div class="bd"><h1 style="font-size:28px">Kia ora, ${esc(ME.first)}</h1><p style="margin:6px 0 0;font-size:16.5px;color:var(--side)">${esc(ME.name)} · ${esc(ME.role)}</p>
   <form data-f="login" style="text-align:left;margin-top:18px"><label class="f">Username<input id="lu" autocomplete="off" value="${esc(ME.user)}"></label>
-  <label class="f">Password<input id="lp" type="password" autocomplete="off" value="demo"></label>
+  <label class="f">Password<input id="lp" type="password" autocomplete="off" value="rideez1"></label>
   <button class="btn" type="submit">Sign in</button></form>
   <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><button class="btn sm sec2" data-go="#mail">${I('mail',16)}Email support</button><button class="btn sm" data-go="#dial">${I('phone',16)}Call ${esc(ADMIN_PHONE_SHOWN)}</button></div></div>
   <div class="slogan">“Improving lives through new opportunities”</div>
@@ -939,7 +949,7 @@ function vLogin(){
 function vMail(){
   const b=S.bk,v=b&&VEH(b.vk);
   const sub=`Ride-EZ help${b?` · Booking #${b.no}`:''}`,body=`Hi,\n\nI need help with ${b?`booking #${b.no} (${v.name}, ${v.rego})`:'the Ride-EZ driver app'}.\n\n\nKind regards,\n${ME.name}\n${ME.role}`;
-  if(MAILSENT)return `<div class="mailapp"><div class="mtop"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>Mail</b><span style="width:60px"></span></div><div class="done" style="padding:50px 20px"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:20px">Email sent</h2><p class="small dim" style="margin:8px 0 0">Your message is on its way to the pool vehicle administrator (${esc(ADMIN_EMAIL)}). They will reply by email.</p><p class="small dim" style="margin:12px 0 0">Demo: no email was actually sent.</p><div class="btns"><button class="btn" data-a="mailBack">Back to Ride-EZ</button></div></div></div>`;
+  if(MAILSENT)return `<div class="mailapp"><div class="mtop"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>Mail</b><span style="width:60px"></span></div><div class="done" style="padding:50px 20px"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:20px">Email sent</h2><p class="small dim" style="margin:8px 0 0">Your message is on its way to the pool vehicle administrator (${esc(ADMIN_EMAIL)}). They will reply by email.</p><div class="btns"><button class="btn" data-a="mailBack">Back to Ride-EZ</button></div></div></div>`;
   return `<div class="mailapp"><div class="mtop"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>New message</b><button class="mbtn send" data-a="mailSend">Send</button></div>
   <div class="mrow"><span>To:</span><b>${esc(ADMIN_EMAIL)}</b></div><div class="mrow"><span>From:</span>${esc(ME.user)}@example.com</div><div class="mrow"><span>Subject:</span><input value="${esc(sub)}"></div>
   <textarea class="mbody">${esc(body)}</textarea></div>`;
@@ -947,7 +957,7 @@ function vMail(){
 const DIGITS=ADMIN_PHONE.replace(/^(\d{4})(\d{3})(\d{3})(\d*)$/,'$1 $2 $3 $4').trim();
 function vDial(){
   const keys=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
-  if(CALL)return `<div class="dialer incall"><div class="ccall">${I('phone',34,2)}</div><div class="dnum" style="color:#fff">${esc(ADMIN_PHONE_SHOWN)}</div><div class="small" style="color:#C9D1D6">${esc(DIGITS)}</div><div style="color:#C9D1D6;margin-top:8px" id="ctime">Calling…</div><p class="small" style="color:#9AA6AD;margin:18px 24px 0;text-align:center">Demo: no call is made.</p><button class="endcall" data-a="endCall" aria-label="End call">${I('phone',30,2.2)}</button></div>`;
+  if(CALL)return `<div class="dialer incall"><div class="ccall">${I('phone',34,2)}</div><div class="dnum" style="color:#fff">${esc(ADMIN_PHONE_SHOWN)}</div><div class="small" style="color:#C9D1D6">${esc(DIGITS)}</div><div style="color:#C9D1D6;margin-top:8px" id="ctime">Calling…</div><p class="small" style="color:#9AA6AD;margin:18px 24px 0;text-align:center"></p><button class="endcall" data-a="endCall" aria-label="End call">${I('phone',30,2.2)}</button></div>`;
   return `<div class="dialer"><div class="mtop" style="background:transparent;border:0"><button class="mbtn" data-a="mailBack">${I('back',18,2.4)}Back</button><b>Phone</b><span style="width:60px"></span></div>
   <div class="dnum">${esc(ADMIN_PHONE_SHOWN)}</div><div class="small dim" style="text-align:center">${esc(DIGITS)} · Ride-EZ urgent help</div>
   <div class="pad">${keys.map(([k,l])=>`<button class="key" data-a="key"><b>${k}</b><small>${l||'&nbsp;'}</small></button>`).join('')}</div>
@@ -982,7 +992,7 @@ function vHome(){
     <div class="btns"><button class="btn" data-a="finishInspect" ${b.approved?'':'disabled'}>${I('key',20)}Start booking</button></div>`;
   }else if(b&&b.status==='blocked'){const v=VEH(b.vk);
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
-    <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
+    <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted.</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book one and collect it here on the day.</p></div>
     <div class="btns"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}Book a vehicle</button></div>
@@ -1041,7 +1051,7 @@ function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;i
 function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
 const keyLine=a=>a==='keyless'?`<div class="kline">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:a==='keys'?`<div class="kline keys">${I('key',16)}Regular keys, collected from reception.</div>`:'';
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
-function bkBlocked(){return topBar('Book a vehicle',true)+`<main><div class="card empty">${I('car',36,1.6)}<p style="margin:8px 0 0"><b>You already have a booking.</b><br>Finish it before booking another vehicle in this demo.</p><div class="btns"><button class="btn" data-go="#home">Go to Home</button></div></div></main>`+tabs('home')}
+function bkBlocked(){return topBar('Book a vehicle',true)+`<main><div class="card empty">${I('car',36,1.6)}<p style="margin:8px 0 0"><b>You already have a booking.</b><br>Finish it before booking another vehicle.</p><div class="btns"><button class="btn" data-go="#home">Go to Home</button></div></div></main>`+tabs('home')}
 const stepHead=(n,t)=>`<div class="stephd"><span>Step ${n} of 2</span><h2>${esc(t)}</h2></div>`;
 /* step 1: who */
 function vBook(){
@@ -1130,7 +1140,7 @@ function vWhere(){
 function locSheet(){
   return `<div class="locov"><div class="locin">${GEO&&GEO.state==='done'?`
    <div id="locMap" class="mapbox" style="height:auto;flex:1;min-height:150px;border-radius:12px"></div>
-   <div class="row" style="margin-top:10px">${I('gps',22)}<div style="min-width:0"><b>${esc(GEO.label)}</b><div class="small dim">${GEO.fallback?'We could not get your phone’s location, so the demo is using this position.':`Accurate to about ${Math.round(GEO.acc||50)} m`}</div></div></div>
+   <div class="row" style="margin-top:10px">${I('gps',22)}<div style="min-width:0"><b>${esc(GEO.label)}</b><div class="small dim">${GEO.fallback?'We could not get your phone’s location, so this position is being used.':`Accurate to about ${Math.round(GEO.acc||50)} m`}</div></div></div>
    <p style="text-align:center;margin:8px 0 0;font-weight:600">Kia ora ${esc(ME.first)}, we’ve found you.</p>
    <div class="btns two" style="margin-top:10px"><button class="btn sec2" data-a="relocate">${I('refresh',18)}Try again</button><button class="btn" data-a="confirmPos">${I('check',20,2.4)}Confirm this is your location</button></div>`
   :`<div class="locating" style="margin:auto"><div class="pulse">${I('gps',30)}</div><h2 style="font-size:18px">We’re just locating your position…</h2><p class="small dim" style="margin:0">Using your phone’s GPS. If your browser asks, allow location access.</p></div>`}</div></div>`;
@@ -1170,7 +1180,7 @@ async function runAC(q,ctx='pu'){
 function vLocate(){
   return topBar('Your location',true)+`<main>${GEO&&GEO.state==='done'?`
    <div class="card" style="padding:0;overflow:hidden"><div id="map" class="mapbox"></div></div>
-   <div class="card"><div class="row">${I('gps',22)}<div><b>${esc(GEO.label)}</b><div class="small dim">${GEO.fallback?'We could not get your phone’s location, so the demo is using this position.':`Accurate to about ${Math.round(GEO.acc||50)} m`}</div></div></div></div>
+   <div class="card"><div class="row">${I('gps',22)}<div><b>${esc(GEO.label)}</b><div class="small dim">${GEO.fallback?'We could not get your phone’s location, so this position is being used.':`Accurate to about ${Math.round(GEO.acc||50)} m`}</div></div></div></div>
    <div class="btns two"><button class="btn sec2" data-a="relocate">${I('refresh',18)}Try again</button><button class="btn" data-a="confirmPos">${I('check',20,2.4)}Confirm</button></div>
    <p style="text-align:center;margin:16px 0 0;font-weight:600">Kia ora ${esc(ME.first)}, we’ve found you.</p>`
   :`<div class="card locating"><div class="pulse">${I('gps',30)}</div><h2 style="font-size:18px">We’re just locating your position…</h2><p class="small dim" style="margin:0">Using your phone’s GPS. If your browser asks, allow location access.</p></div>`}</main>`;
@@ -1239,10 +1249,9 @@ function vBest(){
   <div class="card best"><div class="pic"><img src="${v.photo}" alt="${esc(v.name)}"></div>
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="vname">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div></div><span class="rego">${esc(v.rego)}</span></div>
    ${fuelBar(v.level)}${rucLine(v)}${keyLine(S.search.access)}
-   <div class="kv" style="margin-top:8px"><span class="k">Why this one</span><span class="v" style="font-weight:400">Highest fuel level at this site and free for your whole booking</span></div>
-   <div class="kv"><span class="k">Pick up</span><span class="v" style="font-weight:400">${esc(site.name)}<br><span class="small dim">${esc(site.address)}</span></span></div></div>
+</div>
   <div class="sec">Where the vehicle is now</div>
-  <div class="card"><div id="vehMap" class="mapbox"></div><p class="small dim" style="margin:8px 0 0">${I('pin',14)} Parked at ${esc(site.name)} · position from Webfleet (demo)</p></div>
+  <div class="card"><div id="vehMap" class="mapbox"></div><p class="small dim" style="margin:8px 0 0">${I('pin',14)} Parked at ${esc(site.name)} · position from Webfleet</p></div>
   <div class="btns"><button class="btn" data-a="bookVeh" data-id="${v.k}">Select this vehicle</button><button class="btn sec2" data-go="#results">See all vehicles</button></div>
   </main>`;
 }
@@ -1411,7 +1420,7 @@ function telHtml(b){
    <div class="tel">${I('odo',22)}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="tl">Odometer</span><b class="small">${nf(T.odo,1)} km</b></div></div></div>
    <div class="tel">${I('power',22)}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="tl">Ignition</span><span class="stat"><i style="background:${T.ign?'var(--greenl)':'var(--dim)'}"></i>${T.ign?'On':'Off'}</span></div></div></div>
    <div class="tel">${I('move',22)}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="tl">Status</span><span class="stat"><i style="background:${T.moving?'var(--blue)':'var(--dim)'}"></i>${T.moving?`Driving · ${T.speed} km/h`:'Stationary'}</span></div></div></div>
-   <p class="small dim" style="margin:6px 0 0">Updated ${esc(hm(T.at))} · from Webfleet (demo)</p>`;
+   <p class="small dim" style="margin:6px 0 0">Updated ${esc(hm(T.at))} · from Webfleet</p>`;
 }
 /* telemetry simulation: after unlocking the ignition comes on, then the car drives; locking stops it */
 setInterval(()=>{
@@ -1554,7 +1563,7 @@ function vScore(){
   return topBar()+`<main><h2 style="font-size:21px;margin:4px 2px 2px">Driver score</h2><p class="small dim" style="margin:0 2px 12px">How your score is made up${ev.trips?` · your events over ${ev.trips} trip${ev.trips===1?'':'s'}`:''}</p>
   <div class="card" style="display:flex;justify-content:center;padding:16px">${pieSvg()}</div>
   <div class="card">${MEASURES.map(([k,l])=>`<div class="pleg"><i style="background:${PIE_COL[k]}"></i><div style="flex:1;min-width:0"><b>${esc(l)}</b><div class="small dim">${ev.trips?esc(EVTXT[k](ev[k])):'No trips yet'}</div></div><b class="ppct">${Math.round(100*W[k]/sum)}%</b></div>`).join('')}</div>
-  <p class="small dim" style="margin:12px 4px 0">Speeding and seatbelt alerts come from the vehicle through Webfleet (demo data).</p>
+  <p class="small dim" style="margin:12px 4px 0">Speeding and seatbelt alerts come from the vehicle through Webfleet.</p>
   </main>`+tabs('score');
 }
 /* last page of a trip: the driver score, after signing off */
@@ -1588,6 +1597,7 @@ function vReports(){
 }
 function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),RL=RUCS[v.k],left=Math.max(0,RL.endKm-odo),pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
   return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><div class="b7">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div>
+   ${left<RUC_CRIT?`<div class="rucalert">${I('warn',22,2.4)}<div><b>RUC warning: only ${nf(left)} km remaining</b><span>This licence is nearly used up. Please tell your fleet administrator.</span></div></div>`:''}
    <div class="lbl2" style="margin-top:12px">Current RUC licence</div>
    <div class="ruclic">${RL.img?`<img src="${RL.img}" alt="Road user charges licence for ${esc(v.rego)}">`:`<div class="rucph">RUC licence copy goes here</div>`}</div>
    <div class="kv"><span class="k">Licence number</span><span class="v">${esc(RL.licence)}</span></div>
@@ -1595,10 +1605,10 @@ function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:R
    <div class="kv"><span class="k">End distance</span><span class="v">${nf(RL.endKm)} km</span></div>
    <div class="kv"><span class="k">Kilometres remaining</span><span class="v" style="color:${low?'#7A6A00':'var(--green)'}">${nf(left)} km</span></div>
    <div class="bar2" style="margin-top:6px"><i style="width:${pct}%;background:${low?'var(--amber)':'var(--green)'}"></i></div>
-   ${low?`<p class="small" style="margin:8px 0 0;color:#7A6A00">Less than 1,000 km left on this licence. The fleet administrator has been told (demo).</p>`:''}</div>`}
+   ${low?`<p class="small" style="margin:8px 0 0;color:#7A6A00">Less than 1,000 km left on this licence. The fleet administrator has been told.</p>`:''}</div>`}
 function vMe(){
   const Lc=ME.licence,days=Math.round((toDate(Lc.expires)-new Date())/864e5);
-  return topBar()+`<main><div class="card"><div class="row"><img class="av" src="${ME.photo}" alt="" style="width:56px;height:56px"><div><b>${esc(ME.name)}</b><div class="small dim">${esc(ME.role)}</div></div></div><div style="margin-top:10px"><div class="kv"><span class="k">Username</span><span class="v">${esc(ME.user)}</span></div><div class="kv"><span class="k">Organisation</span><span class="v">${esc(ORG)}</span></div></div></div>
+  return topBar()+`<main><div class="card"><div class="row"><img class="av" src="${ME.photo}" alt="" style="width:56px;height:56px"><div><b>${esc(ME.name)}</b><div class="small dim">${esc(ME.role)}</div></div></div><div style="margin-top:10px"><div class="kv"><span class="k">Username</span><span class="v">${esc(ME.user)}</span></div></div></div>
   <div class="sec">Driver licence</div>
   <div class="card"><div class="row" style="margin-bottom:6px">${I('card',24)}<b>NZ driver licence</b><span class="pill p-ok" style="margin-left:auto"><i></i>Valid</span></div>
    <div class="kv"><span class="k">Date of birth</span><span class="v">${esc(dshort(Lc.dob))} ${Lc.dob.slice(0,4)}</span></div><div class="kv"><span class="k">Licence number</span><span class="v">${esc(Lc.number)}</span></div><div class="kv"><span class="k">Version</span><span class="v">${esc(Lc.version)}</span></div><div class="kv"><span class="k">Class</span><span class="v">${esc(Lc.cls)}</span></div><div class="kv"><span class="k">Issue date</span><span class="v">${esc(dshort(Lc.issued))} ${Lc.issued.slice(0,4)}</span></div><div class="kv"><span class="k">Expiry date</span><span class="v">${esc(dshort(Lc.expires))} ${Lc.expires.slice(0,4)}<br><span class="small dim">in ${Math.round(days/365*10)/10} years</span></span></div></div>
@@ -1612,7 +1622,7 @@ function vMe(){
   <div class="card"><div class="kv"><span class="k">Email</span><span class="v">${esc(ADMIN_EMAIL)}</span></div><div class="kv"><span class="k">Urgent help</span><span class="v">${esc(ADMIN_PHONE_SHOWN)}</span></div></div>
   <div class="btns"><button class="btn sec2" data-a="signout">Sign out</button></div>
   <div class="card" style="margin-top:14px;padding:12px 14px"><div class="wfline"><span class="small dim">Powered by</span><img src="img/webfleet.png" alt="Webfleet"></div>${brandFoot()}</div>
-  <button class="resetlink" data-a="reset">Reset demo</button></main>`+tabs('me');
+  <button class="resetlink" data-a="reset">Reset app</button></main>`+tabs('me');
 }
 function modal(){
   if(MODAL==='ruc'&&RUCWARN){const w=RUCWARN;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FDE3DC;color:#C62A05">${I('warn',32,2.2)}</div>
@@ -1631,19 +1641,19 @@ function modal(){
    <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:500}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div>${b.rc.park?'':`<button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button>`}</div>
    </div></div>`}
   if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
-   <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). Press OK to start your booking.</p>
+   <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator. Press OK to start your booking.</p>
    <div class="btns"><button class="btn" data-a="approvedGo">OK</button></div></div></div>`}
   if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
-   return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
-   ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
-   <label class="f">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-   ${ACCOPEN?`<div class="lbl2" style="margin-top:12px">Vehicle access options</div>
-    <div class="btns two" style="margin:0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
+   if(ACCOPEN)return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">Vehicle access options</h2>
+    <div class="btns two" style="margin:10px 0 0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
     ${s.access==='keyless'||s.btSwitched?`<div class="lbl2" style="margin-top:12px">Do you have a Bluetooth-enabled phone?</div>
      <div class="btns two" style="margin:0"><button class="btn retb ${s.bt==='yes'?'on':''}" data-a="btYes">Yes</button><button class="btn retb red ${s.bt==='no'?'on':''}" data-a="btNo">No</button></div>`:''}
     ${s.btSwitched?`<div class="notice n-info" style="margin:10px 0 0">${I('key',20)}<div>No problem. This booking will use regular keys, which you collect from reception.</div></div>`:''}
-    ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}`
-   :`<button class="btn sec2" style="width:100%;margin-top:12px" data-a="accOpen">${I('key',18)}Vehicle access options</button>`}
+    ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}
+   </div></div>`;
+   return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
+   ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
+   <label class="f">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
    </div></div>`}
   if(MODAL==='precheck'){const b=S.bk,pre=b?b.damage.filter(d=>d.ctx==='pre'):[];
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Pre-start vehicle check</h2>
@@ -1762,7 +1772,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmNote'&&DM)DM
   if(t.id==='puAddr'||t.id==='destAddr'||t.id==='retAddr'){clearTimeout(acTimer);const q=t.value,c={destAddr:'dest',retAddr:'ret'}[t.id]||'pu';acTimer=setTimeout(()=>runAC(q,c),350)}});
 document.addEventListener('change',e=>{
   const t=e.target,s=S.search;
-  if(t.id==='bkDriver'){s.driver=t.value;save();if(MODAL==='setup'){render();autoSetup(900)}}
+  if(t.id==='bkDriver'){s.driver=t.value;save();if(MODAL==='setup'){if(s.purpose&&s.driver)ACCOPEN=true;render();autoSetup(900)}}
   if(t.id==='bkRepOn'){s.repOn=t.checked;if(s.repOn){if(!s.repeat)s.repeat='w1';if(!s.until)s.until=addDays(s.pd,28)}else{s.repeat=''}save();render();return}
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
@@ -1770,7 +1780,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkUntil'){s.until=t.value;save();render();whenAuto(3000)}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render();whenAuto(3000)}
   if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;markNext();return}
-  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){ACCOPEN=true;render();autoSetup(900)}}
+  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){if(t.value&&(s.forWho!=='other'||s.driver))ACCOPEN=true;render();autoSetup(900)}}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
@@ -1801,7 +1811,7 @@ document.addEventListener('click',async e=>{
   if(a==='startCall'){CALL=Date.now();render();return}
   if(a==='endCall'){CALL=null;render();return}
   if(a==='key'){return}
-  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=!!s.access;save();MODAL='setup';render();if(setupDone())autoSetup(1200);return}
+  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=false;save();MODAL='setup';render();if(setupDone())autoSetup(1200);return}
   if(a==='accOpen'){ACCOPEN=true;render();return}
   if(a==='access'){s.access=b.dataset.v;s.bt=s.access==='keyless'?null:s.bt;s.btSwitched=false;save();render();if(s.access==='keys')autoSetup(900);return}
   if(a==='btYes'){s.bt='yes';s.access='keyless';s.btSwitched=false;save();render();autoSetup(1500);return}
@@ -1864,7 +1874,7 @@ document.addEventListener('click',async e=>{
     const rep={...DM,at:Date.now(),no:S.bk.no,vk:S.bk.vk};delete rep.sample;
     S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
-    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted (demo).');return}
+    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted.');return}
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;go('#results');return}
@@ -1892,7 +1902,7 @@ document.addEventListener('click',async e=>{
   if(a==='postNo'){MODAL=null;S.bk.rc.dmg='no';save();render();maybeEnd();return}
   if(a==='toFront'){S.justDone=false;save();go('#tripscore');return}
   if(a==='scoreDone'){SCOREMK=false;go('#home');return}
-  if(a==='reset'){S=Object.assign(fresh(),{signedIn:true});DM=null;MODAL=null;GEO=null;OPEN=null;save();go('#home');toast('Demo reset.');return}
+  if(a==='reset'){S=Object.assign(fresh(),{signedIn:true});DM=null;MODAL=null;GEO=null;OPEN=null;save();go('#home');toast('App reset.');return}
   if(a==='signout'){S.signedIn=false;save();render();return}
 });
 async function endAndLock(){const B=S.bk;if(!B||B.status!=='active')return;
