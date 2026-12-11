@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ride-EZ for Google Calendar</title>
+<style>
+:root{--ink:#38444D;--lime:#BDD731;--gb:#0B57D0;--gt:#1F1F1F;--gd:#444746;--gl:#DADCE0;--gbg:#F8FAFD;--red:#F4511E}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px Roboto,Arial,"Segoe UI",sans-serif;color:var(--gt);background:var(--gbg)}
+button{font:inherit;cursor:pointer}
+.guide{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:7px 14px;font:13px Inter,"Segoe UI",sans-serif}
+.guide a{color:#C9D1D6;text-decoration:none;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+.guide .steps{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap}
+.guide .st{padding:3px 10px;border-radius:99px;color:#9AA6AD;background:rgba(255,255,255,.06);white-space:nowrap}
+.guide .st.on{background:var(--lime);color:var(--ink);font-weight:600}.guide .st.done{color:var(--lime)}
+.guide .rs{background:none;border:0;color:#C9D1D6;text-decoration:underline}
+.app{display:flex;flex-direction:column;height:calc(100vh - 34px)}
+.top{display:flex;align-items:center;gap:14px;padding:8px 16px;height:64px}
+.top .logo{display:flex;align-items:center;gap:10px;font-size:22px;color:var(--gd);min-width:200px}
+.top .logo i{width:40px;height:40px;border-radius:8px;background:#4285F4;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:18px}
+.pill{border:1px solid #747775;border-radius:99px;background:none;padding:8px 22px;color:var(--gt)}
+.top .mon{font-size:22px;margin-left:8px}
+.top .sp{flex:1}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--gd)}
+.ib:hover{background:#E9EEF6}
+.me{width:34px;height:34px;border-radius:50%;overflow:hidden}.me img{width:100%;height:100%;object-fit:cover}
+.body{flex:1;display:flex;min-height:0}
+.left{width:256px;padding:8px 16px;flex:none;overflow:auto}
+.create{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:16px 22px;font-size:15px;margin-bottom:18px}
+.mini{font-size:12px}.mini .mh{font-weight:500;font-size:14px;margin:6px 0 8px}
+.mini table{border-collapse:collapse;width:100%;text-align:center}.mini td,.mini th{padding:5px 0;color:var(--gd);font-weight:400}
+.mini td.t span{background:var(--gb);color:#fff;border-radius:50%;display:inline-block;width:24px;height:24px;line-height:24px}
+.mini td.o{color:#9AA0A6}
+.cals{margin-top:18px}.cals b{display:block;font-weight:500;margin-bottom:8px}
+.cals div{display:flex;align-items:center;gap:10px;padding:5px 0}.cals i{width:16px;height:16px;border-radius:3px;background:var(--gb)}
+.main{flex:1;background:#fff;border-radius:24px 24px 0 0;display:flex;flex-direction:column;min-width:0;overflow:hidden;margin-right:8px}
+.wh{display:grid;grid-template-columns:60px repeat(7,1fr);padding-top:10px;border-bottom:1px solid var(--gl)}
+.wh div{text-align:center;font-size:11px;color:var(--gd);letter-spacing:.8px;padding-bottom:6px}
+.wh b{display:block;font-size:26px;font-weight:400;letter-spacing:0;color:var(--gt);margin:4px auto 0;width:46px;height:46px;line-height:46px;border-radius:50%}
+.wh .td{color:var(--gb)}.wh .td b{background:var(--gb);color:#fff}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:60px repeat(7,1fr);position:relative}
+.hrs .h{height:48px;font-size:10px;color:var(--gd);text-align:right;padding-right:8px;transform:translateY(-6px)}
+.col{position:relative;border-left:1px solid var(--gl)}
+.col .s{height:48px;border-bottom:1px solid var(--gl);cursor:pointer}
+.col .s:hover{background:#F1F4F9}
+.ev{position:absolute;left:2px;right:6px;border-radius:6px;padding:3px 7px;font-size:12px;overflow:hidden;cursor:pointer;color:#fff;line-height:1.3}
+.ev b{display:block;font-weight:500}
+.ev.blue{background:#039BE5}.ev.grey{background:#E8F0FE;color:#1F1F1F;border-left:4px solid #9AA0A6}.ev.red{background:var(--red)}.ev.draft{background:#AECBFA;color:#1F1F1F}
+.strip{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px}
+.strip .ai{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:0;background:none}
+.strip .ai span{width:22px;height:22px;border-radius:5px;display:block}
+.strip .ai.rz img{width:28px;height:28px;border-radius:4px;display:block}
+.strip .ai.rz.on{background:#D3E3FD}
+.strip .ai.plus{font-size:26px;color:var(--gd)}
+.strip .ai.pulse{box-shadow:0 0 0 3px var(--lime)}
+.strip hr{width:24px;border:0;border-top:1px solid var(--gl);margin:2px 0}
+/* add-on side panel (Google card style) */
+.panel{width:400px;flex:none;background:#fff;border-radius:28px 28px 0 0;margin-right:6px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ph{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:0 10px 0 26px;height:72px;font-size:18px;font-weight:500;flex:none}
+.ph .sp{flex:1}.ph button{border:0;background:none;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.pb{flex:1;overflow:auto}
+.ch{display:flex;align-items:center;gap:18px;padding:16px 20px;border-bottom:1px solid var(--gl)}
+.ch img{width:62px;height:62px;border-radius:2px}
+.ch b{display:block;font-weight:400;font-size:16px}.ch span{color:var(--gd);font-size:15px}
+.sec{padding:14px 20px;border-bottom:1px solid var(--gl);font-size:15px;line-height:1.55}
+.sec h4{margin:0 0 6px;font-weight:400;font-size:15px;color:var(--gd)}
+.sec .dim{color:#5F6368}
+.dt{padding:4px 0}.dt small{display:block;color:#5F6368;font-size:12.5px}
+.dt.row{display:flex;align-items:center;gap:10px}.dt.row>div{flex:1}
+.gbtn{border:0;border-radius:99px;padding:9px 20px;background:var(--gb);color:#fff;font-weight:500;font-size:14px}
+.gbtn.tx{background:none;color:var(--gb);border:1px solid #747775}
+.gbtn.hl{box-shadow:0 0 0 3px var(--lime)}
+.bset{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fld{margin:10px 0}.fld label{display:block;font-size:12.5px;color:#5F6368;margin-bottom:3px}
+.fld select,.fld input,.fld textarea{width:100%;border:1px solid #747775;border-radius:4px;padding:10px 12px;font:15px Roboto,Arial,sans-serif;background:#fff;color:var(--gt)}
+.fld textarea{min-height:60px;resize:vertical}
+.snack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 18px;border-radius:6px;z-index:90;font-size:14px}
+/* Google dialogs */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:80;display:grid;place-items:center;padding:20px}
+.dlg{background:#fff;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:min(720px,100%);max-height:90vh;overflow:auto}
+.dlg .dh{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--gl);font-size:18px}
+.dlg .dh .x{margin-left:auto}
+.dlg .db{padding:20px 24px}
+.mkt-search{display:flex;align-items:center;gap:10px;background:#E9EEF6;border-radius:99px;padding:10px 18px;color:var(--gd);margin-bottom:16px}
+.app-card{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--gl);border-radius:12px;padding:16px;cursor:pointer}
+.app-card:hover{background:#F8FAFD}
+.app-card img{width:56px;height:56px;border-radius:8px}
+.app-card b{font-size:16px;font-weight:500}.app-card small{display:block;color:#5F6368}
+.consent{max-width:460px;margin:0 auto;text-align:left}
+.consent h2{font-weight:400;font-size:22px;margin:10px 0 6px}
+.consent .acct{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gl);border-radius:99px;padding:4px 12px 4px 4px;font-size:13px}
+.consent .acct img{width:24px;height:24px;border-radius:50%}
+.consent ul{list-style:none;padding:0;margin:14px 0}.consent li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--gl);font-size:14px}
+.consent .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.qd{position:fixed;z-index:70;background:#F0F4F9;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:440px;padding:18px 22px}
+.qd input{width:100%;border:0;border-bottom:1px solid #747775;background:transparent;font-size:22px;padding:8px 0;outline:0;font-family:inherit}
+.qd .row{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--gd)}
+.qd .row span{background:#E1E5EA;border-radius:8px;padding:8px 12px;color:var(--gt)}
+.qd .acts{display:flex;justify-content:flex-end;gap:10px}
+.pop{position:fixed;z-index:70;background:#F0F4F9;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:420px;padding:16px 22px 22px}
+.pop .tl{display:flex;justify-content:flex-end;gap:4px}
+.pop h3{font-weight:400;font-size:22px;margin:4px 0 2px;display:flex;align-items:center;gap:14px}
+.pop h3 i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.pop .ln{color:var(--gd);margin-left:30px;line-height:1.6}
+.hint{position:absolute;z-index:95;background:var(--ink);color:#fff;font:13px/1.35 Inter,"Segoe UI",sans-serif;padding:9px 12px;border-radius:10px;max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none}
+.hint b{color:var(--lime)}
+.hint:before{content:"";position:absolute;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
+.hint.left:before{right:-4px;top:14px}.hint.right:before{left:-4px;top:14px}
+@media (max-width:1250px){.left{display:none}}
+</style>
+</head>
+<body>
+<div class="guide"><a href="../">← All apps</a><div class="steps" id="steps"></div><button class="rs" data-a="reset">Reset</button></div>
+<div class="app">
+ <div class="top">
+  <button class="ib" aria-label="Main menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="logo"><i id="logoDay">12</i>Calendar</div>
+  <button class="pill">Today</button>
+  <button class="ib" aria-label="Previous week">‹</button><button class="ib" aria-label="Next week">›</button>
+  <span class="mon" id="monTitle"></span>
+  <span class="sp"></span>
+  <button class="pill">Week ▾</button>
+  <span class="me"><img src="../demo/img/driver.png" alt="Alex Morgan"></span>
+ </div>
+ <div class="body">
+  <div class="left" id="left"></div>
+  <div class="main" id="main"></div>
+  <div id="panelWrap" style="display:flex"></div>
+  <div class="strip" id="strip"></div>
+ </div>
+</div>
+<div id="float"></div>
+<script>
+/* Ride-EZ for Google Calendar: standalone demo of the Google Workspace add-on. Synthetic data only. */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)};
+const tl=t=>{const[h,m]=t.split(':').map(Number);return `${h%12||12}:${pad(m)} ${h<12?'am':'pm'}`};
+const dmy=s=>{const[a,b,c]=s.split('-');return `${c}/${b}/${a}`};
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const glong=s=>{const d=D(s);return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${MONL[d.getMonth()]} ${d.getDate()}`};
+const gtime=t=>{const[h,m]=t.split(':').map(Number);return `${h%12||12}:${pad(m)}${h<12?'am':'pm'}`};
+const ICON='../addin/assets/icon-128.png';
+const ME={name:'Alex Morgan',email:'alex.morgan@example.com',photo:'../demo/img/driver.png'};
+const SITES=[{id:'ell',name:'Ellerslie office'},{id:'man',name:'Manukau office'},{id:'ham',name:'Hamilton Central office'},{id:'ham2',name:'Hamilton West office'},{id:'hame',name:'Hamilton East office'}];
+const siteName=id=>(SITES.find(s=>s.id===id)||{name:id}).name;
+const PURPOSES=['Client home visit','Partner agency meeting','Training','Whānau hui','Site inspection','Other'];
+const CCS=['Client Services','Community Programmes','Housing','Training','Operations','Head Office'];
+const SAMPLE_TRIPS=[{purpose:'Client home visit',site:'ham2',drop:'ham2'},{purpose:'Partner agency meeting',site:'ham2',drop:'man'}];
+const VEH='Toyota Yaris ZHT209';
+
+/* default booking time: the next hour, or 9 am on the next day outside 7 am – 5 pm (as the real add-on) */
+function nextSlot(){const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);let h=d.getHours();if(h<7||h>17){if(h>17)d.setDate(d.getDate()+1);h=9}return {date:ymd(d),s:`${pad(h)}:00`,e:`${pad(h+1)}:00`}}
+const TODAY=ymd(new Date());
+const SLOT=nextSlot();
+const MONDAY=(()=>{const d=D(SLOT.date);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)})();
+const WEEK=[...Array(7)].map((_,i)=>addD(MONDAY,i));
+const seed=()=>[
+ {id:1,title:'Team stand-up',date:WEEK[0],s:'09:00',e:'09:30',color:'blue'},
+ {id:2,title:'Team stand-up',date:WEEK[2],s:'09:00',e:'09:30',color:'blue'},
+ {id:3,title:'Partner agency meeting',date:WEEK[1],s:'13:00',e:'14:00',color:'blue'},
+ {id:4,title:'Client home visit – Frankton',date:WEEK[3],s:'10:00',e:'11:30',color:'blue',loc:''},
+ {id:5,title:'One-on-one with Natalie',date:WEEK[4],s:'15:00',e:'16:00',color:'blue'}];
+const fresh=()=>({installed:false,store:null,panel:false,view:'home',ctx:null,events:seed(),seq:349,bookings:[],qd:null,pop:null,snack:null,result:null,form:null,booked:false});
+let S=fresh(),SNT=null;
+const STEPS=['1 · Add Ride-EZ to Calendar','2 · Book in Ride-EZ','3 · Trip in your calendar'];
+const step=()=>!S.installed?0:S.booked?2:1;
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('steps').innerHTML=STEPS.map((t,i)=>`<span class="st ${i===step()?'on':i<step()?'done':''}">${i<step()?'✓ ':''}${t}</span>`).join('');
+  document.getElementById('logoDay').textContent=new Date().getDate();
+  const m=D(MONDAY);document.getElementById('monTitle').textContent=`${MONL[m.getMonth()]} ${m.getFullYear()}`;
+  document.getElementById('left').innerHTML=leftHtml();
+  document.getElementById('main').innerHTML=weekHtml();
+  document.getElementById('strip').innerHTML=stripHtml();
+  document.getElementById('panelWrap').innerHTML=S.panel?panelHtml():'';
+  document.getElementById('float').innerHTML=storeHtml()+qdHtml()+popHtml()+(S.snack?`<div class="snack">${esc(S.snack)}</div>`:'');
+  placeHints();
+}
+function leftHtml(){
+  const t=D(SLOT.date),first=new Date(t.getFullYear(),t.getMonth(),1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  let rows='';for(let w=0;w<6;w++){rows+='<tr>';for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+w*7+i);const s=ymd(d);rows+=`<td class="${d.getMonth()!==t.getMonth()?'o':''} ${s===TODAY?'t':''}">${s===TODAY?`<span>${d.getDate()}</span>`:d.getDate()}</td>`}rows+='</tr>'}
+  return `<button class="create" data-a="slot" data-d="${SLOT.date}" data-h="${+SLOT.s.slice(0,2)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+  <div class="mini"><div class="mh">${MONL[t.getMonth()]} ${t.getFullYear()}</div><table><tr>${['M','T','W','T','F','S','S'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>
+  <div class="cals"><b>My calendars</b><div><i></i>${ME.name}</div></div>`;
+}
+function weekHtml(){
+  const H=[...Array(13)].map((_,i)=>7+i),top=t=>{const[h,m]=t.split(':').map(Number);return (h-7)*48+m/60*48};
+  const evs=[...S.events];if(S.qd)evs.push({id:'draft',title:S.qd.title||'(No title)',date:S.qd.date,s:S.qd.s,e:S.qd.e,color:'draft'});
+  return `<div class="wh"><div></div>${WEEK.map(d=>`<div class="${d===TODAY?'td':''}">${DAYS[D(d).getDay()]}<b>${D(d).getDate()}</b></div>`).join('')}</div>
+  <div class="grid"><div class="hrs">${H.map(h=>`<div class="h">${h===7?'':`${h%12||12} ${h<12?'AM':'PM'}`}</div>`).join('')}</div>
+  ${WEEK.map(d=>`<div class="col">${H.map(h=>`<div class="s" data-a="slot" data-d="${d}" data-h="${h}"></div>`).join('')}${evs.filter(e=>e.date===d).map(e=>`<div class="ev ${e.color}" ${e.id!=='draft'?`data-a="openEv" data-id="${e.id}" id="ev${e.id}"`:''} style="top:${top(e.s)}px;height:${Math.max(22,top(e.e)-top(e.s)-2)}px"><b>${esc(e.title||'(No title)')}</b>${gtime(e.s)}${e.loc?`, ${esc(e.loc)}`:''}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function stripHtml(){
+  const dot=c=>`<button class="ai" aria-hidden="true" tabindex="-1"><span style="background:${c}"></span></button>`;
+  return `${dot('#FBBC04')}${dot('#4285F4')}${dot('#34A853')}<hr>${S.installed?`<button class="ai rz ${S.panel?'on':''}" data-a="togglePanel" id="rzIcon" title="Ride-EZ"><img src="${ICON}" alt="Ride-EZ"></button>`:''}
+  <button class="ai plus ${!S.installed&&!S.store?'pulse':''}" data-a="openStore" id="plusBtn" title="Get add-ons">+</button>`;
+}
+
+/* ---------- Ride-EZ panel (cards as the real add-on builds them) ---------- */
+const chead=sub=>`<div class="ch"><img src="${ICON}" alt=""><div><b>Ride-EZ</b><span>${esc(sub)}</span></div></div>`;
+function panelHtml(){
+  let b='';
+  if(S.view==='home'){
+    const rec=S.bookings.slice(0,5);
+    b=chead('Pool vehicle booking')+`<div class="sec">Book a pool vehicle. Ride-EZ adds the trip to your calendar for you.
+      <div class="bset"><button class="gbtn" data-a="newBooking" id="homeNew">New booking</button><button class="gbtn tx" data-a="turbo">⚡ Turbo Book</button></div>
+      <div class="dim" style="font-size:13.5px;margin-top:8px">To book a car for an event you already have, open the saved event and click Ride-EZ.</div></div>
+      <div class="sec"><h4>Your recent bookings</h4>${rec.length?rec.map(x=>`<div class="dt"><small>#${x.no} · ${dmy(x.date)}</small>${VEH} · ${tl(x.s)} – ${tl(x.e)}<small>${esc(x.purpose)} · from ${esc(siteName(x.site))}</small></div>`).join(''):'No bookings yet.'}</div>`;
+  }else if(S.view==='saveFirst'){
+    b=chead('Pool vehicle booking')+`<div class="sec"><b>Save the event first, then open Ride-EZ again.</b><br>Google Calendar only lets add-ons update an event after it has been saved.<br><br>Or close this event and click Ride-EZ with no event open: <b>New booking</b> there creates the event for you.</div>`;
+  }else if(S.view==='event'){
+    const e=S.events.find(x=>x.id===S.ctx.id),bk=e.bookingNo&&S.bookings.find(x=>x.no===e.bookingNo);
+    b=chead('Pool vehicle booking')+`<div class="sec"><h4>This event</h4><div class="dt"><small>Title</small>${esc(e.title||'Untitled event')}</div><div class="dt"><small>When</small>${dmy(e.date)} · ${tl(e.s)} – ${tl(e.e)}</div><div class="dt"><small>Location</small>${esc(e.loc||'Not set')}</div></div>
+      ${bk?`<div class="sec"><h4>Booking #${bk.no} · awaiting Fleet approval</h4>${VEH}<br>Pick up ${tl(bk.s)} from ${esc(siteName(bk.site))}, return by ${tl(bk.e)}<br>Purpose: ${esc(bk.purpose)} · ${esc(bk.cc)}</div>`:''}
+      <div class="sec"><div class="bset"><button class="gbtn" data-a="newBooking" id="evNew">New booking</button><button class="gbtn tx" data-a="turbo">⚡ Turbo Book</button></div></div>`;
+  }else if(S.view==='turbo'){
+    const seen={},trips=[];[...S.bookings,...SAMPLE_TRIPS].forEach(t=>{const k=t.purpose+'|'+t.site+'|'+t.drop;if(!seen[k]){seen[k]=1;trips.push(t)}});
+    b=chead('Turbo Book')+`<div class="sec"><h4>Previous trips</h4><div class="dim" style="margin-bottom:6px">Choose a trip. You only need to check the time.</div>
+      ${trips.slice(0,6).map((t,i)=>`<div class="dt row"><div>${esc(siteName(t.site))} → ${t.drop===t.site?'same place':esc(siteName(t.drop))}<small>Last purpose: ${esc(t.purpose)}</small></div><button class="gbtn tx ${i===0?'hl':''}" data-a="useTrip" data-i="${i}" ${i===0?'id="useFirst"':''}>Use</button></div>`).join('')}</div>`;
+    S._trips=trips;
+  }else if(S.view==='booking'){
+    const f=S.form,opt=(arr,v)=>arr.map(([t,val])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(t)}</option>`).join('');
+    b=chead('New booking')+`<div class="sec">
+      ${S.ctx.create?`<div class="fld"><label>Event title</label><input id="fTitle" value="${esc(f.title)}"></div>`:''}
+      <div class="fld"><label>Purpose of trip</label><select id="fPurpose">${opt([['Choose a purpose','']].concat(PURPOSES.map(p=>[p,p])),f.purpose)}</select></div>
+      <div class="fld"><label>Pick up from</label><select id="fSite">${opt(SITES.map(x=>[x.name,x.id]),f.site)}</select></div>
+      <div class="fld"><label>Drop off</label><select id="fDrop">${opt(SITES.map(x=>[x.id===f.site?'Same as pick-up':x.name,x.id]),f.drop)}</select></div>
+      <div class="fld"><label>Date</label><input type="date" id="fDate" value="${f.date}"></div>
+      <div class="fld"><label>From</label><input type="time" id="fFrom" value="${f.s}"></div>
+      <div class="fld"><label>To</label><input type="time" id="fTo" value="${f.e}"></div>
+      <div class="fld"><label>Vehicle access</label><select id="fAccess">${opt([['Keyless (phone)','keyless'],['Regular keys','keys']],f.access)}</select></div>
+      <div class="fld"><label>Cost centre</label><select id="fCc">${opt([['Choose a cost centre','']].concat(CCS.map(c=>[c,c])),f.cc)}</select></div>
+      <div class="fld"><label>Note for Fleet (optional)</label><textarea id="fNote">${esc(f.note)}</textarea></div>
+      <button class="gbtn hl" data-a="book" id="bookBtn">Book</button></div>`;
+  }else if(S.view==='result'){
+    const r=S.result;
+    b=chead(r.ok?'Booking #'+r.no:'Not booked')+`<div class="sec"><h4>${r.ok?(r.created?'Event created':'Event updated'):'The booking was not made'}</h4>${r.lines.map(esc).join('<br>')}${r.ok?'<div style="margin-top:8px">Reload Google Calendar if the event does not show the changes yet.</div>':''}</div>
+      ${r.ok?`<div class="sec"><h4>Booking #${r.no} sent to Fleet</h4>${VEH}<br>Pick up ${tl(r.b.s)}, ${esc(siteName(r.b.site))}<br>Return by ${tl(r.b.e)}<br>Purpose: ${esc(r.b.purpose)}</div>`:''}`;
+  }
+  const back=['booking','turbo'].includes(S.view);
+  return `<div class="panel"><div class="ph">${back?`<button data-a="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`:''}Ride-EZ<span class="sp"></span><button aria-label="More">⋮</button><button data-a="togglePanel" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pb">${b}</div></div>`;
+}
+
+/* ---------- Google Workspace Marketplace install ---------- */
+function storeHtml(){
+  if(!S.store)return '';
+  const x=`<button class="ib x" data-a="closeStore" aria-label="Close">✕</button>`;
+  let body='';
+  if(S.store==='list')body=`<div class="dh"><b style="font-weight:500">Google Workspace Marketplace</b>${x}</div><div class="db"><div class="mkt-search">🔍 Ride-EZ</div>
+    <div class="app-card" data-a="storeApp" id="mktApp"><img src="${ICON}" alt=""><div><b>Ride-EZ</b><small>Direct-Track Fleet Management</small><div style="margin-top:6px">Book a pool vehicle from Google Calendar. Ride-EZ adds the trip to your calendar.</div><small style="margin-top:6px">Works with: Calendar</small></div></div></div>`;
+  else if(S.store==='app')body=`<div class="dh"><button class="ib" data-a="storeBack" aria-label="Back">←</button>Google Workspace Marketplace${x}</div><div class="db"><div style="display:flex;gap:18px;align-items:center"><img src="${ICON}" alt="" style="width:80px;height:80px;border-radius:10px"><div><div style="font-size:24px">Ride-EZ</div><div style="color:#5F6368">Direct-Track Fleet Management · Works with Calendar</div></div><span style="flex:1"></span><button class="gbtn hl" data-a="storeInstall" id="mktInstall">Install</button></div>
+    <p style="margin:18px 0 0;line-height:1.6">Book a pool vehicle without leaving Google Calendar: New booking and Turbo Book from the side panel, or book for an event you have already saved. Bookings appear in your calendar in red.</p></div>`;
+  else if(S.store==='prep')body=`<div class="dh">Get ready to install${x}</div><div class="db">Ride-EZ will need your permission to start installation.<div class="consent acts" style="max-width:none"><button class="gbtn tx" data-a="closeStore">Cancel</button><button class="gbtn hl" data-a="storeContinue" id="mktCont">Continue</button></div></div>`;
+  else if(S.store==='consent')body=`<div class="db"><div class="consent"><div style="color:#5F6368">Sign in with Google</div><h2>Ride-EZ wants to access your Google Account</h2><span class="acct"><img src="${ME.photo}" alt="">${ME.email}</span>
+    <div style="margin-top:14px">This will allow Ride-EZ to:</div>
+    <ul><li>📅<span>See, edit, share and permanently delete all the calendars you can access using Google Calendar</span></li><li>🧩<span>Run as a Calendar add-on</span></li><li>👁<span>See the calendar event you have open when you use Ride-EZ</span></li><li>🌐<span>See your language and region settings</span></li></ul>
+    <div style="font-size:12.5px;color:#5F6368">Make sure you trust Ride-EZ. You can see or remove its access in your Google Account.</div>
+    <div class="acts"><button class="gbtn tx" data-a="closeStore">Cancel</button><button class="gbtn hl" data-a="storeAllow" id="mktAllow">Allow</button></div></div></div>`;
+  else body=`<div class="dh">Ride-EZ has been installed${x}</div><div class="db"><div style="display:flex;gap:16px;align-items:center"><img src="${ICON}" alt="" style="width:56px;height:56px;border-radius:8px"><div>You can now use Ride-EZ in Google Calendar. Click the <b>Ride-EZ</b> icon in the side panel on the right.</div></div><div class="consent acts" style="max-width:none"><button class="gbtn hl" data-a="storeDone" id="mktDone">Done</button></div></div>`;
+  return `<div class="modal"><div class="dlg">${body}</div></div>`;
+}
+
+/* ---------- Google quick event box and event popover ---------- */
+function qdHtml(){
+  if(!S.qd)return '';const q=S.qd;
+  return `<div class="qd" id="qd" style="left:${q.x}px;top:${q.y}px"><input id="qTitle" placeholder="Add title" value="${esc(q.title)}">
+   <div class="row">🕒 <span>${glong(q.date)}</span><span>${gtime(q.s)}</span>–<span>${gtime(q.e)}</span></div>
+   <div class="acts"><button class="gbtn tx" data-a="qdCancel">Cancel</button><button class="gbtn" data-a="qdSave" id="qdSave">Save</button></div></div>`;
+}
+function popHtml(){
+  if(!S.pop)return '';const e=S.events.find(x=>x.id===S.pop.id);if(!e)return '';
+  return `<div class="pop" style="left:${S.pop.x}px;top:${S.pop.y}px"><div class="tl"><button class="ib" data-a="popClose" aria-label="Close">✕</button></div>
+   <h3><i style="background:${e.color==='red'?'var(--red)':'#039BE5'}"></i>${esc(e.title||'(No title)')}</h3>
+   <div class="ln">${glong(e.date)} · ${gtime(e.s)} – ${gtime(e.e)}${e.loc?`<br>${esc(e.loc)}`:''}${e.desc?`<br><span style="white-space:pre-line;font-size:13px">${esc(e.desc)}</span>`:''}</div></div>`;
+}
+
+/* ---------- hints ---------- */
+function placeHints(){
+  document.querySelectorAll('.hint').forEach(h=>h.remove());
+  const add=(el,html,side)=>{if(!el)return;const r=el.getBoundingClientRect();const h=document.createElement('div');h.className='hint '+side;h.innerHTML=html;document.body.appendChild(h);
+    if(side==='left'){h.style.left=(r.left-h.offsetWidth-12)+'px';h.style.top=(r.top+r.height/2-18)+'px'}else{h.style.left=(r.right+12)+'px';h.style.top=(r.top+r.height/2-18)+'px'}};
+  if(S.store==='list')return add(document.getElementById('mktApp'),'Open the <b>Ride-EZ</b> listing.','right');
+  if(S.store==='app')return add(document.getElementById('mktInstall'),'Click <b>Install</b>.','left');
+  if(S.store==='prep')return add(document.getElementById('mktCont'),'Click <b>Continue</b>.','left');
+  if(S.store==='consent')return add(document.getElementById('mktAllow'),'Review what Ride-EZ can do, then click <b>Allow</b>.','left');
+  if(S.store==='done')return add(document.getElementById('mktDone'),'Click <b>Done</b>.','left');
+  if(!S.installed)return add(document.getElementById('plusBtn'),'<b>Start here.</b> Click <b>+</b> to get the Ride-EZ add-on from the Google Workspace Marketplace.','left');
+  if(S.qd)return;
+  if(!S.panel&&!S.booked)return add(document.getElementById('rzIcon'),'Ride-EZ is installed. Click the <b>Ride-EZ</b> icon to book a pool vehicle.','left');
+  if(S.panel&&S.view==='home'&&!S.booked)return add(document.getElementById('homeNew'),'Click <b>New booking</b>. Or click a free time in the calendar to book for an event.','left');
+  if(S.panel&&S.view==='turbo')return add(document.getElementById('useFirst'),'Choose a previous trip.','left');
+  if(S.panel&&S.view==='booking')return add(document.getElementById('bookBtn'),'Choose a purpose and cost centre, check the time, then click <b>Book</b>.','left');
+}
+
+/* ---------- actions ---------- */
+function snack(t){S.snack=t;render();clearTimeout(SNT);SNT=setTimeout(()=>{S.snack=null;render()},3500)}
+function readForm(){const g=id=>document.getElementById(id);if(!g('fPurpose'))return;const f=S.form;
+  if(g('fTitle'))f.title=g('fTitle').value;f.purpose=g('fPurpose').value;f.site=g('fSite').value;f.drop=g('fDrop').value;f.date=g('fDate').value;f.s=g('fFrom').value;f.e=g('fTo').value;f.access=g('fAccess').value;f.cc=g('fCc').value;f.note=g('fNote').value}
+function openForm(pre){const c=S.ctx.create?SLOT:S.events.find(x=>x.id===S.ctx.id);
+  S.form=Object.assign({title:'Pool vehicle trip',purpose:'',site:'ham2',drop:'ham2',date:c.date,s:c.s,e:c.e,access:'keyless',cc:'',note:''},pre||{});S.view='booking';render()}
+function book(){
+  readForm();const f=S.form,miss=[];
+  if(!f.purpose)miss.push('a purpose');if(!f.cc)miss.push('a cost centre');if(!f.date||!f.s||!f.e)miss.push('the date and times');
+  if(miss.length)return snack('Please choose '+(miss.length>1?miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]:miss[0])+'.');
+  if(f.e<=f.s)return snack('The trip must end after it starts.');
+  const now=new Date(),nowS=`${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;if(`${f.date}T${f.s}`<nowS)return snack('That time is in the past. Choose a future time.');
+  const no=++S.seq,b={no,date:f.date,s:f.s,e:f.e,site:f.site,drop:f.drop,purpose:f.purpose,cc:f.cc};
+  const sum=`Ride-EZ pool vehicle booking #${no} (awaiting Fleet approval)\n${VEH}\nPick up ${tl(f.s)} from ${siteName(f.site)}, return by ${tl(f.e)}${f.drop!==f.site?' to '+siteName(f.drop):''}\nPurpose: ${f.purpose} · Cost centre: ${f.cc}${f.note?'\nNote: '+f.note:''}`;
+  const lines=[];let created=false;
+  if(S.ctx.create){const title=(f.title||'').trim()||'Pool vehicle trip';
+    S.events.push({id:Date.now(),title,date:f.date,s:f.s,e:f.e,color:'red',loc:siteName(f.drop),desc:sum,bookingNo:no});created=true;
+    lines.push(`✓ Event "${title}" created: ${dmy(f.date)}, ${tl(f.s)} – ${tl(f.e)}`,`✓ Red, with location ${siteName(f.drop)} and the booking summary in the description`);
+  }else{const e=S.events.find(x=>x.id===S.ctx.id);
+    e.date=f.date;e.s=f.s;e.e=f.e;lines.push(`✓ Time set to ${dmy(f.date)}, ${tl(f.s)} – ${tl(f.e)}`);
+    e.desc=sum+(e.desc?'\n\n'+e.desc:'');lines.push('✓ Booking summary added to the description');
+    e.color='red';lines.push('✓ Event colour set to red');
+    if(!e.loc){e.loc=siteName(f.drop);lines.push(`✓ Location set to ${siteName(f.drop)}`)}
+    e.bookingNo=no;lines.push('✓ Booking number saved on the event');}
+  S.bookings.unshift(b);S.booked=true;S.result={ok:true,created,no,b,lines};S.view='result';render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  if(a==='reset'){S=fresh();render();return}
+  if(a==='openStore'){S.store=S.installed?'done':'list';S.qd=null;S.pop=null;render();return}
+  if(a==='closeStore'){S.store=null;render();return}
+  if(a==='storeApp'){S.store='app';render();return}
+  if(a==='storeBack'){S.store='list';render();return}
+  if(a==='storeInstall'){S.store='prep';render();return}
+  if(a==='storeContinue'){S.store='consent';render();return}
+  if(a==='storeAllow'){S.installed=true;S.store='done';render();return}
+  if(a==='storeDone'){S.store=null;render();return}
+  if(a==='togglePanel'){if(!S.installed)return;S.panel=!S.panel;S.view=S.qd?'saveFirst':S.pop?'event':'home';if(S.pop)S.ctx={id:S.pop.id};render();return}
+  if(a==='slot'){if(S.qd)return;const h=+t.dataset.h,r=t.getBoundingClientRect();
+    S.pop=null;S.qd={date:t.dataset.d,s:`${pad(h)}:00`,e:`${pad(Math.min(h+1,23))}:00`,title:'',x:Math.max(270,Math.min(r.left-460,innerWidth-900)),y:Math.min(Math.max(80,r.top-60),innerHeight-260)};
+    if(S.panel)S.view='saveFirst';render();const q=document.getElementById('qTitle');if(q)q.focus();return}
+  if(a==='qdCancel'){S.qd=null;if(S.panel)S.view='home';render();return}
+  if(a==='qdSave'){const q=S.qd;q.title=document.getElementById('qTitle').value;S.events.push({id:Date.now(),title:q.title.trim(),date:q.date,s:q.s,e:q.e,color:'blue',loc:''});S.qd=null;if(S.panel)S.view='home';render();snack('Event saved');return}
+  if(a==='openEv'){const id=+t.dataset.id,r=t.getBoundingClientRect();S.qd=null;S.pop={id,x:Math.max(270,Math.min(r.left-440,innerWidth-900)),y:Math.min(Math.max(80,r.top-40),innerHeight-260)};if(S.panel){S.ctx={id};S.view='event'}render();return}
+  if(a==='popClose'){S.pop=null;if(S.panel&&['event'].includes(S.view))S.view='home';render();return}
+  if(a==='newBooking'){S.ctx=S.view==='event'?S.ctx:{create:true};S.pop=null;openForm();return}
+  if(a==='turbo'){S.ctx=S.view==='event'?S.ctx:{create:true};S.pop=null;S.view='turbo';render();return}
+  if(a==='useTrip'){const tr=S._trips[+t.dataset.i];openForm({purpose:tr.purpose,site:tr.site,drop:tr.drop});return}
+  if(a==='back'){readForm();S.view=S.ctx&&S.ctx.id?'event':'home';render();return}
+  if(a==='book'){book();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='fSite'){readForm();S.form.drop=S.form.site;render()}});
+addEventListener('resize',placeHints);
+render();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a854e94def2f4dc7875fbb358a861175"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
