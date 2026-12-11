@@ -693,6 +693,24 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .pgwhen .dim,.pgwhen .small.dim{color:#38444D!important}
 .pgwhen label.f{font-size:14.5px;font-weight:700;color:#38444D}
 .pgwhen .chips button{font-size:14px;font-weight:700;color:#38444D;border-color:#8A969E;padding:7px 12px}
+
+/* pressed-in look for every button while it is held */
+button,.btn,[data-a],[data-go]{transition:transform .08s ease,box-shadow .08s ease,filter .08s ease}
+button.prs:not(:disabled):not(.kbig):not(.kround),.btn.prs:not(:disabled),[data-a].prs:not(:disabled):not(.kbig):not(.kround),[data-go].prs:not(.kbig){transform:translateY(2px) scale(.97);filter:brightness(.9);box-shadow:inset 0 3px 6px rgba(0,0,0,.28)!important}
+.tabs button.prs{transform:scale(.92);box-shadow:none!important;filter:none}
+
+/* licence and policy check pop-up */
+.licok .lrow{display:flex;gap:10px;align-items:flex-start;background:#F4F8E6;border:1px solid #D9E7A6;border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--green)}
+.licok .lrow svg{flex:0 0 auto;margin-top:2px}
+.licok .lrow b{display:block;color:var(--slate);font-size:15px}
+.licok .lrow span{display:block;color:#38444D;font-size:13.5px;margin-top:2px}
+.licok .lnote{margin:12px 2px 0;font-size:14px;line-height:1.45;color:#38444D;border-left:3px solid var(--lime);padding-left:10px}
+
+/* next-step border: bolder and higher contrast */
+.nxt{outline:4px solid #8FAE00!important;outline-offset:3px;animation:nxt2 1.2s ease-in-out infinite}
+@keyframes nxt2{0%,100%{outline-color:#7E9A00}50%{outline-color:rgba(189,215,49,.35)}}
+.kbig.nxt{outline-offset:18px}
+@media (prefers-reduced-motion:reduce){.nxt{animation:none}}
 </style>
 </head>
 <body>
@@ -938,7 +956,7 @@ function vHome(){
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted (demo).</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book one and collect it here on the day.</p></div>
-    <div class="btns"><button class="btn bigbook" data-go="#book">${I('plus',26,2.2)}Book a vehicle</button></div>
+    <div class="btns"><button class="btn bigbook" data-a="bookStart">${I('plus',26,2.2)}Book a vehicle</button></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
@@ -986,6 +1004,9 @@ function repDates(){
 }
 /* Who page moves on once who is driving and the purpose are both chosen */
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
+let SETUPT=null;
+/* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
+function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;if(MODAL==='setup'&&setupDone()){MODAL=null;save();go('#when')}},ms)}
 function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
 const keyLine=a=>a==='keyless'?`<div class="kline">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:a==='keys'?`<div class="kline keys">${I('key',16)}Regular keys, collected from reception.</div>`:'';
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
@@ -1550,6 +1571,14 @@ function modal(){
   if(MODAL==='pending')return `<div class="modal"><div class="in kintro" style="text-align:center"><div class="pulse" style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FFF6CC;color:#7A6A00">${I('clock',30,2.2)}</div>
    <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
    <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
+  if(MODAL==='licOk'){const L=ME.licence,exp=toDate(L.expires).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
+   return `<div class="modal"><div class="in kintro licok"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
+   <h2 style="font-size:21px;text-align:center">Great, ${esc(ME.first)}, you are good to go</h2>
+   <p class="small" style="margin:8px 0 12px;text-align:center">We have checked the following before you book:</p>
+   <div class="lrow">${I('check',18,2.6)}<div><b>Your driver licence is valid until ${esc(exp)}</b><span>${esc(L.cls)} · licence ${esc(L.number)}</span></div></div>
+   <div class="lrow">${I('check',18,2.6)}<div><b>You have accepted the vehicle booking policy</b><span>${esc(ORG)} policy for booking and using company vehicles</span></div></div>
+   <p class="lnote">Vehicles that are applicable to your class of driving on your licence will be available to you.</p>
+   <div class="btns"><button class="btn" data-a="licGo">Continue</button></div></div></div>`}
   if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
    <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). Press OK to start your booking.</p>
    <div class="btns"><button class="btn" data-a="approvedGo">OK</button></div></div></div>`}
@@ -1564,7 +1593,7 @@ function modal(){
     ${s.btSwitched?`<div class="notice n-info" style="margin:10px 0 0">${I('key',20)}<div>No problem. This booking will use regular keys, which you collect from reception.</div></div>`:''}
     ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}`
    :`<button class="btn sec2" style="width:100%;margin-top:12px" data-a="accOpen">${I('key',18)}Vehicle access options</button>`}
-   <div class="btns two" style="margin-top:14px"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn" data-a="setupGo" ${setupDone()?'':'disabled'}>Continue</button></div></div></div>`}
+   </div></div>`}
   if(MODAL==='precheck'){const b=S.bk,pre=b?b.damage.filter(d=>d.ctx==='pre'):[];
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Pre-start vehicle check</h2>
    <p class="small dim" style="margin:6px 0 10px;text-align:center">Before you drive, walk around the vehicle. Notice any vehicle damage?</p>
@@ -1604,6 +1633,7 @@ function nextEls(){
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
   if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
+  if(MODAL==='licOk')return Q('[data-a=licGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
   if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
@@ -1679,7 +1709,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmNote'&&DM)DM
   if(t.id==='puAddr'||t.id==='destAddr'||t.id==='retAddr'){clearTimeout(acTimer);const q=t.value,c={destAddr:'dest',retAddr:'ret'}[t.id]||'pu';acTimer=setTimeout(()=>runAC(q,c),350)}});
 document.addEventListener('change',e=>{
   const t=e.target,s=S.search;
-  if(t.id==='bkDriver'){s.driver=t.value;save();if(MODAL==='setup')render()}
+  if(t.id==='bkDriver'){s.driver=t.value;save();if(MODAL==='setup'){render();autoSetup(900)}}
   if(t.id==='bkRepOn'){s.repOn=t.checked;if(s.repOn){if(!s.repeat)s.repeat='w1';if(!s.until)s.until=addDays(s.pd,28)}else{s.repeat=''}save();render();return}
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
@@ -1687,7 +1717,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkUntil'){s.until=t.value;save();render()}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render()}
   if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;markNext();return}
-  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){ACCOPEN=true;render()}}
+  if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){ACCOPEN=true;render();autoSetup(900)}}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
@@ -1718,11 +1748,11 @@ document.addEventListener('click',async e=>{
   if(a==='startCall'){CALL=Date.now();render();return}
   if(a==='endCall'){CALL=null;render();return}
   if(a==='key'){return}
-  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=!!s.access;save();MODAL='setup';render();return}
+  if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=!!s.access;save();MODAL='setup';render();if(setupDone())autoSetup(1200);return}
   if(a==='accOpen'){ACCOPEN=true;render();return}
-  if(a==='access'){s.access=b.dataset.v;s.bt=s.access==='keyless'?null:s.bt;s.btSwitched=false;save();render();return}
-  if(a==='btYes'){s.bt='yes';s.access='keyless';s.btSwitched=false;save();render();return}
-  if(a==='btNo'){s.bt='no';s.access='keys';s.btSwitched=true;save();render();return}
+  if(a==='access'){s.access=b.dataset.v;s.bt=s.access==='keyless'?null:s.bt;s.btSwitched=false;save();render();if(s.access==='keys')autoSetup(900);return}
+  if(a==='btYes'){s.bt='yes';s.access='keyless';s.btSwitched=false;save();render();autoSetup(1500);return}
+  if(a==='btNo'){s.bt='no';s.access='keys';s.btSwitched=true;save();render();autoSetup(2500);return}
   if(a==='setupGo'){if(!setupDone())return;MODAL=null;save();go('#when');return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
   if(a==='tpDone'){readWheels();OPEN=null;render();return}
@@ -1779,6 +1809,8 @@ document.addEventListener('click',async e=>{
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;go('#results');return}
+  if(a==='bookStart'){MODAL='licOk';render();return}
+  if(a==='licGo'){MODAL=null;go('#book');return}
   if(a==='approvedGo'){MODAL=null;if(S.bk&&S.bk.approved)startTrip();else render();return}
   if(a==='finishInspect'){if(!S.bk||!S.bk.approved)return;startTrip();return}
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
@@ -1835,6 +1867,31 @@ function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.r
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
 addEventListener('hashchange',()=>{const r=route();if(['mail','dial'].includes(r)){if(!['mail','dial'].includes(LASTVIEW))PREV='#'+(LASTVIEW||'home')}else{MAILSENT=false;CALL=null}render()});
 render();
+/* button press feedback: pressed-in look and a short click sound (Web Audio, no file) */
+(function(){
+  let ac=null;
+  function click(){
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended')ac.resume();
+      const t=ac.currentTime,len=Math.floor(ac.sampleRate*0.03),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,6);
+      const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();
+      src.buffer=buf;bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=1.2;g.gain.setValueAtTime(0.9,t);
+      src.connect(bp).connect(g).connect(ac.destination);src.start(t);
+    }catch(e){}
+  }
+  const SEL='button,.btn,[data-a],[data-go],label.cbx,select,input[type=date],input[type=time]';
+  let held=null;
+  document.addEventListener('pointerdown',e=>{
+    const el=e.target.closest&&e.target.closest(SEL);
+    if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+    el.classList.add('prs');held=el;click();
+  },{passive:true});
+  const up=()=>{const el=held;held=null;if(el)setTimeout(()=>el.classList.remove('prs'),110)};
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,up,{passive:true}));
+  document.addEventListener('touchstart',()=>{},{passive:true});
+})();
 </script>
 </body>
 </html>
