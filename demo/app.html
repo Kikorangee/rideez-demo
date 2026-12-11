@@ -1512,7 +1512,7 @@ function vStarted(){
   <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
   <div id="stMap" class="mapbox tall" style="margin-top:12px"></div><div class="rt" id="stInfo" hidden></div>
   ${LOCV?`<p class="small" style="margin:8px 0 0;text-align:left"><span class="vdot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${esc(VEH(b.vk).name)} ${esc(VEH(b.vk).rego)} is shown on the map.</p>`:''}
-  <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide current location':'Current location'}</button></div>
+  <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide vehicle location':'See vehicle location'}</button></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
   :`<div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div>`}</div></main>`;
@@ -1972,7 +1972,7 @@ function render(){
   if(r==='summary'){const s=S.search,P=SITE(s.site);if(s.multi&&(s.legs||[]).length)multiMap('sumMap',s.legs,'sumInfo');else if(P&&s.retMode==='other'&&s.dest)routeMap('sumMap',P,s.dest,false,'sumInfo');else if(P)mkMap('sumMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='best'&&VEHMAP){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],p=vPos(v,site),vm={...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]};if(s.retMode==='other'&&s.dest){const d=s.dest;mkMap('vehMap',{markers:[vm,{lat:d.lat,lng:d.lng,html:END_PIN}]})}else mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[vm]})}
   if(r==='started'&&S.bk&&LOCV){const B=S.bk,P=SITE(B.site),p=vPos(VEH(B.vk),P);mkMap('stMap',{markers:[{lat:P.lat,lng:P.lng,html:START_PIN},{...p,html:'<div style="position:relative"><div class="vdot"></div><span style="position:absolute;left:26px;top:-1px;white-space:nowrap;background:#38444D;color:#fff;font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)">Current location</span></div>',size:[20,20],anchor:[10,10]}],maxZoom:18,padBR:[130,24]})}
-  else if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if((B.legs||[]).length&&B.legs[0].dest)multiMap('stMap',B.legs,'stInfo');else if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
+  else if(r==='started'&&S.bk){const P=SITE(S.bk.site);mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
   markNext();
