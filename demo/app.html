@@ -1635,7 +1635,8 @@ function vComplete(){
    <div class="tick" style="border-top:0"><span class="${b.lockedAtEnd?'g':'r'}">${I(b.lockedAtEnd?'check':'x',20,2.6)}</span><span style="flex:1"><b>${b.access==='keys'?'Vehicle locked and keys returned':'Vehicle locked'}</b></span><span class="small dim">${esc(hm(b.inAt))}</span></div>
    <div class="tick"><span class="${fuelOk?'g':'r'}">${I(fuelOk?'check':'x',20,2.6)}</span><div style="flex:1"><b>Fuel ${fuelOk?'above a quarter tank':'below a quarter tank'}</b>${fuelBar(b.inFuel,'Tank')}</div></div>
    <div class="tick"><span class="g">${I('check',20,2.6)}</span><span style="flex:1"><b>${pre+post} damage report${pre+post===1?'':'s'} submitted</b><br><span class="small dim">${pre} before the trip · ${post} at return</span></span></div>
-   <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>${nf(b.inOdo-b.outOdo)} km driven</b></span></div>
+   <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>Odometer: ${nf(b.inOdo||b.rc.odo)} km</b><br><span class="small dim">${nf(b.inOdo-b.outOdo)} km driven · ${nf(b.outOdo)} km at pick-up · from the vehicle</span></span></div>
+   <div class="tick"><span class="g">${I('pin',20)}</span><span style="flex:1"><b>Parked at: ${esc(b.rc.park||retName(b))}</b><br><span class="small dim">Location from the vehicle GPS</span></span></div>
    <div class="lbl2" style="margin:12px 0 2px">You confirmed</div>${retChecks(b).map(c=>`<div class="tick"><span class="g">${I('check',18,2.6)}</span><span>${esc(ctext(c,b))}</span></div>`).join('')}</div>
   <p style="margin:16px 0 0;font-weight:600">Nga Mihi, ${esc(ME.first)}. We look forward to seeing you again.</p>
   <div class="btns"><button class="btn" data-a="toFront">${I('check',20,2.4)}Sign off</button></div></div></main>`;
