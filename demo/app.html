@@ -1053,7 +1053,7 @@ const stopList=legs=>`<div class="stopl">${tripStops(legs).map((p,i)=>`<div><spa
 /* ---------- frame ---------- */
 const route=()=>(location.hash||'#home').slice(1);
 const go=h=>{OPEN=null;if(location.hash===h)render();else location.hash=h};
-function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),4200)}
+function toast(t){/* bottom hints removed at Francis's request */}
 const mailHref=()=>{const b=S.bk,v=b&&VEH(b.vk);const sub=`Ride-EZ help${b?` · Booking #${b.no}`:''}`;const body=`Hi,\n\nI need help with ${b?`booking #${b.no} (${v.name}, ${v.rego})`:'the Ride-EZ driver app'}.\n\n\n\nFrom ${ME.name}`;return `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`};
 const helpBtns=()=>`<button class="hb" data-go="#mail" title="Email the administrator" aria-label="Email the administrator">${I('mail',17)}</button><button class="hb call" data-go="#dial" title="Call for urgent help (${ADMIN_PHONE_SHOWN})" aria-label="Call for urgent help">${I('phone',17,2.2)}</button>`;
 /* return countdown: always shown during a booking; turns into a minute:second countdown in the last 30 minutes */
@@ -1556,7 +1556,7 @@ function vKeys(){
 /* ---------- key sheet: swipe, hold and sound ---------- */
 /* mock Bluetooth range: the vehicle is found 5 seconds after the key page first opens */
 let RANGET=null;
-function rangeWatch(b){if(b.inRange||RANGET)return;RANGET=setTimeout(()=>{RANGET=null;const B=S.bk;if(!B||B.status!=='active')return;B.inRange=true;save();if(route()==='keys')render()},5000)}
+function rangeWatch(b){if(b.inRange||RANGET)return;RANGET=setTimeout(()=>{RANGET=null;const B=S.bk;if(!B||B.status!=='active')return;B.inRange=true;save();if(route()==='keys')render()},2000)}
 let KEYOK=false,KEYPOP=false,KEYANIM=false,KEYFROM='#home',HOLD=null,ACX=null;
 function actx(){try{if(!ACX)ACX=new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}return ACX}
 addEventListener('pointerdown',actx,true);
