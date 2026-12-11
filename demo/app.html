@@ -8,7 +8,7 @@
 <title>Ride-EZ Driver · Demo</title>
 <link rel="icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
 <style>
@@ -711,6 +711,18 @@ button.prs:not(:disabled):not(.kbig):not(.kround),.btn.prs:not(:disabled),[data-
 @keyframes nxt2{0%,100%{outline-color:#7E9A00}50%{outline-color:rgba(189,215,49,.35)}}
 .kbig.nxt{outline-offset:18px}
 @media (prefers-reduced-motion:reduce){.nxt{animation:none}}
+
+/* chosen pick-up address with a Change button */
+.chosen.pusel{margin-top:4px;border:2px solid #9DBA2A;padding:12px}
+.puchg{flex:0 0 auto;border:1.5px solid var(--slate);background:#fff;color:var(--slate);border-radius:10px;padding:7px 12px;font:700 14px Poppins}
+
+/* app-wide: heavier, darker body text so it reads clearly */
+body{font-weight:500;color:#2B353C}
+:root{--dim:#4A5660}
+.small{font-size:13.5px}
+.dim,.small.dim{color:#4A5660}
+.kintro p,.modal p{color:#2B353C}
+.licok .lrow span,.licok .lnote{color:#2B353C;font-weight:500}
 </style>
 </head>
 <body>
@@ -1004,7 +1016,7 @@ function repDates(){
 }
 /* Who page moves on once who is driving and the purpose are both chosen */
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
-let SETUPT=null;
+let SETUPT=null,PUEDIT=false;
 /* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
 function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;if(MODAL==='setup'&&setupDone()){MODAL=null;save();go('#when')}},ms)}
 function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
@@ -1051,12 +1063,12 @@ function vWhen(){
     ${s.repeat==='pick'?`<label class="f" style="margin:10px 0 0">Add a start date<input type="date" id="bkAdd" min="${addDays(s.pd,1)}"></label>`:''}
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}
    <div class="wlbl">Where:</div>
-   <button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Find closest pick up address</div></div>${I('chev',18)}</button>
+   ${SITE(s.site)&&!PUEDIT?`<div class="chosen pusel">${I('pin',18)}<div style="flex:1;min-width:0"><b>Pick up: ${esc(SITE(s.site).name)}</b><div class="small dim">${esc(SITE(s.site).address)}</div></div><button class="puchg" data-a="puChange">Change</button></div>`:`   <button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Find closest pick up address</div></div>${I('chev',18)}</button>
    <div class="orl">Or</div>
    <select id="bkPuWf"><option value="">Choose address from Webfleet</option>${SITES.map(x=>`<option value="${x.id}" ${s.site===x.id?'selected':''}>${esc(x.name)} · ${esc(x.address)}</option>`).join('')}</select>
    <div class="orl">Or</div>
    <div class="ac lmin"><input id="puAddr" placeholder="Start typing address" autocomplete="off"><div class="list" id="acList" style="display:none"></div></div>
-   ${SITE(s.site)?`<div class="chosen">${I('pin',18)}<div><b>Pick up: ${esc(SITE(s.site).name)}</b><div class="small dim">${esc(SITE(s.site).address)}</div></div></div>`:''}
+`}
   </div>
   ${!SITE(s.site)?'':`<div class="card" id="dropOff"><div class="wlbl" style="margin-top:2px">Drop Off:</div>
    <div class="btns two" style="margin:0"><button class="btn retb ${s.retMode==='pickup'?'on':''}" data-a="retYes">${I('pin',18)}Same as pick-up address</button><button class="btn retb ${s.retMode==='other'?'on':''}" data-a="retNo">${I('flag',18)}Somewhere else</button></div>
@@ -1138,7 +1150,7 @@ function vSites(){
 }
 /* choosing a pick-up place moves straight on to the next step */
 function whenErr(){const s=S.search;let m=timeErr();if(!m&&s.repeat==='pick'&&!s.picked.length)m='Add at least one extra date, or set the booking to "Does not repeat".';if(!m&&s.repeat&&s.repeat!=='pick'&&!repDates().length)m='Choose when the repeats end.';return m}
-function pickSite(id){const s=S.search;s.site=id;if(s.retMode==='pickup'){const o=SITE(id);s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}}save();render();
+function pickSite(id){const s=S.search;s.site=id;PUEDIT=false;if(s.retMode==='pickup'){const o=SITE(id);s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}}save();render();
   if(route()==='when'){requestAnimationFrame(()=>{const d=document.getElementById('dropOff');if(d)scrollTo({top:d.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})});return}
   setTimeout(()=>{if(['where','sites'].includes(route())&&s.site===id){SCROLLDROP=true;go('#when')}},450)}
 function finishWhen(){const s=S.search;let m=whenErr();if(!m&&!SITE(s.site))m='Please choose a pick-up address.';if(!m&&!s.dest)m='Please choose a drop-off address.';
@@ -1761,6 +1773,7 @@ document.addEventListener('click',async e=>{
   if(a==='legAdd'){s.legs=(s.legs||[]).concat([{from:'',to:''}]);save();render();return}
   if(a==='legRm'){s.legs.splice(+b.dataset.i,1);save();render();return}
   if(a==='repRm'){s.picked=s.picked.filter(x=>x!==b.dataset.d);save();render();return}
+  if(a==='puChange'){PUEDIT=true;render();return}
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
   if(a==='relocate'){GEO=null;startGeo();return}
