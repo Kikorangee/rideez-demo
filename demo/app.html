@@ -1098,7 +1098,11 @@ function repDates(){
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
 let VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
 /* step pages move on by themselves once complete */
-function whenAuto(ms){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;if(route()==='when'&&!OPEN&&S.search.repAns&&!whenErr())go('#pickup')},ms)}
+function whenAuto(ms,force){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;const s=S.search;if(route()==='when'&&!OPEN&&(s.repAns||force)&&!whenErr()){if(!s.repAns){s.repAns=true;s.repeat='';save()}go('#pickup')}},ms)}
+/* the When page moves on once the To time is set; opening Repeat booking stops that so a repeat can be chosen */
+let TODONE=false;
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#bkRepeat,#bkUntil,#bkAdd')){clearTimeout(WHENT);WHENT=null}},true);
+document.addEventListener('focusin',e=>{if(e.target&&['bkRepeat','bkUntil','bkAdd'].includes(e.target.id)){clearTimeout(WHENT);WHENT=null}});
 /* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
 function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;if(MODAL==='setup'&&setupDone()){MODAL=null;save();go('#when')}},ms)}
 function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||s.access==='keyless')}
@@ -1884,7 +1888,7 @@ document.addEventListener('click',async e=>{
   if(a==='access'){s.access=b.dataset.v;save();render();autoSetup(s.access==='keyless'?1500:900);return}
   if(a==='setupGo'){if(!setupDone())return;MODAL=null;save();go('#when');return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
-  if(a==='tpDone'){readWheels();OPEN=null;render();if(route()==='when'&&S.search.repAns)whenAuto(1500);return}
+  if(a==='tpDone'){const w=OPEN;readWheels();OPEN=null;render();if(route()==='when'){if(w==='r')TODONE=true;if(S.search.repAns)whenAuto(1500);else if(TODONE)whenAuto(2500,true)}return}
   if(a==='whenNext'){if(!whenErr())go('#pickup');return}
   if(a==='puNext'){if(SITE(S.search.site))go('#dropoff');return}
   if(a==='overnight'){s.nights=b.dataset.v==='1'?Math.max(1,s.nights||1):0;save();render();return}
@@ -1893,7 +1897,7 @@ document.addEventListener('click',async e=>{
   if(a==='legRm'){s.legs.splice(+b.dataset.i,1);save();render();return}
   if(a==='repRm'){s.picked=s.picked.filter(x=>x!==b.dataset.d);save();render();whenAuto(3000);return}
   /* every new booking starts with nothing chosen: purpose, access, times, addresses */
-  if(a==='bookNew'){S.search=freshSearch();PUEDIT=false;VEHMAP=false;ACCOPEN=false;WHO_PICK=false;WHO_OTHER=false;clearTimeout(SETUPT);clearTimeout(WHENT);save();go('#book');return}
+  if(a==='bookNew'){S.search=freshSearch();PUEDIT=false;TODONE=false;VEHMAP=false;ACCOPEN=false;WHO_PICK=false;WHO_OTHER=false;clearTimeout(SETUPT);clearTimeout(WHENT);save();go('#book');return}
   if(a==='scoreMk'){SCOREMK=!SCOREMK;render();if(SCOREMK)requestAnimationFrame(()=>{const c=document.querySelector('.sbreak');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});return}
   if(a==='multiOn'){s.multi=true;s.legs=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
   if(a==='tripAdd'){s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;MODAL=null;save();go('#pickup');return}
