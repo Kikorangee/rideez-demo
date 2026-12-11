@@ -2084,7 +2084,8 @@ document.addEventListener('click',async e=>{
     S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
-    if(s.rsOn!==false){S.bk.rider='accepted';log('rideshare',RIDER.name);save();go('#home');toast(`${RIDER.name} from ${RIDER.office} will ride with you.`);return}
+    /* spare seats offered: a colleague's ride share request comes in for the driver to accept or decline */
+    if(s.rsOn!==false){S.bk.rider='pending';save();go('#rideshare');return}
     S.bk.rider='none';save();go('#home');return}
   if(a==='bookedNext'){go('#home');return}
   if(a==='rsAccept'){S.bk.rider='accepted';log('rideshare',RIDER.name);MODAL='thanks';save();render();return}
