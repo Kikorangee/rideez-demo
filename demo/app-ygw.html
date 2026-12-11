@@ -2129,7 +2129,7 @@ document.addEventListener('click',async e=>{
     S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
     {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}S.unsafe=(S.unsafe||[]).concat([B.vk]);S.history.unshift(B);S.bk=null;MODAL=null;save();go('#results');toast('Unsafe damage reported. Please choose another vehicle. It will need to be approved again.');return}
-     MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
+     B.preDone=true;MODAL=null;save();go(B.access==='keys'?'#home':'#keys');toast('Damage report saved. Drive safely.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;go('#results');return}
   if(a==='approvedGo'){MODAL=null;if(S.bk&&S.bk.approved)startTrip();else render();return}
