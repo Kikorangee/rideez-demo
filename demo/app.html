@@ -901,7 +901,7 @@ const vPos=(v,site)=>({lat:site.lat+v.off[0],lng:site.lng+v.off[1]});
 const KEY='rideez-driver-demo-v4';
 function roundNow(){const d=new Date();d.setSeconds(0,0);const m=d.getMinutes();d.setMinutes(Math.ceil(m/5)*5);return d}
 function freshSearch(){const p=roundNow();let r=new Date(p.getTime()+3*36e5);if(ymd(r)!==ymd(p))r=new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,55);
-  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,access:'',bt:null,btSwitched:false,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
+  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,access:'',repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
 const fresh=()=>({signedIn:false,search:freshSearch(),bk:null,history:[],reports:[],seq:348,routes:{},custom:{},lic:{}});
 let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
@@ -1101,7 +1101,7 @@ let VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
 function whenAuto(ms){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;if(route()==='when'&&!OPEN&&S.search.repAns&&!whenErr())go('#pickup')},ms)}
 /* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
 function autoSetup(ms){clearTimeout(SETUPT);SETUPT=setTimeout(()=>{SETUPT=null;if(MODAL==='setup'&&setupDone()){MODAL=null;save();go('#when')}},ms)}
-function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||(s.access==='keyless'&&s.bt==='yes'))}
+function setupDone(){const s=S.search;return (s.forWho!=='other'||s.driver)&&s.purpose&&(s.access==='keys'||s.access==='keyless')}
 const keyLine=a=>a==='keyless'?`<div class="kline">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:a==='keys'?`<div class="kline keys">${I('key',16)}Regular keys, collected from reception.</div>`:'';
 function hasBk(){const b=S.bk;return b&&['approved','active','ending'].includes(b.status)}
 function bkBlocked(){return topBar('Book a vehicle',true)+`<main><div class="card empty">${I('car',36,1.6)}<p style="margin:8px 0 0"><b>You already have a booking.</b><br>Finish it before booking another vehicle.</p><div class="btns"><button class="btn" data-go="#home">Go to Home</button></div></div></main>`+tabs('home')}
@@ -1714,11 +1714,8 @@ function modal(){
   if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
    if(ACCOPEN)return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">Vehicle access options</h2>
     <p class="sdesc">You can choose a keyless entry vehicle, which requires Bluetooth to be turned on on your phone, or a vehicle with a regular key, which you collect from reception.</p>
-    <div class="btns two" style="margin:14px 0 0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
-    ${s.access==='keyless'||s.btSwitched?`<div class="lbl2" style="margin-top:12px">Do you have a Bluetooth-enabled phone?</div>
-     <div class="btns two" style="margin:0"><button class="btn retb ${s.bt==='yes'?'on':''}" data-a="btYes">Yes</button><button class="btn retb red ${s.bt==='no'?'on':''}" data-a="btNo">No</button></div>`:''}
-    ${s.btSwitched?`<div class="notice n-info" style="margin:10px 0 0">${I('key',20)}<div>No problem. This booking will use regular keys, which you collect from reception.</div></div>`:''}
-    ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}
+    <div class="btns two" style="margin:14px 0 0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
+    ${s.access==='keyless'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}
    </div></div>`;
    return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
    <p class="sdesc">${other?'Choose who will drive the vehicle, then':'Please'} choose the purpose of your trip. The purpose is recorded with your booking so your fleet administrator can see why the vehicle is being used.</p>
@@ -1759,7 +1756,7 @@ function modal(){
 function nextEls(){
   const r=route(),s=S.search,b=S.bk,Q=q=>[...document.querySelectorAll(q)],q1=q=>{const e=document.querySelector(q);return e?[e]:[]};
   if(!S.signedIn)return Q('form[data-f=login] button[type=submit]');
-  if(MODAL==='setup'){if(s.forWho==='other'&&!s.driver)return Q('#bkDriver');if(!s.purpose)return Q('#bkPurpose');if(!ACCOPEN)return Q('[data-a=accOpen]');if(!s.access&&!s.btSwitched)return Q('[data-a=access]');if(s.access==='keyless'&&s.bt!=='yes')return Q('[data-a=btYes],[data-a=btNo]');return Q('[data-a=setupGo]')}
+  if(MODAL==='setup'){if(s.forWho==='other'&&!s.driver)return Q('#bkDriver');if(!s.purpose)return Q('#bkPurpose');if(!ACCOPEN)return Q('[data-a=accOpen]');if(!s.access)return Q('[data-a=access]');return Q('[data-a=setupGo]')}
   if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
@@ -1884,9 +1881,7 @@ document.addEventListener('click',async e=>{
   if(a==='key'){return}
   if(a==='forWho'){s.forWho=b.dataset.v;WHO_PICK=true;if(s.forWho==='me'){s.driver='';WHO_OTHER=false}else WHO_OTHER=true;ACCOPEN=false;save();MODAL='setup';render();if(setupDone())autoSetup(1200);return}
   if(a==='accOpen'){ACCOPEN=true;render();return}
-  if(a==='access'){s.access=b.dataset.v;s.bt=s.access==='keyless'?null:s.bt;s.btSwitched=false;save();render();if(s.access==='keys')autoSetup(900);return}
-  if(a==='btYes'){s.bt='yes';s.access='keyless';s.btSwitched=false;save();render();autoSetup(1500);return}
-  if(a==='btNo'){s.bt='no';s.access='keys';s.btSwitched=true;save();render();autoSetup(2500);return}
+  if(a==='access'){s.access=b.dataset.v;save();render();autoSetup(s.access==='keyless'?1500:900);return}
   if(a==='setupGo'){if(!setupDone())return;MODAL=null;save();go('#when');return}
   if(a==='openTP'){OPEN=OPEN===b.dataset.w?null:b.dataset.w;render();return}
   if(a==='tpDone'){readWheels();OPEN=null;render();if(route()==='when'&&S.search.repAns)whenAuto(1500);return}
