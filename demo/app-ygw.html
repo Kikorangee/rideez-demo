@@ -1514,11 +1514,9 @@ function vDamage(){
 }
 function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
-  return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
-  <p style="margin:8px 0 0;font:600 17px Poppins">Drive safely, ${esc(ME.first)}</p>
-  <div class="vret vpick"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
-  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div>${(b.legs||[]).length&&b.legs[0].dest?stopList(b.legs)+`<div class="rt" id="stInfo"></div>`:b.retTo?`<div class="rt" id="stInfo"></div>`:`<p class="small dim" style="margin:8px 0 0">${I('pin',14)} Drop-off is the same as the pick-up address.</p>`}
-  <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
+  return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done">
+  <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
+  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div><div class="rt" id="stInfo" hidden></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
   :`<div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div>`}</div></main>`;
@@ -1894,9 +1892,10 @@ function modal(){
    </div></div>`}
   if(MODAL==='precheck'){const b=S.bk,pre=b?b.damage.filter(d=>d.ctx==='pre'):[];
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Pre-start vehicle check</h2>
-   <p class="small dim" style="margin:6px 0 10px;text-align:center">Before you drive, walk around the vehicle. Notice any vehicle damage?</p>
+   <p style="margin:8px 0 12px;text-align:center;font:600 18px Poppins">Notice any vehicle damage?</p>
+   <p class="small dim" style="margin:0 0 12px;text-align:center">Walk around the vehicle before you drive.</p>
    ${dmgList(pre)}
-   <div class="btns two"><button class="btn" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}${pre.length?'Report more':'Report damage'}</button><button class="btn" data-a="preNone">${I('check',18,2.4)}${pre.length?'No more damage':'No damage'}</button></div>
+   <div class="btns two"><button class="btn pqb" data-a="newDamage" data-ctx="pre">${pre.length?'Report more':'Yes'}</button><button class="btn red pqb" data-a="preNone">${pre.length?'No more damage':'No'}</button></div>
    </div></div>`}
   if(MODAL==='postcheck'){const b=S.bk;
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Final vehicle check</h2>
@@ -1912,7 +1911,7 @@ function modal(){
    <p>Please use this service responsibly and with care. Anyone who has access to your unlocked phone may be able to gain entry to the vehicle.</p>
    <p>To help prevent accidental unlocking, we have added an extra security measure. You must press and hold the unlock button for more than 2 seconds before the vehicle will unlock.</p></div>
    <label class="cbx kagree"><input type="checkbox" id="keyAgree" ${KEYOK?'checked':''}><span>I have read and understand these conditions</span></label>
-   <div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn" data-a="keyIntroGo" ${KEYOK?'':'disabled'}>${I('key',18)}Continue</button></div></div></div>`;
+</div></div>`;
   if(MODAL==='end')return `<div class="modal"><div class="in"><h2 style="font-size:18px">End booking?</h2><p class="small dim" style="margin:8px 0 0">Are you sure you want to finish your booking? You will lock the vehicle in the final steps.</p><div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn dark" data-a="confirmEnd">Confirm</button></div></div></div>`;
   if(MODAL==='drive'){const b=S.bk,s=SITE(b.site);return `<div class="modal"><div class="in"><div class="done" style="padding:0"><div class="ok" style="width:60px;height:60px">${I('car',30,2.2)}</div></div><h2 style="font-size:19px">Drive safely, ${esc(ME.first)}</h2><p style="margin:10px 0 0;font-size:14.5px">Remember, your vehicle is due back on <b>${esc(DT(b.rd,b.rt))}</b> at</p><p style="margin:4px 0 0;font-size:14.5px"><b>${esc(s.name)}</b><br><span class="small dim">${esc(s.address)}</span></p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
   if(MODAL==='decline')return `<div class="modal"><div class="in" style="text-align:left"><h2 style="font-size:18px">Decline seat request?</h2><p class="small dim" style="margin:6px 0 10px">${esc(RIDER.name)} will be emailed that you are unable to take them.</p><label class="f">Reason <span class="hint">(optional)</span><input id="rsReason" maxlength="200"></label><div class="btns two"><button class="btn sec2" data-a="closeModal">Back</button><button class="btn red" data-a="rsDeclineOk">Decline</button></div></div></div>`;
@@ -1926,7 +1925,7 @@ function nextEls(){
   const r=route(),s=S.search,b=S.bk,Q=q=>[...document.querySelectorAll(q)],q1=q=>{const e=document.querySelector(q);return e?[e]:[]};
   if(!S.signedIn)return Q('form[data-f=login] button[type=submit]');
   if(MODAL==='setup'){if(s.forWho==='other'&&!s.driver)return Q('#bkDriver');if(!s.purpose)return Q('#bkPurpose');if(!ACCOPEN)return [];if(!s.access&&!s.btSwitched)return Q('[data-a=access]');return Q('[data-a=setupGo]')}
-  if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
+  if(MODAL==='keyintro')return Q('.kagree');
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
   if(MODAL==='moreTrips')return Q('[data-a=tripAdd],[data-a=tripsDone]');
@@ -2024,7 +2023,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepeat'){const v=t.value==='none'?'':t.value;s.repAns=!!t.value;s.repeat=v;s.repOn=!!v;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render();if(s.repAns)whenAuto(v?3000:1200)}
   if(t.id==='bkUntil'){s.until=t.value;save();render();whenAuto(3000)}
   if(t.id==='bkAdd'){if(t.value&&!s.picked.includes(t.value))s.picked.push(t.value);save();render();whenAuto(3000)}
-  if(t.id==='keyAgree'){KEYOK=t.checked;const g=document.querySelector('[data-a=keyIntroGo]');if(g)g.disabled=!KEYOK;markNext();return}
+  if(t.id==='keyAgree'){KEYOK=t.checked;if(KEYOK)setTimeout(()=>{if(MODAL==='keyintro'&&KEYOK){MODAL=null;openKeys()}},350);return}
   if(t.id==='bkPurpose'){s.purpose=t.value;save();if(MODAL==='setup'){if(t.value&&(s.forWho!=='other'||s.driver)&&!(S.pref&&S.pref.access))ACCOPEN=true;render();autoSetup(700)}}
   if(t.id==='bkWfAddr'){const o=SITE(t.value);if(!o)return;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};save();afterDest();return}
   if(t.id==='bkPuWf'){if(t.value)pickSite(t.value);return}
