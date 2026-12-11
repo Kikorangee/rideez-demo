@@ -1801,7 +1801,8 @@ function vMe(){
    <div class="btns two"><label class="btn sm dark" style="width:100%">${I('cam',16)}Scan licence<input type="file" accept="image/*" capture="environment" data-lic="1" hidden></label><label class="btn sm sec2" style="width:100%">${I('add',16)}Upload photo<input type="file" accept="image/*" data-lic="1" hidden></label></div>
    <p class="hint" style="margin:8px 0 0">Scan or upload the front, then the back. The administrator checks them before your licence is approved.</p></div>
   <div class="sec">Vehicle access</div>
-  <div class="card"><div class="kv cg"><span class="k">Saved choice</span><span class="v">${S.pref&&S.pref.access?(S.pref.access==='keyless'?'Keyless, using Bluetooth on this phone':'Regular keys from reception'):'Not set yet. You will be asked on your next booking.'}</span>${S.pref&&S.pref.access?'<button class="puchg" data-a="prefReset">Change</button>':''}</div></div>
+  <div class="card" style="padding:4px 14px">${[['keyless','Keyless','Unlock and lock with Bluetooth on this phone'],['keys','Regular keys','Collect the keys from reception']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-acc="${k}" ${S.pref&&S.pref.access===k?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
+   <p class="small dim" style="margin:6px 0 10px">${S.pref&&S.pref.access?'Used for every new booking.':'Nothing ticked: you will be asked on your next booking.'}</p></div>
   <div class="sec">Road user charges</div>
   ${rucCard()}
   <div class="sec">Help</div>
@@ -1971,6 +1972,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
   if(t.id==='parkAway'){S.bk.parkAway=t.checked;if(S.bk.rc.park)parkCheck(S.bk);save();return}
+  if(t.dataset&&t.dataset.acc){S.pref=t.checked?{access:t.dataset.acc,bt:t.dataset.acc==='keyless'?'yes':null}:null;save();render();return}
   if(t.id==='sumShare'){s.rsOn=t.checked;save();return}
   if(t.id==='bkPrev'){if(t.value!=='')usePrev(t.value);return}
   if(t.id==='bkRepeat'){const v=t.value==='none'?'':t.value;s.repAns=!!t.value;s.repeat=v;s.repOn=!!v;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render();if(s.repAns)whenAuto(v?3000:1200)}
