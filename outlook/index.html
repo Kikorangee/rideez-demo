@@ -84,7 +84,7 @@ svg{flex:none}
 .bubble .sep{background:#FFF4CE;color:#5C4A00;font-size:11.5px;padding:6px 12px;border-bottom:1px solid #F0E2A6}
 .ev .tag{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:99px;background:#fff}
 .ev .tag.ok{color:var(--green)}.ev .tag.wait{color:var(--ambt)}
-.hint{position:absolute;z-index:20;background:var(--ink);color:#fff;font:13px/1.35 Inter,"Segoe UI",sans-serif;padding:9px 12px;border-radius:10px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.hint{position:absolute;z-index:75;background:var(--ink);color:#fff;font:13px/1.35 Inter,"Segoe UI",sans-serif;padding:9px 12px;border-radius:10px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .hint b{color:var(--lime)}
 .hint::before{content:"";position:absolute;width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
 .hint.up::before{top:-5px;left:22px}.hint.left::before{left:-5px;top:16px}
@@ -209,6 +209,51 @@ svg{flex:none}
 .amenu b{display:block}.amenu small{color:var(--odim)}
 .amenu .none{padding:8px 10px;color:var(--odim)}
 .amenu .get{border-top:1px solid var(--oline);border-radius:0;margin-top:4px;color:var(--ob)}
+.nback{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.28)}
+.nwin{position:fixed;z-index:40;top:58px;left:56px;right:20px;bottom:14px;background:#EDEDED;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;font:14px "Segoe UI",sans-serif;color:#242424}
+.nwin .nh{height:46px;display:flex;align-items:center;padding:0 10px 0 20px;flex:none}
+.nwin .nhb{margin-left:auto;display:flex;align-items:center;gap:6px;color:#424242}
+.nwin .ob{border:1px solid transparent;background:none;border-radius:5px;height:34px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;color:#242424;font:14px "Segoe UI",sans-serif;cursor:pointer}
+.nwin .ob:hover{background:#F5F5F5}.nwin .ob.sel{background:#EBEBEB;border-color:#8A8A8A}
+.nwin .ntb{margin:0 12px;height:50px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
+.nwin .obsave{background:#0F6CBD;color:#fff;border:0;border-radius:5px;height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+.nwin .sep{width:1px;height:24px;background:#D1D1D1;margin:0 4px}
+.nwin .nbody{flex:1;display:flex;gap:16px;padding:12px;min-height:0}
+.nwin .ncol{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nwin .ncard{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:12px 18px}
+.nwin .nrow{display:flex;align-items:center;gap:14px;min-height:62px}
+.nwin .nrow>input,.nwin .nrow>select{flex:1;border:0;border-bottom:1px solid #8A8A8A;outline:0;font:16px "Segoe UI",sans-serif;color:#242424;background:transparent;padding:10px 4px;min-width:0}
+.nwin .nrow>input.big{font-size:19px}
+.nwin .nrow>input:focus{border-bottom:2px solid #0F6CBD}
+.nwin .nrow .flat{flex:none;border-bottom:1px solid #8A8A8A}
+.nwin .nrow>span:not(.nic):not(.tib):not(.nend):not(.tog):not(.teams){color:#424242}
+.nwin .nrow.nol{min-height:52px}
+.nwin .nic{width:40px;display:grid;place-items:center;color:#424242;flex:none}
+.nwin .tib{width:40px;height:40px;border:1px solid #D1D1D1;border-radius:6px;display:grid;place-items:center;color:#0F6CBD;flex:none}
+.nwin .nend{display:flex;align-items:center;gap:2px;color:#424242;margin-left:-60px;padding-right:20px}
+.nwin .tog{width:46px;height:22px;border:1px solid #616161;border-radius:12px;position:relative;flex:none}
+.nwin .tog:after{content:"";position:absolute;left:4px;top:3px;width:14px;height:14px;border-radius:50%;background:#616161}
+.nwin .teams{display:flex;align-items:center;gap:8px;font-size:16px}.nwin .teams i{width:18px;height:18px;border-radius:4px;background:#5B5FC7;display:inline-block}
+.nwin .notes{flex:1;display:flex;gap:14px;min-height:0;padding:14px 18px}
+.nwin .nbox{flex:1;border:1px solid #D1D1D1;border-radius:4px;display:flex;flex-direction:column;min-height:0}
+.nwin .nbox textarea{flex:1;border:0;outline:0;resize:none;padding:12px 14px;font:15px/1.5 "Segoe UI",sans-serif;color:#242424;min-height:60px}
+.nwin .nfmt{background:#F5F5F5;display:flex;gap:18px;padding:12px 16px;color:#424242;flex:none}
+.nwin .nright{width:450px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden;flex:none;display:flex;flex-direction:column}
+.dayv{display:flex;flex-direction:column;min-height:0;flex:1}
+.dayv .dh{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid #EDEDED;font-size:16px}.dayv .dh b{font-weight:400;margin-left:8px}
+.dayv .dg{position:relative;overflow:auto;flex:1}
+.dayv .dr{height:44px;border-bottom:1px solid #EDEDED;font-size:12px;color:#616161;padding:4px 0 0 12px;box-sizing:border-box}
+.dayv .dr span{display:inline-block;width:44px}
+.dayv .dblk{position:absolute;left:62px;right:12px;background:#47C06B;color:#0B2E14;border-radius:3px;padding:4px 10px;font-size:13px;font-weight:600;overflow:hidden;box-sizing:border-box}
+.dayv .dblk.red{background:#FDE7E9;border-left:4px solid #D13438;color:#5C1015}
+body.edmode #paneWrap:not(:empty){position:fixed;z-index:45;top:166px;right:32px;bottom:26px;width:450px;border-radius:8px;overflow:hidden;background:#fff}
+body.edmode #paneWrap .pane{width:100%;height:100%;border-left:0;display:flex;flex-direction:column}
+.ph2{display:flex;align-items:center;gap:12px;padding:18px 18px 12px 30px;font:300 24px "Segoe UI",sans-serif;color:#242424;flex:none}
+.ph2 img{width:40px;height:40px;border-radius:2px}
+.ph2 .x{margin-left:auto;border:0;background:none;color:#0F6CBD;cursor:pointer;display:grid;place-items:center;padding:4px}
+.evsum{padding:2px 16px 10px;font:14px/1.6 "Segoe UI",sans-serif;color:#424242;flex:none}
+.evsum .t{display:flex;align-items:center;gap:8px;font-weight:600;color:#242424}.evsum .t img{width:22px;height:22px;border-radius:3px}
+.evsum span{display:inline-block;width:88px;color:#616161}
 @media (max-width:1100px){.lcol{display:none}}
 </style>
 </head>
@@ -305,7 +350,8 @@ async function setDest(q){
 function render(){
   document.getElementById('steps').innerHTML=STEPS.map((t,i)=>`<span class="st ${i===step()?'on':i<step()?'done':''}">${i<step()?'✓ ':''}${t}</span>`).join('');
   document.getElementById('lcol').innerHTML=lcol();
-  document.getElementById('main').innerHTML=S.view==='cal'?calView():editView();
+  document.getElementById('main').innerHTML=S.view==='cal'?calView():calView()+editView();
+  document.body.classList.toggle('edmode',S.view==='edit');
   if(!(S.pane&&!S.bk&&document.getElementById('rzFrame')))document.getElementById('paneWrap').innerHTML=S.pane?paneHtml():'';
   document.getElementById('float').innerHTML=bubbleHtml()+toastHtml()+mailHtml()+storeHtml();
   const ab=document.getElementById('appsBtn');if(ab)ab.classList.toggle('pulse',!S.installed&&!S.store);
@@ -331,27 +377,46 @@ function calView(){
 }
 function editView(){
   const e=S.ev,b=S.bk;
-  return `<div class="tbar"><button class="tbtn pri" data-a="saveEvent">${I('save',16)}Save</button><button class="tbtn" data-a="discard">Discard</button><span style="width:1px;height:22px;background:var(--oline)"></span>
-   <span style="position:relative;display:inline-block"><button class="tbtn ${S.pane||S.appsMenu?'on':''} ${S.installed&&!S.pane&&!b&&!S.appsMenu?'pulse':''}" data-a="appsMenu" id="addinBtn" title="Apps" style="${S.installed&&!S.pane&&!b?'box-shadow:0 0 0 2px var(--lime)':''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg>Apps <span style="font-size:10px">▾</span></button>${S.appsMenu?`<div class="amenu">${S.installed?`<button data-a="togglePane" id="rzItem"><span class="dot"><img src="../addin/assets/icon-64.png" alt=""></span><span><b>Ride-EZ</b><small>Book a vehicle</small></span></button>`:`<div class="none">No add-ins yet</div>`}<button data-a="openStore" class="get">Get add-ins</button></div>`:''}</span></div>
-  <div class="editor">
-   ${S.warn?`<div class="edwarn">${esc(S.warn)}</div>`:''}
-   <div class="erow">${I('cal',18)}<input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add a title"></div>
-   <div class="erow">${I('people',18)}<input placeholder="Invite required attendees" value=""></div>
-   <div class="erow">${I('clock',18)}<input type="date" class="pill" id="evDate" value="${e.date}" style="flex:none;width:auto"><select class="pill" id="evS">${times(e.s)}</select><span>to</span><select class="pill" id="evE">${times(e.e)}</select></div>
-   <div class="erow">${I('pin',18)}<input id="evLoc" value="${esc(e.loc)}" placeholder="Add a location"></div>
-   <div class="erow" style="align-items:flex-start">${I('text',18)}<textarea id="evBody">${esc(e.body)}</textarea></div>
-   ${b&&b.status!=='declined'?`<div class="rzblock"><b>Ride-EZ pool vehicle · ${b.status==='approved'?'Approved':'Awaiting approval'}</b><br>${b.status==='approved'?`${esc(b.veh.name)} ${esc(b.veh.rego)} · `:''}Pick up ${esc(b.site.name)}, ${tl(e.s)} ${dshort(e.date)} · Return by ${tl(b.ret)}<br>Booking reference #${b.no}${b.rider?` · Riding with ${esc(b.rider)}`:''}</div>`:''}
-  </div>`;
+  const ic=(p,w=1.6)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const dd='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const grid='<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>';
+  const car=/vehicle|\bcar\b|drive|pool trip/i.test(e.title);
+  const tIcon=car?ic(P.car,1.7):ic('<path d="M7 4v6M4 7h6"/><circle cx="17" cy="7" r="3"/><path d="M4 17l3-3 3 3-3 3zM14 14h6v6h-6z"/>',1.5);
+  const appsBtn=`<span style="position:relative;display:inline-block"><button class="ob ${S.pane||S.appsMenu?'sel':''}" data-a="appsMenu" id="addinBtn" title="Apps" style="${S.installed&&!S.pane&&!b?'box-shadow:0 0 0 2px var(--lime)':''}">${ic(grid)}${dd}</button>${S.appsMenu?`<div class="amenu">${S.installed?`<button data-a="togglePane" id="rzItem"><span class="dot"><img src="../addin/assets/icon-64.png" alt=""></span><span><b>Ride-EZ</b><small>Book a vehicle</small></span></button>`:`<div class="none">No add-ins yet</div>`}<button data-a="openStore" class="get">Get add-ins</button></div>`:''}</span>`;
+  const top=t=>{const[h,m]=t.split(':').map(Number);return (h-7)*44+m/60*44};
+  const day=e.date?D(e.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
+  const dayView=`<div class="dayv"><div class="dh"><button class="ob">${ic('<path d="M15 5l-7 7 7 7"/>')}</button><button class="ob">${ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M9 13l3-3 3 3M12 10v7"/>')}</button><button class="ob">${ic('<path d="M9 5l7 7-7 7"/>')}</button><b>${esc(day)}</b></div>
+   <div class="dg">${[...Array(13)].map((_,i)=>{const h=7+i;return `<div class="dr"><span>${h%12||12} ${h<12?'AM':'PM'}</span></div>`}).join('')}
+   ${e.s&&e.e&&e.e>e.s?`<div class="dblk ${b?'red':''}" style="top:${top(e.s)}px;height:${Math.max(20,top(e.e)-top(e.s))}px">${esc(e.title?e.title+' · ':'')}${tl(e.s).toUpperCase()} - ${tl(e.e).toUpperCase()}</div>`:''}</div></div>`;
+  return `<div class="nback"></div><div class="nwin" role="dialog" aria-label="New event">
+  <div class="nh"><span>${esc(e.title||'New event')}</span><span class="nhb">${ic('<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}<button class="ob" data-a="discard" aria-label="Close">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button></span></div>
+  <div class="ntb"><button class="obsave" data-a="saveEvent">${ic(P.save,1.8)}Save</button><span class="sep"></span>
+   <button class="ob sel">${ic('<rect x="4" y="5" width="16" height="15" rx="1.5" fill="currentColor"/>')}Event</button><button class="ob">${ic('<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>')}Series</button><span class="sep"></span>
+   <button class="ob">${ic('<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 9l6-4M4 14l11-9M7 19l13-9M13 19l7-5"/>')}Busy ${dd}</button><button class="ob">${ic('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M5 4L3 6M19 4l2 2"/>')}${dd}</button><button class="ob">${ic('<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.4"/>')}${dd}</button><button class="ob">${ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>')}${dd}</button><span class="sep"></span>
+   ${appsBtn}<span class="sep"></span><button class="ob">${ic('<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/>')}</button></div>
+  <div class="nbody"><div class="ncol">
+   <div class="ncard">
+    ${S.warn?`<div class="edwarn" style="margin:0 0 10px">${esc(S.warn)}</div>`:''}
+    <div class="nrow"><span class="tib">${tIcon}</span><input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add title"></div>
+    <div class="nrow"><span class="nic">${ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.2 4.2 1.4 4.8 4"/>')}</span><input placeholder="Invite required attendees" value=""><span class="nend">${ic('<circle cx="10" cy="8" r="3"/><path d="M4 19c.6-3 2.8-5 6-5"/><circle cx="17.5" cy="16.5" r="2.5"/>')}${dd}</span></div>
+    <div class="nrow"><span class="nic">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}</span><input type="date" id="evDate" value="${e.date}" class="flat" style="flex:none;width:150px"><select id="evS" class="flat">${times(e.s)}</select><span>-</span><select id="evE" class="flat">${times(e.e)}</select></div>
+    <div class="nrow"><span class="nic">${ic('<path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>')}</span><input id="evLoc" value="${esc(e.loc)}" placeholder="Search for a location"><span class="nend">${ic('<path d="M10 19s-5-4.6-5-8.5A5 5 0 0 1 15 10"/><circle cx="17" cy="17" r="2.6"/>')}${dd}</span></div>
+    <div class="nrow nol"><span class="nic">${ic('<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>')}</span><span class="tog"></span><span class="teams"><i></i>Teams meeting</span></div>
+   </div>
+   <div class="ncard notes"><span class="nic">${ic('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>')}</span><div class="nbox"><textarea id="evBody">${esc(e.body)}</textarea>
+    ${b&&b.status!=='declined'?`<div class="rzblock" style="margin:0 12px 10px">Ride-EZ pool vehicle booking #${b.no} (${b.status==='approved'?'approved':'awaiting Fleet approval'})<br>${esc(b.veh.name)} ${esc(b.veh.rego)}<br>Pick up ${tl(e.s)} from ${esc(b.site.name)}, return by ${tl(b.ret)}${b.rider?`<br>Riding with you: ${esc(b.rider)}`:''}</div>`:''}
+    <div class="nfmt">${['<path d="M14 7l-6 6a2 2 0 0 0 3 3l7-7a3.5 3.5 0 0 0-5-5l-7 7a5 5 0 0 0 7 7l5-5"/>','<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5-9 9"/>','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 14c1.5 1.5 4.5 1.5 6 0M9 9h.01M15 9h.01"/>','<path d="M4 20l4-12 4 12M5.5 16h5M14 20l6-6-2-2-6 6z"/>','<path d="M4 10l2-6 2 6M4.6 8h2.8M10 4h3a1.5 1.5 0 0 1 0 3h-3V4zM10 7h3.5a1.5 1.5 0 0 1 0 3H10V7M20 5.5A2.5 2.5 0 1 0 20 9M6 15l3 3 7-7"/>','<circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v5l-3 6M12 14l3 6"/>'].map(p=>ic(p)).join('')}</div></div></div>
+  </div><div class="nright">${S.pane?'':dayView}</div></div></div>`;
 }
 function times(sel){let o=sel?'':'<option value="" selected>Select a time</option>';if(sel&&!/:(00|30)$/.test(sel))o+=`<option value="${sel}" selected>${tl(sel)}</option>`;for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
 
 /* ---------- Ride-EZ task pane ---------- */
 function paneHtml(){
   const b=S.bk,e=S.ev;
-  const head=`<div class="ph"><img src="../demo/img/logo-slate.png" alt="" style="width:18px;height:18px;object-fit:contain;background:var(--ink);border-radius:4px;padding:2px">Ride-EZ<button class="x" data-a="closePane" aria-label="Close">${I('x',16)}</button></div>`;
+  const head=`<div class="ph2"><img src="../addin/assets/icon-64.png" alt=""><span>Ride-EZ</span><button class="x" data-a="closePane" aria-label="Close">${I('x',20,1.6)}</button></div>`;
   if(S.paneState==='loading')return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez"><div class="status wait"><span class="spin"></span>Reading your event…</div></div></div>`;
   if(!b){const q=new URLSearchParams({embed:'outlook',pd:e.date||'',pt:e.s||'',rt:e.e||'',t:String(S.frameKey||0)});
-    return `<div class="pane">${head}<iframe id="rzFrame" title="Ride-EZ booking" src="../demo/app.html?${q}" style="display:block;width:100%;height:calc(100vh - 132px);border:0;background:#F1F3F3"></iframe></div>`}
+    return `<div class="pane">${head}<div class="evsum"><div class="t"><img src="../addin/assets/icon-32.png" alt="">${esc(e.title||'Untitled event')}</div><div><span>When</span>${e.date?dshort(e.date):'Not set'}${e.s&&e.e?` · ${tl(e.s)} – ${tl(e.e)}`:''}</div><div><span>Location</span>${esc(e.loc||'Not set')}</div></div><iframe id="rzFrame" title="Ride-EZ booking" src="../demo/app.html?${q}" style="display:block;width:100%;flex:1;min-height:0;border:0;background:#F1F3F3"></iframe></div>`}
   if(false){const site=S.site;
     return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez">
     <div class="lbl" style="margin-top:0">Where are you going?</div><input id="rzDest" value="${esc(e.loc)}" placeholder="Type an address or suburb">
