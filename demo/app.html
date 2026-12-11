@@ -1151,7 +1151,8 @@ const prevLabel=t=>t.legs?t.legs.map(l=>l.from).concat([t.legs[t.legs.length-1].
 function usePrev(i,turbo){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
   if(t.legs){s.multi=true;s.legs=t.legs;const l=t.legs[t.legs.length-1];s.dest=l.dest;s.retMode=l.dest.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null}
   else{const d=SITE(t.dest)||t.destObj;const o=d.office?d:{office:d.id,name:d.name,sub:d.address,lat:d.lat,lng:d.lng};s.multi=false;s.legs=[];s.dest=o;s.retMode=o.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?o:null}
-  if(turbo){WHO_PICK=true;ACCOPEN=false;MODAL='setup';save();go('#when');return}
+  /* Turbo Book reuses the trip's purpose; the purpose pop-up only appears when the trip has none */
+  if(turbo){WHO_PICK=true;s.forWho='me';if(t.purpose)s.purpose=t.purpose;if(!s.purpose){MODAL='setup';ACCOPEN=false}else if(!s.access){MODAL='setup';ACCOPEN=true}else MODAL=null;save();go('#when');return}
   if(!s.repAns){s.repAns=true;s.repeat=''}save();go('#summary')}
 /* the When page moves on once the To time is set; opening Repeat booking stops that so a repeat can be chosen */
 let TODONE=false;
@@ -1854,7 +1855,7 @@ function nextEls(){
   if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
-  if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
+  if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook,.turbob');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
   if(r==='book')return Q('[data-a=forWho]');
   if(r==='when'){if(MODAL)return [];if(OPEN)return Q('[data-a=tpDone]');return Q('.durs button')}
   if(r==='pickup'){if(LOCOV)return Q('[data-a=confirmPos]');if(!SITE(s.site)||PUEDIT)return Q('[data-a=locOpen],#bkPuWf,#puAddr');return []}
