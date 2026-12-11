@@ -649,6 +649,7 @@ select#bkPurpose{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27ht
 .notice.n-warn{background:#FFF6CC;color:#5c5000}
 .vret.vpick{margin-top:14px}
 .vret.vpick .vra{font-size:19px}
+.vrt{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 16px Poppins;color:#fff}.vrt svg{color:var(--lime)}
 
 /* key page: small blue Connected pill, clear of the lock button */
 .ksh .kconn.on{align-self:center;display:inline-flex;width:auto;padding:6px 14px;border-radius:999px;background:#1071FF!important;color:#fff!important;font:600 13.5px Poppins;gap:6px;margin:0 auto}
@@ -1511,7 +1512,7 @@ function vDamage(){
 function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done">
-  <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
+  <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div><div class="vrt">${I('clock',18)}${esc(tlabel(b.pt))}</div></div>
   <div id="stMap" class="mapbox tall" style="margin-top:12px"></div><div class="rt" id="stInfo" hidden></div>
   ${LOCV?`<p class="small" style="margin:8px 0 0;text-align:left"><span class="vdot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${esc(VEH(b.vk).name)} ${esc(VEH(b.vk).rego)} is shown on the map.</p>`:''}
   <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide vehicle location':'See vehicle location'}</button></div>
