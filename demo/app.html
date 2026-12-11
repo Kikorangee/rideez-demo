@@ -817,6 +817,15 @@ body{font-weight:500;color:#2B353C}
 .favb{display:block;width:100%;margin-top:12px;border:2px solid #C9A800;background:#FFF9DB;color:#5C5000;border-radius:12px;padding:10px;font:700 15px Poppins}
 .favb.on{background:#F2D420;border-color:#F2D420;color:#2B353C}
 .btn.bookb{min-height:60px;font-size:17px}
+
+/* Turbo Book */
+.btn.turbob{margin-top:12px;background:#BDD731;color:#38444D;min-height:56px;font-size:17px;gap:8px}
+.tcard{display:flex!important;align-items:center;gap:12px;width:100%;border:0;text-align:left;cursor:pointer}
+.tcard b{display:block;font-size:15.5px}
+.tcard span:not(.tstar){display:block;font-size:13.5px;color:#4A5660;margin-top:2px}
+.tstar{font-size:22px;color:#C9A800}
+.sdesc2{margin:2px 4px 10px;font-size:15px;color:#2B353C}
+.fspin{display:flex;align-items:center;gap:8px;font:600 14px Poppins;color:#38444D;padding:0 6px}
 </style>
 </head>
 <body>
@@ -1075,7 +1084,7 @@ function vHome(){
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted.</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book one and collect it here on the day.</p></div>
-    <div class="btns"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}Book a vehicle</button></div>
+    <div class="btns"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}Book a vehicle</button><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Turbo Book</button></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
@@ -1137,9 +1146,10 @@ const SAMPLE_PREV=[{site:'ham2',dest:'ham2',purpose:'Client home visit'},{site:'
 function prevTrips(){const out=[],seen=new Set();(S.history||[]).forEach(b=>{if(b.status!=='returned'||!b.site)return;const t={site:b.site,dest:b.dest&&b.dest.office||null,destObj:b.dest,legs:b.legs&&b.legs.length?b.legs:null,purpose:b.purpose};const k=JSON.stringify([t.site,t.dest,t.legs&&t.legs.map(l=>l.to)]);if(!seen.has(k)){seen.add(k);out.push(t)}});
   SAMPLE_PREV.forEach(t=>{const k=JSON.stringify([t.site,t.dest,null]);if(!seen.has(k)){seen.add(k);out.push(t)}});return out.slice(0,6)}
 const prevLabel=t=>t.legs?t.legs.map(l=>l.from).concat([t.legs[t.legs.length-1].to]).join(' → '):`${SITE(t.site).name} → ${t.dest===t.site?'same place':(SITE(t.dest)||t.destObj||{name:'?'}).name}`;
-function usePrev(i){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
+function usePrev(i,turbo){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
   if(t.legs){s.multi=true;s.legs=t.legs;const l=t.legs[t.legs.length-1];s.dest=l.dest;s.retMode=l.dest.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null}
   else{const d=SITE(t.dest)||t.destObj;const o=d.office?d:{office:d.id,name:d.name,sub:d.address,lat:d.lat,lng:d.lng};s.multi=false;s.legs=[];s.dest=o;s.retMode=o.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?o:null}
+  if(turbo){WHO_PICK=true;ACCOPEN=false;MODAL='setup';save();go('#when');return}
   if(!s.repAns){s.repAns=true;s.repeat=''}save();go('#summary')}
 /* the When page moves on once the To time is set; opening Repeat booking stops that so a repeat can be chosen */
 let TODONE=false;
@@ -1326,6 +1336,13 @@ function drawSites(){
   mkMap('map',{padTL:[30,60],padBR:[30,30],maxZoom:14,markers:[{...s.pos,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]},...(cus?[{lat:cus.lat,lng:cus.lng,html:'<div class="pinn on"><span>★</span></div>',size:[28,28],anchor:[14,28]}]:[]),...near.map((x,i)=>({lat:x.site.lat,lng:x.site.lng,html:`<div class="pinn ${s.site===x.site.id?'on':''}"><span>${i+1}</span></div>`,size:[28,28],anchor:[14,28],onClick:()=>pickSite(x.site.id)}))]});
 }
 /* summary page */
+/* Turbo Book: book again from a favourite or a previous trip; only the purpose and time are asked */
+function vTurbo(){const F=S.favs||[],P=prevTrips();
+  const card=(t,id,fav)=>`<button class="card tcard" data-a="turboPick" data-i="${id}">${fav?'<span class="tstar">★</span>':I('refresh',20)}<div style="flex:1;min-width:0;text-align:left"><b>${esc(prevLabel(t))}</b>${t.purpose?`<span>Last purpose: ${esc(t.purpose)}</span>`:''}</div>${I('chev',18)}</button>`;
+  return topBar('Turbo Book',true)+`<main><p class="sdesc2">Choose a trip. You only need to choose the purpose and the time.</p>
+  <div class="sec">Favourites</div>${F.length?F.map((t,i)=>card(t,'f'+i,true)).join(''):'<div class="card small dim">No favourites yet. Tap "Save this trip as a favourite" when you confirm a booking.</div>'}
+  <div class="sec">Previous trips</div>${P.map((t,i)=>card(t,String(i),false)).join('')}
+  </main>`+tabs('home')}
 function vSummary(){
   const s=S.search,site=SITE(s.site);if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
   const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],multi=s.multi&&(s.legs||[]).length,rp=REPEAT.find(r=>r[0]===s.repeat),fav=isFav();
@@ -1493,6 +1510,12 @@ const RET_ROUTES=['home','trips','score','reports','me'];
 function retPull(){return `<div class="rpull" id="rpull" role="button" aria-label="Return vehicle: swipe down to finish your booking"><div class="rpl">${I('flag',19,2.2)}<span>Return vehicle</span><span class="rdn">${I('down',18,2.4)}</span></div><span class="kgrip"></span></div>`}
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
 let RETANIM=false,RETFROM='#home',ENDING=false;
+/* once every return box is ticked, the odometer and parked location are fetched from the vehicle without any taps */
+let AUTOF=null;
+function autoFetch(){const B=S.bk;if(!B||AUTOF||(B.rc.odo&&B.rc.park))return;AUTOF='odo';render();
+  setTimeout(()=>{const b=S.bk;if(!b||b.status!=='active'){AUTOF=null;return}if(!b.rc.odo)b.rc.odo=Math.round(Math.max(b.tel.odo,b.outOdo+1));AUTOF='park';save();render();
+   setTimeout(()=>{const c=S.bk;AUTOF=null;if(!c||c.status!=='active')return;if(!c.rc.park){c.rc.park=`${retName(c)} · ${retAddrTxt(c)}`;c.rc.loc=true}save();
+    if(MODAL==='retfetch'){render();setTimeout(()=>{if(MODAL==='retfetch'){MODAL=null;render()}maybeEnd()},900)}else{render();maybeEnd()}},1300)},1300)}
 function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(retChecks(b).every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
 function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.returning=true;S.bk.banner=null;save();go('#final')}
 function closeReturn(){const r=document.getElementById('rsheet'),bk=document.getElementById('rback');const to=RETFROM==='#final'?'#home':RETFROM;if(!r){go(to);return}scrollTo(0,0);r.style.transition='transform .28s ease-in';r.style.transform='translateY(-100%)';if(bk)bk.style.opacity='0';setTimeout(()=>go(to),270)}
@@ -1568,7 +1591,7 @@ function vFinal(){
    ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">This pops up once you have ticked every box above.</p>`}
    ${b.rc.dmg||retChecks(b).every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
   <div class="err" id="rErr"></div>
-  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. The vehicle then locks and your booking is completed.'}</p>`}
+  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, and the odometer and parked location are fetched for you. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, and the odometer and parked location are fetched for you. The vehicle then locks and your booking is completed.'}</p>`}
   </main></div>`+(b.access==='keys'?'':keyDock(false));
 }
 function vPostQ(){
@@ -1763,10 +1786,10 @@ function modal(){
    <div class="btns two"><button class="btn sec2" data-a="tripAdd">${I('plus',18,2.4)}Add another trip</button><button class="btn" data-a="tripsDone">${I('check',18,2.6)}Confirm trips</button></div></div></div>`}
   if(MODAL==='retfetch'){const b=S.bk;if(!b)return '';
    return `<div class="modal"><div class="in kintro retf"><h2 style="font-size:20px;text-align:center">Odometer and parking</h2>
-   <p style="margin:6px 0 12px;text-align:center">Fetch both from the vehicle to finish your booking.</p>
-   <div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div>${b.rc.odo?`<span class="fok">${I('check',20,2.8)}</span>`:`<button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button>`}</div>
+   <p style="margin:6px 0 12px;text-align:center">${AUTOF?'Reading these from the vehicle now.':'Fetch both from the vehicle to finish your booking.'}</p>
+   <div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div>${b.rc.odo?`<span class="fok">${I('check',20,2.8)}</span>`:AUTOF?`<span class="fspin"><span class="spin"></span>Fetching…</span>`:`<button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button>`}</div>
    ${b.rc.odo?`<p class="hint" style="margin:6px 0 0">${nf(b.rc.odo-b.outOdo)} km driven since pick-up.</p>`:''}
-   <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:500}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div>${b.rc.park?'':`<button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button>`}</div>
+   <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:500}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div>${b.rc.park?'':AUTOF?`<span class="fspin"><span class="spin"></span>Fetching…</span>`:`<button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button>`}</div>
    </div></div>`}
   if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
    <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator. Press OK to start your booking.</p>
@@ -1825,7 +1848,7 @@ function nextEls(){
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
   if(MODAL==='moreTrips')return Q('[data-a=tripAdd],[data-a=tripsDone]');
-  if(MODAL==='retfetch'){const b=S.bk;if(busy)return [];return b&&!b.rc.odo?Q('[data-a=fetchOdo]'):Q('[data-a=fetchPark]')}
+  if(MODAL==='retfetch'){const b=S.bk;if(busy||AUTOF)return [];return b&&!b.rc.odo?Q('[data-a=fetchOdo]'):Q('[data-a=fetchPark]')}
   if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
@@ -1836,6 +1859,7 @@ function nextEls(){
   if(r==='dropoff'){if(!s.retMode)return Q('[data-a=retYes],[data-a=retNo]');if(s.retMode==='other'&&!s.retTo)return Q('#bkRetWf,#retAddr');return []}
   if(r==='sites')return Q('.ov .loc');
   if(r==='summary')return Q('[data-a=bookVeh]');
+  if(r==='turbo')return Q('.tcard').slice(0,1);
   if(r==='best'||r==='results')return q1('[data-a=bookVeh]');
   if(r==='rideshare')return Q('[data-a=rsAccept],[data-a=rsDecline]');
   if(r==='started')return Q('[data-a=keyIntro],[data-a=gotKeys]');
@@ -1855,7 +1879,7 @@ function render(){
   if(!S.signedIn){app.innerHTML=vLogin();markNext();return}
   if(r.startsWith('confirm-'))h=vConfirm(r.slice(8));
   else if(r.startsWith('trip-'))h=vTrip(r.slice(5));
-  else h=({home:vHome,book:vBook,when:vWhen,pickup:vPickup,dropoff:vDropoff,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
+  else h=({home:vHome,book:vBook,when:vWhen,turbo:vTurbo,pickup:vPickup,dropoff:vDropoff,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
   if(h==='')return;
   const same=LASTVIEW===r;LASTVIEW=r;const y=scrollY;
   app.innerHTML=h+modal();
@@ -1921,7 +1945,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
   if(t.id==='dmArea'&&DM){DM.area=t.value;if(!DM.photo||DM.sample){DM.photo=AREA_IMG(t.value);DM.sample=!!DM.photo}render()}
-  if(t.dataset.rc){const B=S.bk;B.rc[t.dataset.rc]=t.checked;if(retChecks(B).every(c=>B.rc[c.k])&&!B.rc.dmg&&!B.postAsked){B.postAsked=true;MODAL='postcheck'}save();render();maybeEnd()}
+  if(t.dataset.rc){const B=S.bk;B.rc[t.dataset.rc]=t.checked;if(retChecks(B).every(c=>B.rc[c.k])){autoFetch();if(!B.rc.dmg&&!B.postAsked){B.postAsked=true;MODAL='postcheck'}}save();render();maybeEnd()}
   if(t.dataset.lic&&t.files[0]){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const side=S.lic.front&&!S.lic.back?'back':'front';if(side==='front')S.lic={};S.lic[side]=c.toDataURL('image/jpeg',.75);save();render();toast(side==='front'?'Front saved. Now scan or upload the back.':'Back saved. Your licence will be checked by the administrator.')};img.src=rd.result};rd.readAsDataURL(t.files[0])}
   if(t.id==='dmPhoto'&&t.files[0]&&DM){const f=t.files[0],rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);DM.photo=c.toDataURL('image/jpeg',.7);DM.sample=false;render()};img.src=rd.result};rd.readAsDataURL(f)}
 });
@@ -1931,7 +1955,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,s=S.search;
   if(a==='back'&&route()!=='damage'){const r=route(),B=S.bk;
-    const PARENT={book:'#home',when:'#book',where:'#when',going:'#when',summary:'#dropoff',pickup:'#when',dropoff:'#pickup',best:'#summary',results:'#summary',sites:'#pickup',locate:'#when',
+    const PARENT={book:'#home',when:'#book',where:'#when',going:'#when',summary:'#dropoff',turbo:'#home',pickup:'#when',dropoff:'#pickup',best:'#summary',results:'#summary',sites:'#pickup',locate:'#when',
       booked:'#home',rideshare:'#summary',inspect:'#home',started:'#home',keys:'#home',final:RETFROM&&RETFROM!=='#final'?RETFROM:'#keys',complete:'#home',
       trips:'#home',score:'#home',tripscore:'#home',reports:'#home',me:'#home',mail:PREV,dial:PREV};
     if(r==='complete'){S.justDone=false;save()}
@@ -1972,6 +1996,8 @@ document.addEventListener('click',async e=>{
   if(a==='favToggle'){const k=tripKey(s);S.favs=S.favs||[];if(isFav())S.favs=S.favs.filter(f=>f.key!==k);else S.favs.unshift({key:k,site:s.site,dest:s.retMode==='other'?(s.retTo.office||null):s.site,destObj:s.retMode==='other'?s.retTo:null,legs:s.multi&&(s.legs||[]).length?s.legs:null,purpose:s.purpose});save();render();toast(isFav()?'Saved as a favourite.':'Removed from favourites.');return}
   if(a==='puChangeSum'){PUEDIT=true;go('#pickup');return}
   if(a==='prefReset'){S.pref=null;save();render();toast('You will be asked about vehicle access on your next booking.');return}
+  if(a==='turbo'){S.search=freshSearch();if(S.pref&&S.pref.access){S.search.access=S.pref.access;S.search.bt=S.pref.bt}PUEDIT=false;TODONE=false;VEHMAP=false;save();go('#turbo');return}
+  if(a==='turboPick'){usePrev(b.dataset.i,true);return}
   if(a==='puChange'){PUEDIT=true;render();return}
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
