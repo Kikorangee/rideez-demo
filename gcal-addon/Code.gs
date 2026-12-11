@@ -29,7 +29,7 @@ function siteName(id) { for (var i = 0; i < SITES.length; i++) if (SITES[i].id =
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function tl(t) { var p = t.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h < 12 ? ' am' : ' pm'); }
 function niceDate(ymd) { var p = ymd.split('-'); return Utilities.formatDate(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)), 'UTC', 'EEE d MMM yyyy'); }
-function getBookings() { try { return JSON.parse(PropertiesService.getUserProperties().getProperty('bookings') || '[]'); } catch (x) { return []; } }
+function getBookings() { try { return JSON.parse(PropertiesService.getUserProperties().getProperty('bookings') || '[]').filter(function (b) { return !/NaN/.test(b.start + b.end) && !b.failed; }); } catch (x) { return []; } }
 function saveBooking(b) { var list = getBookings(); list.unshift(b); PropertiesService.getUserProperties().setProperty('bookings', JSON.stringify(list.slice(0, 10))); }
 function nextNo() { var p = PropertiesService.getUserProperties(); var n = +(p.getProperty('seq') || '349') + 1; p.setProperty('seq', String(n)); return n; }
 function header(sub) { return CardService.newCardHeader().setTitle('Ride-EZ').setSubtitle(sub || 'Pool vehicle booking').setImageUrl(ICON); }
@@ -196,7 +196,9 @@ function book(e) {
   if (missing.length) return notify('Please choose ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1] : missing[0]) + '.');
   var dd = new Date(+di.dateInput.msSinceEpoch);
   var date = dd.getUTCFullYear() + '-' + pad(dd.getUTCMonth() + 1) + '-' + pad(dd.getUTCDate());
-  var from = pad(+fi.timeInput.hours) + ':' + pad(+fi.timeInput.minutes), to = pad(+ti.timeInput.hours) + ':' + pad(+ti.timeInput.minutes);
+  // Google leaves out hours or minutes when they are 0, so treat a missing value as 0
+  var hm = function (t) { return pad(+(t.timeInput.hours || 0)) + ':' + pad(+(t.timeInput.minutes || 0)); };
+  var from = hm(fi), to = hm(ti);
   if (to <= from) return notify('The trip must end after it starts.');
   var now = Utilities.formatDate(new Date(), ev.tz, "yyyy-MM-dd'T'HH:mm");
   if (date + 'T' + from < now) return notify('That time is in the past. Choose a future time.');
@@ -219,7 +221,13 @@ function book(e) {
         extendedProperties: {'private': {rideezNo: String(no)}}}, 'primary');
       lines.push('✓ Event "' + title + '" created: ' + niceDate(date) + ', ' + tl(from) + ' – ' + tl(to));
       lines.push('✓ Red, with location ' + siteName(drop) + ' and the booking summary in the description');
-    } catch (x) { lines.push('✗ Event not created: ' + x.message); }
+    } catch (x) {
+      lines.push('✗ Event not created: ' + x.message);
+      var fail = CardService.newCardBuilder().setHeader(header('Not booked'))
+        .addSection(CardService.newCardSection().setHeader('The booking was not made').addWidget(text(lines.join('<br>'))))
+        .build();
+      return CardService.newActionResponseBuilder().setNavigation(CardService.newNavigation().updateCard(fail)).build();
+    }
     saveBooking(b);
     return done(no, b, from, to, site, purpose, lines);
   }
