@@ -1475,7 +1475,6 @@ function vInspect(){
   ${dmgList(pre)}
   ${b.noDamage&&!pre.length?`<div class="notice n-ok">${I('check',20,2.6)}<div>You found no damage on the vehicle.</div></div>`:''}
   ${!done?`<div class="btns two"><button class="btn dark" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}Report damage</button><button class="btn sec2" data-a="noDamage">No damage</button></div>`:`<button class="btn sec2" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}${pre.length?'Report more damage':'Report damage'}</button>`}
-  <div class="notice n-info" style="margin-top:12px">${I('warn',20)}<div>Your safety comes first. If anything makes the vehicle unsafe to drive, report it as Unsafe and do not drive.</div></div>
   ${done?`<div class="btns"><button class="btn" data-a="finishInspect">${I('key',20)}Start booking</button></div>`:''}
   </main>`;
 }
