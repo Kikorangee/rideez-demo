@@ -1865,9 +1865,9 @@ function modal(){
    </div></div>`;
    return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
    <button class="linkb" data-a="forWho" data-v="${other?'me':'other'}">${other?'Booking for myself instead':'Booking for someone else?'}</button>
-   <p class="sdesc">${other?'Choose who will drive the vehicle, then':'Please'} choose the purpose of your trip. The purpose is recorded with your booking so your fleet administrator can see why the vehicle is being used.</p>
+   <p class="sdesc">${other?'Choose who will drive the vehicle, then':'Please'} choose the purpose of your trip.</p>
    ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
-   <label class="f">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+   <label class="f" aria-label="Purpose of trip"><select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
    </div></div>`}
   if(MODAL==='precheck'){const b=S.bk,pre=b?b.damage.filter(d=>d.ctx==='pre'):[];
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Pre-start vehicle check</h2>
