@@ -166,7 +166,7 @@ const ME={name:'Alex Morgan',email:'alex.morgan@example.com',photo:'../demo/img/
 const SITES=[{id:'ell',name:'Ellerslie office'},{id:'man',name:'Manukau office'},{id:'ham',name:'Hamilton Central office'},{id:'ham2',name:'Hamilton West office'},{id:'hame',name:'Hamilton East office'}];
 const siteName=id=>(SITES.find(s=>s.id===id)||{name:id}).name;
 const PURPOSES=['Client home visit','Partner agency meeting','Training','Whānau hui','Site inspection','Other'];
-const CCS=['Client Services','Community Programmes','Housing','Training','Operations','Head Office'];
+const MY_CC='Client Services'; /* set by the fleet administrator; drivers cannot change it */
 const SAMPLE_TRIPS=[{purpose:'Client home visit',site:'ham2',drop:'ham2'},{purpose:'Partner agency meeting',site:'ham2',drop:'man'}];
 const VEH='Toyota Yaris ZHT209';
 
@@ -261,13 +261,13 @@ function panelHtml(){
       <div class="fld"><label>From</label><input type="time" id="fFrom" value="${f.s}"></div>
       <div class="fld"><label>To</label><input type="time" id="fTo" value="${f.e}"></div>
       <div class="fld"><label>Vehicle access</label><select id="fAccess">${opt([['Keyless (phone)','keyless'],['Regular keys','keys']],f.access)}</select></div>
-      <div class="fld"><label>Cost centre</label><select id="fCc">${opt([['Choose a cost centre','']].concat(CCS.map(c=>[c,c])),f.cc)}</select></div>
+      <div class="dt"><small>Cost centre</small>${MY_CC}<small>Set by your fleet administrator</small></div>
       <div class="fld"><label>Note for Fleet (optional)</label><textarea id="fNote">${esc(f.note)}</textarea></div>
       <button class="gbtn hl" data-a="book" id="bookBtn">Book</button></div>`;
   }else if(S.view==='result'){
     const r=S.result;
     b=chead(r.ok?'Booking #'+r.no:'Not booked')+`<div class="sec"><h4>${r.ok?(r.created?'Event created':'Event updated'):'The booking was not made'}</h4>${r.lines.map(esc).join('<br>')}${r.ok?'<div style="margin-top:8px">Reload Google Calendar if the event does not show the changes yet.</div>':''}</div>
-      ${r.ok?`<div class="sec"><h4>Booking #${r.no} sent to Fleet</h4>${VEH}<br>Pick up ${tl(r.b.s)}, ${esc(siteName(r.b.site))}<br>Return by ${tl(r.b.e)}<br>Purpose: ${esc(r.b.purpose)}</div>`:''}`;
+      ${r.ok?`<div class="sec"><h4>Booking #${r.no} sent to Fleet</h4>${VEH}<br>Pick up ${tl(r.b.s)}, ${esc(siteName(r.b.site))}<br>Return by ${tl(r.b.e)}<br>Purpose: ${esc(r.b.purpose)}<br>Cost centre: ${esc(r.b.cc)}</div>`:''}`;
   }
   const back=['booking','turbo'].includes(S.view);
   return `<div class="panel"><div class="ph">${back?`<button data-a="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`:''}Ride-EZ<span class="sp"></span><button aria-label="More">⋮</button><button data-a="togglePanel" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pb">${b}</div></div>`;
@@ -321,18 +321,18 @@ function placeHints(){
   if(!S.panel&&!S.booked)return add(document.getElementById('rzIcon'),'Ride-EZ is installed. Click the <b>Ride-EZ</b> icon to book a pool vehicle.','left');
   if(S.panel&&S.view==='home'&&!S.booked)return add(document.getElementById('homeNew'),'Click <b>New booking</b>. Or click a free time in the calendar to book for an event.','left');
   if(S.panel&&S.view==='turbo')return add(document.getElementById('useFirst'),'Choose a previous trip.','left');
-  if(S.panel&&S.view==='booking')return add(document.getElementById('bookBtn'),'Choose a purpose and cost centre, check the time, then click <b>Book</b>.','left');
+  if(S.panel&&S.view==='booking')return add(document.getElementById('bookBtn'),'Choose a purpose, check the time, then click <b>Book</b>.','left');
 }
 
 /* ---------- actions ---------- */
 function snack(t){S.snack=t;render();clearTimeout(SNT);SNT=setTimeout(()=>{S.snack=null;render()},3500)}
 function readForm(){const g=id=>document.getElementById(id);if(!g('fPurpose'))return;const f=S.form;
-  if(g('fTitle'))f.title=g('fTitle').value;f.purpose=g('fPurpose').value;f.site=g('fSite').value;f.drop=g('fDrop').value;f.date=g('fDate').value;f.s=g('fFrom').value;f.e=g('fTo').value;f.access=g('fAccess').value;f.cc=g('fCc').value;f.note=g('fNote').value}
+  if(g('fTitle'))f.title=g('fTitle').value;f.purpose=g('fPurpose').value;f.site=g('fSite').value;f.drop=g('fDrop').value;f.date=g('fDate').value;f.s=g('fFrom').value;f.e=g('fTo').value;f.access=g('fAccess').value;f.cc=MY_CC;f.note=g('fNote').value}
 function openForm(pre){const c=S.ctx.create?SLOT:S.events.find(x=>x.id===S.ctx.id);
-  S.form=Object.assign({title:'Pool vehicle trip',purpose:'',site:'ham2',drop:'ham2',date:c.date,s:c.s,e:c.e,access:'keyless',cc:'',note:''},pre||{});S.view='booking';render()}
+  S.form=Object.assign({title:'Pool vehicle trip',purpose:'',site:'ham2',drop:'ham2',date:c.date,s:c.s,e:c.e,access:'keyless',cc:MY_CC,note:''},pre||{});S.view='booking';render()}
 function book(){
   readForm();const f=S.form,miss=[];
-  if(!f.purpose)miss.push('a purpose');if(!f.cc)miss.push('a cost centre');if(!f.date||!f.s||!f.e)miss.push('the date and times');
+  if(!f.purpose)miss.push('a purpose');if(!f.date||!f.s||!f.e)miss.push('the date and times');
   if(miss.length)return snack('Please choose '+(miss.length>1?miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]:miss[0])+'.');
   if(f.e<=f.s)return snack('The trip must end after it starts.');
   const now=new Date(),nowS=`${ymd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;if(`${f.date}T${f.s}`<nowS)return snack('That time is in the past. Choose a future time.');

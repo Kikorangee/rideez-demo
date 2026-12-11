@@ -17,7 +17,7 @@ var VEHICLES = [
   {name: 'Toyota Yaris', rego: 'ZHT209'}
 ];
 var PURPOSES = ['Client home visit', 'Partner agency meeting', 'Training', 'Whānau hui', 'Site inspection', 'Other'];
-var COST_CENTRES = ['Client Services', 'Community Programmes', 'Housing', 'Training', 'Operations', 'Head Office'];
+var MY_COST_CENTRE = 'Client Services'; // set by the fleet administrator in the Ride-EZ admin portal; drivers cannot change it
 var SAMPLE_TRIPS = [
   {purpose: 'Client home visit', site: 'ham2', drop: 'ham2'},
   {purpose: 'Partner agency meeting', site: 'ham2', drop: 'man'}
@@ -176,7 +176,7 @@ function showBooking(e) {
     .addWidget(CardService.newTimePicker().setTitle('From').setFieldName('from').setHours(+st[0]).setMinutes(+st[1]))
     .addWidget(CardService.newTimePicker().setTitle('To').setFieldName('to').setHours(+en[0]).setMinutes(+en[1]))
     .addWidget(sel('Vehicle access', 'access', [['Keyless (phone)', 'keyless'], ['Regular keys', 'keys']], 'keyless'))
-    .addWidget(sel('Cost centre', 'cc', [['Choose a cost centre', '']].concat(COST_CENTRES.map(function (c) { return [c, c]; })), ''))
+    .addWidget(CardService.newDecoratedText().setTopLabel('Cost centre').setText(MY_COST_CENTRE).setBottomLabel('Set by your fleet administrator'))
     .addWidget(CardService.newTextInput().setTitle('Note for Fleet (optional)').setFieldName('note').setMultiline(true))
     .addWidget(CardService.newTextButton().setText('Book').setTextButtonStyle(CardService.TextButtonStyle.FILLED)
       .setOnClickAction(CardService.newAction().setFunctionName('book').setParameters(ctxParams(ev))));
@@ -187,11 +187,10 @@ function showBooking(e) {
 /* ---------- Book: update the saved event and report every change ---------- */
 function book(e) {
   var ev = context(e);
-  var purpose = str(e, 'purpose'), site = str(e, 'site'), drop = str(e, 'drop') || site, cc = str(e, 'cc'), access = str(e, 'access'), note = str(e, 'note');
+  var purpose = str(e, 'purpose'), site = str(e, 'site'), drop = str(e, 'drop') || site, cc = MY_COST_CENTRE, access = str(e, 'access'), note = str(e, 'note');
   var di = input(e, 'date'), fi = input(e, 'from'), ti = input(e, 'to');
   var missing = [];
   if (!purpose) missing.push('a purpose');
-  if (!cc) missing.push('a cost centre');
   if (!di || !fi || !ti) missing.push('the date and times');
   if (missing.length) return notify('Please choose ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1] : missing[0]) + '.');
   var dd = new Date(+di.dateInput.msSinceEpoch);
@@ -252,7 +251,7 @@ function done(no, b, from, to, site, purpose, lines) {
       .addWidget(text(lines.join('<br>')))
       .addWidget(text(bad ? '' : 'Reload Google Calendar if the event does not show the changes yet.')))
     .addSection(CardService.newCardSection().setHeader('Booking #' + no + ' sent to Fleet')
-      .addWidget(text(b.vehicle + '<br>Pick up ' + tl(from) + ', ' + siteName(site) + '<br>Return by ' + tl(to) + '<br>Purpose: ' + purpose)))
+      .addWidget(text(b.vehicle + '<br>Pick up ' + tl(from) + ', ' + siteName(site) + '<br>Return by ' + tl(to) + '<br>Purpose: ' + purpose + '<br>Cost centre: ' + b.costCentre)))
     .addSection(CardService.newCardSection().addWidget(text('<font color="#6B767D">Test build: Fleet approval is not connected yet.</font>')))
     .build();
   return CardService.newActionResponseBuilder().setNavigation(CardService.newNavigation().popToRoot().updateCard(card)).build();
