@@ -853,6 +853,11 @@ body{font-weight:500;color:#2B353C}
 main.homefull .slogan{flex:0 0 auto;min-height:0;margin-top:8px}
 main.homefull .homefoot{margin-top:auto;padding-top:18px}
 .homefoot.accfoot{margin:18px 2px 4px}
+/* credits: label above a half-size logo */
+.homefoot span{flex-direction:column;align-items:flex-start;gap:2px;font-size:9.5px;line-height:1}
+.homefoot span:last-child{align-items:flex-end}
+.homefoot img{height:7px}
+.homeb3 .btn{height:92px;min-height:92px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1111,9 +1116,9 @@ function vHome(){
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted.</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2></div>
-    <div class="homeb3"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="tbl">Turbo Book</span><span class="tsteps">Only 3 steps</span></button></div>
+    <div class="homeb3"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="tbl">Turbo Book</span><span class="tsteps">3 steps</span></button></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">
-    <div class="slogan"><span>Book · Approve · Drive</span><span class="sl3">3-step booking</span></div>
+    <div class="slogan"><span>Book · Approve · Drive</span></div>
     <div class="homefoot"><span>Developed by <img src="img/directtrack.png" alt="DirectTrack"></span><span>Powered by <img src="img/webfleet.png" alt="Webfleet"></span></div>`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
