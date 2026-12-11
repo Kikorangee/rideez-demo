@@ -75,7 +75,9 @@ svg{flex:none}
 .grid{display:grid;grid-template-columns:56px repeat(5,1fr);position:relative}
 .hr{height:56px;border-bottom:1px solid #F0F0F0;font-size:11px;color:var(--odim);padding:2px 6px 0 0;text-align:right}
 .col{position:relative;border-left:1px solid #F0F0F0}
-.col .slot{height:56px;border-bottom:1px solid #F0F0F0}
+.col .slot{height:56px;border-bottom:1px solid #F0F0F0;cursor:pointer}
+.col .slot:hover{background:#EEF4FB}
+.edwarn{margin:12px 0 0 34px;background:#FFF4CE;border-radius:6px;padding:8px 12px;font:13px 'Segoe UI',sans-serif;color:#5C4A00}
 .ev{position:absolute;left:3px;right:5px;border-radius:4px;padding:4px 7px;font-size:12px;overflow:hidden;background:#DEECF9;border-left:3px solid var(--ob);color:#0B3A66;cursor:pointer}
 .ev b{display:block;font-weight:600}
 .ev.rz{background:#F1F7D4;border-left-color:var(--limed);color:var(--ink)}
@@ -265,7 +267,7 @@ const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client revi
  .map(([i,s,e,t])=>({d:WEEK[i],s,e,t})).filter(x=>!(x.d===TARGET&&x.s<'12:30'&&x.e>'09:30'));
 
 /* ---------- state ---------- */
-const fresh=()=>({view:'cal',ev:{title:'Client home visit – Frankton',date:TARGET,s:'10:00',e:'12:00',loc:DEFAULT_DEST.text,body:'Home visit with a client to review their support plan.'},
+const fresh=()=>({view:'cal',ev:{title:'',date:TARGET,s:'',e:'',loc:'',body:''},
   pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false,installed:false,store:null});
 let S=fresh();
 const STEPS=['1 · Add Ride-EZ to Outlook','2 · Create the event','3 · Book in Ride-EZ','4 · Fleet approves','5 · Confirmed in Outlook'];
@@ -310,13 +312,14 @@ function calView(){
   return `<div class="tbar"><span class="ttl">${MONL[D(MONDAY).getMonth()]} ${D(MONDAY).getFullYear()}</span><span style="color:var(--odim)">Work week · ${dshort(WEEK[0])} – ${dshort(WEEK[4])}</span></div>
   <div class="week"><div class="wh"><div></div>${WEEK.map(d=>`<div class="${d===today?'today':''}">${DAYS[D(d).getDay()]}<b>${D(d).getDate()}</b></div>`).join('')}</div>
   <div class="grid"><div>${H.map(h=>`<div class="hr">${h%12||12} ${h<12?'AM':'PM'}</div>`).join('')}</div>
-  ${WEEK.map(d=>`<div class="col">${H.map(()=>'<div class="slot"></div>').join('')}${evs.filter(e=>e.d===d).map(e=>{const rz=e.mine&&S.bk;return `<div class="ev ${rz?'rz':''}" ${e.mine?'data-a="openEvent" id="myEv"':''} style="top:${top(e.s)+1}px;height:${top(e.e)-top(e.s)-3}px"><b>${esc(e.t)}</b>${tl(e.s)} – ${tl(e.e)}${e.mine?`<br>${esc(S.ev.loc)}`:''}${rz?`<br><span class="tag ${S.bk.status==='approved'?'ok':'wait'}">${I('car',12,2.2)}${S.bk.status==='approved'?`${esc(S.bk.veh.name)} · Approved`:S.bk.status==='declined'?'Vehicle declined':'Vehicle awaiting approval'}</span>`:''}</div>`}).join('')}</div>`).join('')}</div></div>`;
+  ${WEEK.map(d=>`<div class="col">${H.map(h=>`<div class="slot" data-a="slotNew" data-d="${d}" data-h="${h}" title="New event"></div>`).join('')}${evs.filter(e=>e.d===d).map(e=>{const rz=e.mine&&S.bk;return `<div class="ev ${rz?'rz':''}" ${e.mine?'data-a="openEvent" id="myEv"':''} style="top:${top(e.s)+1}px;height:${top(e.e)-top(e.s)-3}px"><b>${esc(e.t)}</b>${tl(e.s)} – ${tl(e.e)}${e.mine?`<br>${esc(S.ev.loc)}`:''}${rz?`<br><span class="tag ${S.bk.status==='approved'?'ok':'wait'}">${I('car',12,2.2)}${S.bk.status==='approved'?`${esc(S.bk.veh.name)} · Approved`:S.bk.status==='declined'?'Vehicle declined':'Vehicle awaiting approval'}</span>`:''}</div>`}).join('')}</div>`).join('')}</div></div>`;
 }
 function editView(){
   const e=S.ev,b=S.bk;
   return `<div class="tbar"><button class="tbtn pri" data-a="saveEvent">${I('save',16)}Save</button><button class="tbtn" data-a="discard">Discard</button><span style="width:1px;height:22px;background:var(--oline)"></span>
    ${S.installed?'':'<!--'}<button class="tbtn addin ${S.pane?'on':''} ${!S.pane&&!b?'pulse':''}" data-a="togglePane" id="addinBtn" title="Ride-EZ add-in"><span class="dot"><img src="../demo/img/logo-slate.png" alt="" style="width:14px;height:14px;object-fit:contain"></span><b>Ride-EZ</b> Book a vehicle</button>${S.installed?'':'-->'}</div>
   <div class="editor">
+   ${S.warn?`<div class="edwarn">${esc(S.warn)}</div>`:''}
    <div class="erow">${I('cal',18)}<input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add a title"></div>
    <div class="erow">${I('people',18)}<input placeholder="Invite required attendees" value=""></div>
    <div class="erow">${I('clock',18)}<input type="date" class="pill" id="evDate" value="${e.date}" style="flex:none;width:auto"><select class="pill" id="evS">${times(e.s)}</select><span>to</span><select class="pill" id="evE">${times(e.e)}</select></div>
@@ -325,7 +328,7 @@ function editView(){
    ${b&&b.status!=='declined'?`<div class="rzblock"><b>Ride-EZ pool vehicle · ${b.status==='approved'?'Approved':'Awaiting approval'}</b><br>${b.status==='approved'?`${esc(b.veh.name)} ${esc(b.veh.rego)} · `:''}Pick up ${esc(b.site.name)}, ${tl(e.s)} ${dshort(e.date)} · Return by ${tl(b.ret)}<br>Booking reference #${b.no}${b.rider?` · Riding with ${esc(b.rider)}`:''}</div>`:''}
   </div>`;
 }
-function times(sel){let o='';for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
+function times(sel){let o=sel?'':'<option value="" selected>Select a time</option>';for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
 
 /* ---------- Ride-EZ task pane ---------- */
 function paneHtml(){
@@ -440,7 +443,7 @@ function placeHints(){
     if(cls==='up'){h.style.left=(r.left+dx)+'px';h.style.top=(r.bottom+10)+'px'}else{h.style.left=(r.right+12)+'px';h.style.top=(r.top+dy)+'px'}};
   if(S.store)return;
   if(!S.installed){if(S.view==='cal')add(document.getElementById('appsBtn'),'<b>Start here.</b> Click <b>Apps</b> to load the Ride-EZ add-in (manifest.xml) into Outlook.','left',0,2);return}
-  if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'Ride-EZ is added. Now click <b>New event</b> to plan a client visit.','left',0,0);
+  if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'Ride-EZ is added. Now click <b>New event</b>, or click a free time in your calendar, to plan a client visit.','left',0,0);
   else if(S.view==='edit'&&!S.pane&&!S.bk)add(document.getElementById('addinBtn'),'Click <b>Ride-EZ</b> to book a pool car for this event, without leaving Outlook.','left',0,-6);
   else if(S.view==='edit'&&S.bk&&S.bk.status==='approved'&&!S.saved)add(document.getElementById('addinBtn'),'Booking approved. Now click <b>Save</b> (top left) to put the event and its car in your calendar.','left',0,-6);
 }
@@ -460,12 +463,16 @@ document.addEventListener('click',async e=>{
   if(a==='storeOpen'){S.store='consent';render();return}
   if(a==='storeConsent'){S.store='installing';render();setTimeout(()=>{S.installed=true;S.store='done';render()},1400);return}
   if(a==='storeDone'){S.store=null;S.view='cal';render();return}
+  if(a==='slotNew'){if(!S.saved&&!S.bk){const h=+t.dataset.h,half=(e.clientY-t.getBoundingClientRect().top)>=28;const st=`${pad(h)}:${half?'30':'00'}`,en=`${pad(half?h+1:h+1)}:${half?'30':'00'}`;S.ev.date=t.dataset.d;S.ev.s=st;S.ev.e=en>'19:30'?'19:30':en}S.warn=null;S.view='edit';render();const ti=document.getElementById('evTitle');if(ti)ti.focus();return}
   if(a==='newEvent'){if(S.saved||S.bk){S.view='edit';render();return}S.view='edit';render();return}
   if(a==='openEvent'){S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
-  if(a==='discard'){if(!S.saved){S.pane=false}S.view='cal';render();return}
-  if(a==='saveEvent'){readEvent();S.saved=true;S.view='cal';S.pane=false;render();return}
+  if(a==='discard'){S.warn=null;if(!S.saved){S.pane=false}S.view='cal';render();return}
+  if(a==='saveEvent'){readEvent();if(!S.ev.title.trim()||!S.ev.s||!S.ev.e||S.ev.e<=S.ev.s){S.warn='Add a title and a start and end time before you save.';render();return}S.warn=null;S.saved=true;S.view='cal';S.pane=false;render();return}
   if(a==='togglePane'||a==='changeBk'){readEvent();
     if(S.pane&&a==='togglePane'){S.pane=false;render();return}
+    {const miss=[!S.ev.title.trim()&&'a title',(!S.ev.s||!S.ev.e)&&'a start and end time',!S.ev.loc.trim()&&'a location'].filter(Boolean);
+     if(!miss.length&&S.ev.e<=S.ev.s)miss.push('an end time after the start time');
+     if(miss.length){S.warn='Add '+miss.join(', ').replace(/, ([^,]*)$/,' and $1')+' first, so Ride-EZ can plan the trip.';render();return}S.warn=null}
     if(a==='changeBk'){S.bk=null;S.bubble=null;S.toast=null}
     S.pane=true;S.paneState='loading';render();
     const dest=await geocode(S.ev.loc);S.dest=dest||{...DEFAULT_DEST,text:S.ev.loc+' (approximate)'};
