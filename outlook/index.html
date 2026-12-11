@@ -166,6 +166,38 @@ svg{flex:none}
 .mail .mbd table{border-collapse:collapse;margin:10px 0 14px;font-size:13.5px}
 .mail .mbd td{padding:5px 14px 5px 0;vertical-align:top}.mail .mbd td:first-child{color:var(--odim)}
 .mail .mft{padding:12px 20px;border-top:1px solid var(--oline);display:flex;justify-content:flex-end}
+.rail .apps{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:6px;cursor:pointer;font:10px "Segoe UI",sans-serif;color:var(--otext)}
+.rail .apps:hover{background:#E8E8E8}
+.rail .apps.pulse{box-shadow:0 0 0 2px var(--lime);animation:none}
+.store{background:#fff;border-radius:10px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);font:14px/1.5 "Segoe UI",sans-serif;color:var(--otext)}
+.store .sh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--oline);font-weight:600;font-size:16px}
+.store .sh .x{margin-left:auto;border:0;background:none;color:var(--odim);display:grid;place-items:center;padding:4px;border-radius:4px;cursor:pointer}
+.store .sb{padding:16px 18px}
+.store .ssearch{display:flex;align-items:center;gap:8px;border:1px solid var(--oline);border-radius:6px;padding:7px 10px;color:var(--otext);margin-bottom:14px}
+.store .tabs2{display:flex;gap:18px;border-bottom:1px solid var(--oline);margin-bottom:14px;font-size:13px}
+.store .tabs2 span{padding:6px 0;color:var(--odim)}.store .tabs2 span.on{color:var(--ob);border-bottom:2px solid var(--ob);font-weight:600}
+.store .app{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--oline);border-radius:8px;padding:14px}
+.store .app .ic{width:56px;height:56px;border-radius:12px;background:var(--ink);display:grid;place-items:center;flex:none}
+.store .app .ic img{width:38px;height:38px;object-fit:contain}
+.store .app b{font-size:15px}.store .app small{display:block;color:var(--odim);font-size:12px}
+.store .app p{margin:6px 0 0;font-size:13px}
+.store .addb{border:0;background:var(--ob);color:#fff;border-radius:6px;padding:7px 18px;font:600 13px "Segoe UI",sans-serif;cursor:pointer;flex:none;box-shadow:0 0 0 3px rgba(189,215,49,.9)}
+.store .perm{list-style:none;padding:0;margin:12px 0}
+.store .perm li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #F0F0F0;font-size:13.5px}
+.store .sf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--oline)}
+.store .sf button{border:1px solid var(--oline);background:#fff;border-radius:6px;padding:7px 16px;font:600 13px "Segoe UI",sans-serif;cursor:pointer;color:var(--otext)}
+.store .sf button.pri{background:var(--ob);border-color:var(--ob);color:#fff;box-shadow:0 0 0 3px rgba(189,215,49,.9)}
+.store .ok{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 10px 6px;gap:8px}
+.store .ok .tick{width:54px;height:54px;border-radius:50%;background:#EAF3D2;color:#5B8A0A;display:grid;place-items:center}
+.store .smenu{position:static;margin-top:6px;width:220px;background:#fff;border:1px solid var(--oline);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;flex-direction:column;min-width:200px;z-index:2}
+.store .smenu button{border:0;background:none;text-align:left;padding:9px 14px;font:13px "Segoe UI",sans-serif;cursor:pointer;color:var(--otext)}
+.store .smenu button:disabled{color:var(--odim);cursor:default}
+.store .smenu button.hl{background:#EEF4FB;box-shadow:inset 3px 0 0 var(--lime);font-weight:600}
+.store .flist{border:1px solid var(--oline);border-radius:6px;font-size:13px}
+.store .flist>div{display:grid;grid-template-columns:1fr 90px 70px;padding:7px 10px}
+.store .flist .fh{color:var(--odim);border-bottom:1px solid var(--oline);font-size:12px}
+.store .flist .fr.sel{background:#CCE4F7;box-shadow:inset 0 0 0 1px #99C9EF}
+.store .notice-w{display:flex;gap:10px;align-items:flex-start;background:#FFF4CE;border-radius:6px;padding:9px 12px;margin-top:14px;font-size:13px}
 @media (max-width:1100px){.lcol{display:none}}
 </style>
 </head>
@@ -178,10 +210,11 @@ svg{flex:none}
  <span class="me" title="Alex Morgan"><img src="../demo/img/driver.png" alt="Alex Morgan"></span>
 </div>
 <div class="wrap">
- <div class="rail" aria-hidden="true">
+ <div class="rail">
   <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 7 8.5-7"/></svg></span>
   <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
   <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.7.7 2.7 2.4 3 5.2"/></svg></span>
+  <button class="apps" data-a="openStore" id="appsBtn" title="Apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg>Apps</button>
  </div>
  <div class="lcol" id="lcol"></div>
  <div class="main" id="main"></div>
@@ -233,10 +266,10 @@ const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client revi
 
 /* ---------- state ---------- */
 const fresh=()=>({view:'cal',ev:{title:'Client home visit – Frankton',date:TARGET,s:'10:00',e:'12:00',loc:DEFAULT_DEST.text,body:'Home visit with a client to review their support plan.'},
-  pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false});
+  pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false,installed:false,store:null});
 let S=fresh();
-const STEPS=['1 · Create the event','2 · Book in Ride-EZ','3 · Fleet approves','4 · Confirmed in Outlook'];
-function step(){if(!S.bk)return S.view==='edit'?(S.pane?1:0):0;if(S.bk.status==='pending')return 2;return 3}
+const STEPS=['1 · Add Ride-EZ to Outlook','2 · Create the event','3 · Book in Ride-EZ','4 · Fleet approves','5 · Confirmed in Outlook'];
+function step(){if(!S.installed)return 0;if(!S.bk)return S.view==='edit'?(S.pane?2:1):1;if(S.bk.status==='pending')return 3;return 4}
 let MAP=null,ROUTE=null;
 
 /* ---------- route (OSRM, falls back to a straight-line estimate) ---------- */
@@ -257,7 +290,8 @@ function render(){
   document.getElementById('lcol').innerHTML=lcol();
   document.getElementById('main').innerHTML=S.view==='cal'?calView():editView();
   document.getElementById('paneWrap').innerHTML=S.pane?paneHtml():'';
-  document.getElementById('float').innerHTML=bubbleHtml()+toastHtml()+mailHtml();
+  document.getElementById('float').innerHTML=bubbleHtml()+toastHtml()+mailHtml()+storeHtml();
+  const ab=document.getElementById('appsBtn');if(ab)ab.classList.toggle('pulse',!S.installed&&!S.store);
   placeHints();
   if(S.pane&&S.paneState==='form'&&ROUTE)drawMap();
 }
@@ -281,7 +315,7 @@ function calView(){
 function editView(){
   const e=S.ev,b=S.bk;
   return `<div class="tbar"><button class="tbtn pri" data-a="saveEvent">${I('save',16)}Save</button><button class="tbtn" data-a="discard">Discard</button><span style="width:1px;height:22px;background:var(--oline)"></span>
-   <button class="tbtn addin ${S.pane?'on':''} ${!S.pane&&!b?'pulse':''}" data-a="togglePane" id="addinBtn" title="Ride-EZ add-in"><span class="dot"><img src="../demo/img/logo-slate.png" alt="" style="width:14px;height:14px;object-fit:contain"></span><b>Ride-EZ</b> Book a vehicle</button></div>
+   ${S.installed?'':'<!--'}<button class="tbtn addin ${S.pane?'on':''} ${!S.pane&&!b?'pulse':''}" data-a="togglePane" id="addinBtn" title="Ride-EZ add-in"><span class="dot"><img src="../demo/img/logo-slate.png" alt="" style="width:14px;height:14px;object-fit:contain"></span><b>Ride-EZ</b> Book a vehicle</button>${S.installed?'':'-->'}</div>
   <div class="editor">
    <div class="erow">${I('cal',18)}<input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add a title"></div>
    <div class="erow">${I('people',18)}<input placeholder="Invite required attendees" value=""></div>
@@ -370,12 +404,43 @@ function mailHtml(){
   <div class="mft"><button class="tbtn pri" data-a="closeMail">Close</button></div></div></div>`;
 }
 
+/* ---------- add-in store ---------- */
+function storeHtml(){
+  if(!S.store)return '';
+  const head=t=>`<div class="sh">${t}<button class="x" data-a="closeStore" aria-label="Close">${I('x',18)}</button></div>`;
+  const icon=`<span class="ic"><img src="../demo/img/logo-slate.png" alt=""></span>`;
+  let body='';
+  if(S.store==='list')body=head('Add-ins for Outlook')+`<div class="sb">
+    <div class="tabs2"><span>All</span><span class="on">My add-ins</span><span>Admin-managed</span></div>
+    <div style="font-weight:600;margin-bottom:4px">Custom add-ins</div><p style="margin:0 0 10px;font-size:13px;color:var(--odim)">You have not added any custom add-ins yet.</p>
+    <div style="position:relative"><button class="addb" data-a="storeMenu" style="background:#fff;color:var(--ob);border:1px solid var(--ob)">${I('plus',14,2.4)} Add a custom add-in</button>
+    ${S.menu?`<div class="smenu"><button data-a="noop" disabled>Add from URL…</button><button data-a="storeFile" class="hl">Add from file…</button></div>`:''}</div></div>`;
+  else if(S.store==='file')body=head('Open')+`<div class="sb"><div class="ssearch" style="margin-bottom:10px">${I('text',16)}<span>This PC › Downloads</span></div>
+    <div class="flist"><div class="fh"><span>Name</span><span>Type</span><span>Size</span></div>
+    <div class="fr"><span>📄 Client visit checklist.pdf</span><span>PDF</span><span>182 KB</span></div>
+    <div class="fr sel"><span>📄 ride-ez-manifest.xml</span><span>XML file</span><span>6 KB</span></div>
+    <div class="fr"><span>📄 Fleet policy 2026.docx</span><span>Word</span><span>44 KB</span></div></div>
+    <div class="ssearch" style="margin:12px 0 0"><span style="color:var(--odim)">File name:</span><b>ride-ez-manifest.xml</b></div></div>
+    <div class="sf"><button data-a="storeList">Cancel</button><button class="pri" data-a="storeOpen">Open</button></div>`;
+  else if(S.store==='consent')body=head('Custom add-in installation')+`<div class="sb"><div class="app" style="border:0;padding:0">${icon}<div><b>Ride-EZ Pool Vehicles</b><small>Direct-Track Fleet Management · from ride-ez-manifest.xml</small></div></div>
+    <div class="notice-w">${I('lock',18)}<span>This add-in is not from the store. Only install add-ins from a source you trust.</span></div>
+    <p style="margin:12px 0 0">Ride-EZ will be able to:</p>
+    <ul class="perm"><li>${I('cal',18)}<span>Read and change the calendar event you have open</span></li><li>${I('people',18)}<span>Sign you in with your organisation account</span></li><li>${I('mail',18)}<span>Send booking details to Ride-EZ over the internet</span></li></ul></div>
+    <div class="sf"><button data-a="closeStore">Cancel</button><button class="pri" data-a="storeConsent">Install</button></div>`;
+  else if(S.store==='installing')body=head('Add Ride-EZ to Outlook?')+`<div class="sb"><div class="ok"><span class="spin" style="width:34px;height:34px"></span><b>Adding Ride-EZ…</b></div></div>`;
+  else body=head('Ride-EZ is added')+`<div class="sb"><div class="ok"><span class="tick">${I('check',28,2.6)}</span><b style="font-size:16px">Ride-EZ is ready to use</b><span style="color:var(--odim)">You will find <b style="color:var(--otext)">Ride-EZ</b> on the toolbar whenever you create or open a calendar event.</span></div></div>
+    <div class="sf"><button class="pri" data-a="storeDone">Got it</button></div>`;
+  return `<div class="modal"><div class="store" data-stop="1">${body}</div></div>`;
+}
+
 /* ---------- guidance hints ---------- */
 function placeHints(){
   document.querySelectorAll('.hint').forEach(h=>h.remove());
   const add=(el,html,cls,dx,dy)=>{if(!el)return;const r=el.getBoundingClientRect();const h=document.createElement('div');h.className='hint '+cls;h.innerHTML=html;document.body.appendChild(h);
     if(cls==='up'){h.style.left=(r.left+dx)+'px';h.style.top=(r.bottom+10)+'px'}else{h.style.left=(r.right+12)+'px';h.style.top=(r.top+dy)+'px'}};
-  if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'<b>Start here.</b> Click <b>New event</b> to plan a client visit.','left',0,0);
+  if(S.store)return;
+  if(!S.installed){if(S.view==='cal')add(document.getElementById('appsBtn'),'<b>Start here.</b> Click <b>Apps</b> to load the Ride-EZ add-in (manifest.xml) into Outlook.','left',0,2);return}
+  if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'Ride-EZ is added. Now click <b>New event</b> to plan a client visit.','left',0,0);
   else if(S.view==='edit'&&!S.pane&&!S.bk)add(document.getElementById('addinBtn'),'Click <b>Ride-EZ</b> to book a pool car for this event, without leaving Outlook.','left',0,-6);
   else if(S.view==='edit'&&S.bk&&S.bk.status==='approved'&&!S.saved)add(document.getElementById('addinBtn'),'Booking approved. Now click <b>Save</b> (top left) to put the event and its car in your calendar.','left',0,-6);
 }
@@ -387,6 +452,14 @@ document.addEventListener('click',async e=>{
   const st=e.target.closest('[data-stop]');const t=e.target.closest('[data-a]');if(!t)return;if(st&&t.dataset.a==='closeMail'&&t.classList.contains('modal'))return;
   const a=t.dataset.a;
   if(a==='reset'){S=fresh();ROUTE=null;clearTimeout(bubbleTimer);render();return}
+  if(a==='openStore'){S.store=S.installed?'done':'list';S.menu=false;render();return}
+  if(a==='closeStore'){S.store=null;render();return}
+  if(a==='storeMenu'){S.menu=!S.menu;render();return}
+  if(a==='storeFile'){S.menu=false;S.store='file';render();return}
+  if(a==='storeList'){S.store='list';render();return}
+  if(a==='storeOpen'){S.store='consent';render();return}
+  if(a==='storeConsent'){S.store='installing';render();setTimeout(()=>{S.installed=true;S.store='done';render()},1400);return}
+  if(a==='storeDone'){S.store=null;S.view='cal';render();return}
   if(a==='newEvent'){if(S.saved||S.bk){S.view='edit';render();return}S.view='edit';render();return}
   if(a==='openEvent'){S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
   if(a==='discard'){if(!S.saved){S.pane=false}S.view='cal';render();return}
