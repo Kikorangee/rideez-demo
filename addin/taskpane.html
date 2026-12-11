@@ -61,9 +61,10 @@ async function onBooked(b){
   const lines=[];
   if(!IN_OUTLOOK){status('Booking made, but this page is not open inside Outlook, so the event was not changed.','bad');return finish(b,lines)}
   const[y,mo,d]=b.pd.split('-').map(Number),[sh,sm]=b.pt.split(':').map(Number),[eh,em]=b.rt.split(':').map(Number);
-  const start=new Date(y,mo-1,d,sh,sm),end=new Date(y,mo-1,d,eh,em);if(end<=start)end.setDate(end.getDate()+1);
+  const[ry,rmo,rdd]=(b.rd||b.pd).split('-').map(Number);const start=new Date(y,mo-1,d,sh,sm),end=new Date(ry,rmo-1,rdd,eh,em);if(end<=start)end.setDate(end.getDate()+1);
   let err=await set('start',start);lines.push(err?`Start time not updated: ${err}`:`Start set to ${start.toLocaleString('en-NZ',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`);
-  err=await set('end',end);lines.push(err?`End time not updated: ${err}`:`End set to ${tl(b.rt)}`);
+  err=await set('end',end);lines.push(err?`End time not updated: ${err}`:`End set to ${(b.rd&&b.rd!==b.pd)?end.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})+', ':''}${tl(b.rt)}`);
+  lines.push(await redCategory());
   if(!EV.location.trim()&&b.dest){err=await set('location',b.dest.text);lines.push(err?`Location not updated: ${err}`:`Location set to ${b.dest.text}`)}
   if(!EV.subject.trim()){err=await set('subject','Pool vehicle trip');lines.push(err?`Subject not updated: ${err}`:'Subject set to "Pool vehicle trip"')}
   const note=`Ride-EZ pool vehicle booking #${b.no} (awaiting Fleet approval)\n${b.veh.name} ${b.veh.rego}\nPick up ${tl(b.pt)} from ${b.site.name}, return by ${tl(b.rt)}${b.rider?`\nRiding with you: ${b.rider}`:''}\n\n`;
@@ -73,9 +74,20 @@ async function onBooked(b){
   status(`<b>${bad?'Booking made, but some event updates failed':'Event updated'}</b><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${bad?'':'Remember to save or send the event.'}`,bad?'bad':'ok');
   await readEvent();finish(b);
 }
+/* red "Ride-EZ pool vehicle" category, so bookings stand out in the calendar */
+const CAT='Ride-EZ pool vehicle';
+async function redCategory(){
+  try{
+    const mc=Office.context.mailbox.masterCategories;
+    if(mc){const list=await new Promise(r=>mc.getAsync(x=>r(x.status===Office.AsyncResultStatus.Succeeded?x.value:null)));
+      if(list&&!list.some(c=>c.displayName===CAT)){const e=await new Promise(r=>mc.addAsync([{displayName:CAT,color:Office.MailboxEnums.CategoryColor.Preset0}],x=>r(x.status===Office.AsyncResultStatus.Succeeded?null:(x.error&&x.error.message)||'failed')));if(e)return `Red category not created: ${e}`}}
+    const e=await new Promise(r=>item().categories.addAsync([CAT],x=>r(x.status===Office.AsyncResultStatus.Succeeded?null:(x.error&&x.error.message)||'failed')));
+    return e?`Red category not added: ${e}`:'Red "Ride-EZ pool vehicle" category added';
+  }catch(e){return `Red category not added: ${e.message}`}
+}
 function finish(b){
   document.getElementById('body').innerHTML=`<div class="done"><h2>Booking #${esc(b.no)} sent to Fleet</h2>
-   <div>${esc(b.veh.name)} ${esc(b.veh.rego)}</div><div>Pick up ${esc(tl(b.pt))}, ${esc(b.site.name)}</div><div>Return by ${esc(tl(b.rt))}</div>${b.rider?`<div>Riding with you: ${esc(b.rider)}</div>`:''}
+   <div>${esc(b.veh.name)} ${esc(b.veh.rego)}</div><div>Pick up ${esc(tl(b.pt))}, ${esc(b.site.name)}</div><div>Return by ${esc(tl(b.rt))}${b.rd&&b.rd!==b.pd?' on '+esc(b.rd):''}</div>${b.rider?`<div>Riding with you: ${esc(b.rider)}</div>`:''}
    <p style="color:#6B767D;margin:10px 0 0">Test build: Fleet approval is not connected yet.</p>
    <button class="btn" id="again">Make another booking</button></div>`;
   document.getElementById('again').onclick=()=>{BOOKED=false;status('');loadBooking()};

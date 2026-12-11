@@ -999,7 +999,7 @@ if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.ass
   EMB_PF={pd:okD(q.get('pd'))?q.get('pd'):'',pt:okT(q.get('pt'))?q.get('pt'):'',rt:okT(q.get('rt'))?q.get('rt'):''};S.search=freshSearch();
   document.documentElement.classList.add('embed');if(location.hash!=='#home')history.replaceState(null,'','#home')}
 function embSend(){if(!EMBED||EMB_SENT||!S.bk||S.bk.rider==='pending')return;EMB_SENT=true;const b=S.bk,v=VEH(b.vk),P=SITE(b.site);
-  try{parent.postMessage({type:'rideez-booked',bk:{no:b.no,veh:{name:v.name,type:v.type,rego:v.rego,photo:'../demo/'+v.photo},site:{name:P.name,address:P.address,lat:P.lat,lng:P.lng},dest:b.dest?{text:b.dest.name,lat:b.dest.lat,lng:b.dest.lng}:null,pd:b.pd,pt:b.pt,rt:b.rt,rider:b.rider==='accepted'?RIDER.name:'',purpose:b.purpose||'',repeat:b.repeatTxt||''}},'*')}catch(e){}}
+  try{parent.postMessage({type:'rideez-booked',bk:{no:b.no,veh:{name:v.name,type:v.type,rego:v.rego,photo:'../demo/'+v.photo},site:{name:P.name,address:P.address,lat:P.lat,lng:P.lng},dest:b.dest?{text:b.dest.name,lat:b.dest.lat,lng:b.dest.lng}:null,pd:b.pd,pt:b.pt,rd:b.rd||b.pd,rt:b.rt,rider:b.rider==='accepted'?RIDER.name:'',purpose:b.purpose||'',repeat:b.repeatTxt||''}},'*')}catch(e){}}
 const rdOf=s=>addDays(s.pd,s.nights||0);
 let APPROVING=false,SCROLLDROP=false,ACCOPEN=false,WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
 
