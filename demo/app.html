@@ -994,7 +994,7 @@ try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Objec
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* Outlook add-in mode: the same booking screens run inside the Ride-EZ panel in Outlook, filled in from the calendar event */
 let EMB_SENT=false;var EMB_PF=null;
-if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.assign(fresh(),{signedIn:true,favs:keep.favs||[],history:keep.history||[]});
+if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.assign(fresh(),{signedIn:true,favs:keep.favs||[],history:keep.history||[]});try{const d=JSON.parse(localStorage.getItem('rideez-driver-demo-v4')||'null');if(d&&d.rsPref)S.rsPref=d.rsPref}catch(e){}
   const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
   EMB_PF={pd:okD(q.get('pd'))?q.get('pd'):'',pt:okT(q.get('pt'))?q.get('pt'):'',rt:okT(q.get('rt'))?q.get('rt'):''};S.search=freshSearch();
   document.documentElement.classList.add('embed');if(location.hash!=='#home')history.replaceState(null,'','#home')}
@@ -1407,7 +1407,7 @@ function vTurbo(){const F=S.favs||[],P=prevTrips();
   <div class="sec">Previous trips</div>${P.map((t,i)=>card(t,String(i),false)).join('')}
   </main>`+tabs('home')}
 function vSummary(){
-  const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest)MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
+  const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest&&S.rsPref!=='no')MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
   const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],multi=s.multi&&(s.legs||[]).length,rp=REPEAT.find(r=>r[0]===s.repeat),fav=isFav();
   return topBar('Confirm your booking',true)+`<main>
   <div class="card cfm"><h2 style="font-size:20px;margin-bottom:6px">Tu Meke, ${esc(ME.first)}!</h2>
@@ -1831,6 +1831,9 @@ function vMe(){
   <div class="sec">Vehicle access</div>
   <div class="card" style="padding:4px 14px">${[['keyless','Keyless','Unlock and lock with Bluetooth on this phone'],['keys','Regular keys','Collect the keys from reception']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-acc="${k}" ${S.pref&&(S.pref.access===k||S.pref.both)?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
    <p class="small dim" style="margin:6px 0 10px">${S.pref&&S.pref.both?'Both ticked: you will choose keyless or regular keys on each booking.':S.pref&&S.pref.access?'Used for every new booking.':'Nothing ticked: you will be asked on your next booking.'}</p></div>
+  <div class="sec">Ride share requests</div>
+  <div class="card" style="padding:4px 14px">${[['yes','Yes','Accept ride share requests from colleagues'],['no','No','Do not send me ride share requests']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-rs="${k}" ${(S.rsPref||'yes')===k?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
+   <p class="small dim" style="margin:6px 0 10px">${S.rsPref==='no'?'You will not get ride share requests.':'Colleagues can ask for a seat on your trips.'}</p></div>
   <div class="sec">Road user charges · last driven vehicle</div>
   ${rucCard()}
   <div class="sec">Help</div>
@@ -2006,6 +2009,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
   if(t.id==='parkAway'){S.bk.parkAway=t.checked;if(S.bk.rc.park)parkCheck(S.bk);save();return}
+  if(t.dataset&&t.dataset.rs){S.rsPref=t.dataset.rs;save();render();return}
   if(t.dataset&&t.dataset.acc){const on=[...document.querySelectorAll('[data-acc]')].filter(x=>x.checked).map(x=>x.dataset.acc);S.pref=on.length>1?{both:true}:on.length?{access:on[0],bt:on[0]==='keyless'?'yes':null}:null;save();render();return}
   if(t.id==='sumShare'){s.rsOn=t.checked;save();return}
   if(t.id==='bkPrev'){if(t.value!=='')usePrev(t.value);return}
@@ -2105,6 +2109,7 @@ document.addEventListener('click',async e=>{
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
     /* spare seats offered: a colleague's ride share request comes in for the driver to accept or decline */
+    if(S.rsPref==='no'){S.bk.rider='none';save();go('#home');return}
     if(s.rsAns){S.bk.rider=s.rsAns;if(s.rsAns==='accepted')log('rideshare',RIDER.name);save();go('#home');return}
     if(s.rsOn!==false){S.bk.rider='pending';save();go('#rideshare');return}
     S.bk.rider='none';save();go('#home');return}
