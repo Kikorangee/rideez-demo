@@ -21,7 +21,8 @@ h1{font:600 28px Poppins,system-ui,sans-serif;margin:0 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px var(--line);padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;border-top:4px solid var(--lime);transition:transform .15s,box-shadow .15s}
 a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.10),0 0 0 1px var(--line)}
-.card .ic{width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+.card .icons{display:flex;gap:8px;align-items:center}.card .icons img{width:44px;height:44px;border-radius:12px;display:block}
+.card .shot{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
 .card h2{font:600 18px Poppins,system-ui,sans-serif;margin:0}
 .card p{margin:0;color:var(--side);font-size:14px}
 .card .go{margin-top:auto;font:600 14px Poppins,system-ui,sans-serif;color:var(--limed)}
@@ -36,21 +37,24 @@ footer img{height:18px;display:block}
   <p class="lead">Pool vehicle booking. Choose an app to open it.</p>
   <div class="grid">
     <a class="card" href="demo/driver.html">
-      <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+      <span class="icons"><img src="demo/img/icon-192.png" alt="Ride-EZ"></span>
       <h2>Driver app</h2>
       <p>Book a pool vehicle on your phone, do the pre-start inspection, unlock the car with keyless entry, then return and lock it.</p>
+      <img class="shot" src="img/landing/driver-app.jpg" alt="Ride-EZ Driver app home screen" loading="lazy">
       <span class="go">Open →</span>
     </a>
     <a class="card" href="outlook/">
-      <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+      <span class="icons"><img src="demo/img/icon-192.png" alt="Ride-EZ"></span>
       <h2>Book from Outlook</h2>
       <p>Book a pool car from your desk inside an Outlook calendar event, and watch Fleet approve it in the management portal.</p>
+      <img class="shot" src="img/landing/outlook.jpg" alt="Ride-EZ panel in an Outlook new event" loading="lazy">
       <span class="go">Open →</span>
     </a>
     <a class="card" href="gcal/">
-      <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg></span>
+      <span class="icons"><img src="demo/img/icon-192.png" alt="Ride-EZ"></span>
       <h2>Book from Google Calendar</h2>
       <p>Add Ride-EZ to Google Calendar, then book a pool car from the side panel. Ride-EZ adds the trip to your calendar in red.</p>
+      <img class="shot" src="img/landing/google-calendar.jpg" alt="Ride-EZ side panel in Google Calendar" loading="lazy">
       <span class="go">Open →</span>
     </a>
   </div>
