@@ -286,6 +286,12 @@ async function geocode(q){
   return null;
 }
 
+async function setDest(q){
+  q=(q||'').trim();
+  if(!q){S.dest=null;ROUTE=null;S.sites=SITES.map(site=>({site,d:null}));S.site=SITES[0];return}
+  const dest=await geocode(q);S.dest=dest||{...DEFAULT_DEST,text:q+' (approximate)'};
+  S.sites=SITES.map(site=>({site,d:km(site,S.dest)})).sort((x,y)=>x.d-y.d);S.site=S.sites[0].site;
+}
 /* ---------- render ---------- */
 function render(){
   document.getElementById('steps').innerHTML=STEPS.map((t,i)=>`<span class="st ${i===step()?'on':i<step()?'done':''}">${i<step()?'✓ ':''}${t}</span>`).join('');
@@ -337,10 +343,12 @@ function paneHtml(){
   if(S.paneState==='loading')return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez"><div class="status wait"><span class="spin"></span>Reading your event…</div></div></div>`;
   if(!b){const site=S.site;
     return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez">
-    <div class="box"><div class="kv"><span class="k">When</span><span class="v">${dshort(e.date)}<br><span style="font-weight:400">${tl(e.s)} – ${tl(e.e)}</span></span></div><div class="kv"><span class="k">Going to</span><span class="v">${esc(S.dest?S.dest.text:e.loc)}</span></div><div class="kv"><span class="k">Driver</span><span class="v">${ME.name}</span></div></div>
-    <p class="note">Taken from your calendar event.</p>
-    <div class="lbl">Pick up from</div><select id="rzSite">${S.sites.map(x=>`<option value="${x.site.id}" ${x.site.id===site.id?'selected':''}>${esc(x.site.name)} · ${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</option>`).join('')}</select>
-    <div id="rzMap"></div><div class="rt" id="rzRt">${ROUTE?rtHtml():'<span>Planning the route…</span>'}</div>
+    <div class="lbl" style="margin-top:0">Where are you going?</div><input id="rzDest" value="${esc(e.loc)}" placeholder="Type an address or suburb">
+    <div class="lbl">Date</div><input type="date" id="rzDate" value="${e.date}">
+    <div class="lbl">Time</div><div style="display:flex;gap:6px;align-items:center"><select id="rzS">${times(e.s)}</select><span>to</span><select id="rzE">${times(e.e)}</select></div>
+    <p class="note">Changes here update your Outlook event.</p>
+    <div class="lbl">Pick up from</div><select id="rzSite">${S.sites.map(x=>`<option value="${x.site.id}" ${x.site.id===site.id?'selected':''}>${esc(x.site.name)}${x.d!=null?` · ${x.d<10?x.d.toFixed(1):Math.round(x.d)} km`:''}</option>`).join('')}</select>
+    ${S.dest?`<div id="rzMap"></div><div class="rt" id="rzRt">${ROUTE?rtHtml():'<span>Planning the route…</span>'}</div>`:`<div class="rt" id="rzRt"><span>Enter where you are going to plan the route.</span></div>`}
     <div class="lbl">Suggested vehicle</div>
     <div class="veh"><img src="${VEH.photo}" alt=""><div style="flex:1"><b>${VEH.name}</b><div style="font-size:12px;color:var(--dim)">${VEH.type}</div><span class="rego">${VEH.rego}</span><div class="fl">Fuel<div class="bar"><i style="width:${VEH.fuel}%"></i></div><b>${VEH.fuel}%</b></div></div></div>
     <div class="lbl">Repeat</div><select id="rzRep">${REPEATS.map(r=>`<option>${r}</option>`).join('')}</select>
@@ -470,18 +478,16 @@ document.addEventListener('click',async e=>{
   if(a==='saveEvent'){readEvent();if(!S.ev.title.trim()||!S.ev.s||!S.ev.e||S.ev.e<=S.ev.s){S.warn='Add a title and a start and end time before you save.';render();return}S.warn=null;S.saved=true;S.view='cal';S.pane=false;render();return}
   if(a==='togglePane'||a==='changeBk'){readEvent();
     if(S.pane&&a==='togglePane'){S.pane=false;render();return}
-    {const miss=[!S.ev.title.trim()&&'a title',(!S.ev.s||!S.ev.e)&&'a start and end time',!S.ev.loc.trim()&&'a location'].filter(Boolean);
-     if(!miss.length&&S.ev.e<=S.ev.s)miss.push('an end time after the start time');
-     if(miss.length){S.warn='Add '+miss.join(', ').replace(/, ([^,]*)$/,' and $1')+' first, so Ride-EZ can plan the trip.';render();return}S.warn=null}
+    S.warn=null;
     if(a==='changeBk'){S.bk=null;S.bubble=null;S.toast=null}
     S.pane=true;S.paneState='loading';render();
-    const dest=await geocode(S.ev.loc);S.dest=dest||{...DEFAULT_DEST,text:S.ev.loc+' (approximate)'};
-    S.sites=SITES.map(site=>({site,d:km(site,S.dest)})).sort((x,y)=>x.d-y.d);S.site=S.sites[0].site;
-    await new Promise(r=>setTimeout(r,600));S.paneState='form';planRoute();return}
+    await setDest(S.ev.loc);await new Promise(r=>setTimeout(r,600));S.paneState='form';if(S.dest)planRoute();else render();return}
   if(a==='closePane'){S.pane=false;render();return}
   if(a==='book'){readEvent();
-    if(!S.ev.title.trim()||!S.ev.loc.trim()){document.getElementById('rzErr').textContent='Give the event a title and a location first.';return}
-    if(S.ev.e<=S.ev.s){document.getElementById('rzErr').textContent='The event must end after it starts.';return}
+    if(!S.ev.loc.trim()||!S.dest){document.getElementById('rzErr').textContent='Enter where you are going.';return}
+    if(!S.ev.s||!S.ev.e){document.getElementById('rzErr').textContent='Choose a start and end time.';return}
+    if(S.ev.e<=S.ev.s){document.getElementById('rzErr').textContent='The trip must end after it starts.';return}
+    if(!S.ev.title.trim())S.ev.title='Trip to '+S.ev.loc;
     const r=ROUTE||await route(S.site,S.dest);
     S.bk={no:Math.floor(4100+Math.random()*800),status:'pending',veh:VEH,site:S.site,dest:S.dest,km:r.km,ret:S.ev.e,repeat:document.getElementById('rzRep').value,rider:(v=>v==='Nobody'?'':v)(document.getElementById('rzRider').value),cc:document.getElementById('rzCc').value,note:document.getElementById('rzNote').value.trim()};
     S.paneState='done';render();
@@ -496,8 +502,14 @@ document.addEventListener('click',async e=>{
   if(a==='openMail'){S.mail=true;render();return}
   if(a==='closeMail'){S.mail=false;S.toast=null;render();return}
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
   if(e.target.id==='rzSite'){S.site=SITES.find(s=>s.id===e.target.value);planRoute()}
+  if(['rzDate','rzS','rzE'].includes(e.target.id)){readEvent();const v=e.target.value;if(e.target.id==='rzDate'&&v)S.ev.date=v;if(e.target.id==='rzS')S.ev.s=v;if(e.target.id==='rzE')S.ev.e=v;
+    if(e.target.id==='rzS'&&v&&(!S.ev.e||S.ev.e<=v)){const[h,m]=v.split(':').map(Number);S.ev.e=`${pad(Math.min(h+1,19))}:${pad(m)}`}
+    render();if(ROUTE)drawMap()}
+  if(S.pane&&!S.bk&&['evDate','evS','evE'].includes(e.target.id)){readEvent();render();if(ROUTE)drawMap()}
+  if(S.pane&&!S.bk&&e.target.id==='evLoc'){readEvent();ROUTE=null;render();await setDest(S.ev.loc);if(S.dest)planRoute();else render()}
+  if(e.target.id==='rzDest'){readEvent();S.ev.loc=e.target.value;ROUTE=null;S.paneState='form';render();await setDest(S.ev.loc);if(S.dest)planRoute();else render()}
 });
 addEventListener('resize',placeHints);
 render();
