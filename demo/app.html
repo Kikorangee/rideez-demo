@@ -875,6 +875,9 @@ main.homefull .homeb3{margin-top:auto!important;margin-bottom:auto!important}
 main.homefull .homelogo{flex:0 0 auto!important;padding:0 0 14px!important;min-height:0!important}
 .embed .tabs{display:none!important}
 .embed body,.embed main{padding-bottom:16px!important}
+/* keyless screen: email bottom-left, phone bottom-right, above the tab bar */
+.ksh .khelp{position:fixed;top:auto!important;left:14px;right:14px;bottom:calc(var(--tabh,74px) + 12px);justify-content:space-between;pointer-events:none;z-index:45}
+.ksh .khelp .hb{pointer-events:auto;width:46px;height:46px}
 </style>
 </head>
 <body>
