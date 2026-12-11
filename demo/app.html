@@ -1315,13 +1315,14 @@ function vSummary(){
 function vResults(){
   const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}
   return topBar('Select vehicle',true)+`<main>
+  ${(S.unsafe||[]).length&&!S.bk?`<div class="notice n-info" style="margin-bottom:10px">${I('key',20)}<div>Choose another vehicle. Your new booking will be sent for approval again.</div></div>`:''}
   <p class="small dim" style="margin:2px 4px 10px"><b style="color:var(--slate)">${VEH_TPL.length} vehicles</b> at ${esc(site.name)}<br>${esc(DT(s.pd,s.pt))} → ${esc(DT(rdOf(s),s.rt))}</p>
   ${VEH_TPL.map(v=>`<div class="card"><div class="vc">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${rucLine(v)}${keyLine(S.search.access)}
-   <div class="btns" style="margin-top:10px"><button class="btn sm dark" style="width:100%" data-a="bookVeh" data-id="${v.k}">Select this vehicle</button></div></div>`).join('')}
+   ${(S.unsafe||[]).includes(v.k)?`<div class="notice n-bad" style="margin-top:10px">${I('warn',20)}<div>Reported unsafe. This vehicle is not available.</div></div>`:`<div class="btns" style="margin-top:10px"><button class="btn sm dark" style="width:100%" data-a="bookVeh" data-id="${v.k}">Select this vehicle</button></div>`}</div>`).join('')}
   </main>`;
 }
 function vBest(){
-  const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}const v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0];
+  const s=S.search,site=SITE(s.site);if(!site){go('#book');return ''}const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0];
   return topBar('Most suitable vehicle',true)+`<main>
   <p class="small dim" style="margin:2px 4px 10px">Best match for your trip from ${esc(site.short)}.</p>
   <div class="card best"><div class="pic"><img src="${v.photo}" alt="${esc(v.name)}"></div>
@@ -1750,7 +1751,7 @@ function modal(){
    <p class="small dim" style="margin:6px 0 10px;text-align:center">Before you drive, walk around the vehicle. Notice any vehicle damage?</p>
    ${dmgList(pre)}
    <div class="btns two"><button class="btn" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}${pre.length?'Report more':'Report damage'}</button><button class="btn" data-a="preNone">${I('check',18,2.4)}${pre.length?'No more damage':'No damage'}</button></div>
-   <p class="small dim" style="margin:10px 0 0">If anything makes the vehicle unsafe to drive, report it as Unsafe and do not drive.</p></div></div>`}
+   <p class="small dim" style="margin:10px 0 0">If anything makes the vehicle unsafe to drive, report it as Unsafe and do not drive. You will then be returned to the Select vehicle page, where you can choose another vehicle. The new vehicle will need to be approved again.</p></div></div>`}
   if(MODAL==='postcheck'){const b=S.bk;
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Final vehicle check</h2>
    <p style="margin:8px 0 12px;text-align:center;font:600 18px Poppins">Notice any vehicle damage?</p>
@@ -1826,7 +1827,7 @@ function render(){
   if((r==='locate'||(['where','when','pickup'].includes(r)&&LOCOV))&&GEO&&GEO.state==='done')mkMap(r==='locate'?'map':'locMap',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
   if((r==='locate'||(['where','when','pickup'].includes(r)&&LOCOV))&&!GEO)startGeo();
   if(r==='summary'){const s=S.search,P=SITE(s.site);if(s.multi&&(s.legs||[]).length)multiMap('sumMap',s.legs,'sumInfo');else if(P&&s.retMode==='other'&&s.dest)routeMap('sumMap',P,s.dest,false,'sumInfo');else if(P)mkMap('sumMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
-  if(r==='best'&&VEHMAP){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0],p=vPos(v,site),vm={...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]};if(s.retMode==='other'&&s.dest){const d=s.dest;mkMap('vehMap',{markers:[vm,{lat:d.lat,lng:d.lng,html:END_PIN}]})}else mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[vm]})}
+  if(r==='best'&&VEHMAP){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],p=vPos(v,site),vm={...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]};if(s.retMode==='other'&&s.dest){const d=s.dest;mkMap('vehMap',{markers:[vm,{lat:d.lat,lng:d.lng,html:END_PIN}]})}else mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[vm]})}
   if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if((B.legs||[]).length&&B.legs[0].dest)multiMap('stMap',B.legs,'stInfo');else if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
@@ -1946,7 +1947,7 @@ document.addEventListener('click',async e=>{
   if(a==='toSummary'){const er=bookErr();if(er){document.getElementById('bkErr').textContent=er;return}go('#summary');return}
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!s.site||!s.dest){go('#when');return}
-    const rd=repDates(),v=VEH(b.dataset.id);
+    const rd=repDates(),v=VEH(b.dataset.id);if(!v||(S.unsafe||[]).includes(v.k))return;
     {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.multi&&(s.legs||[]).length){busy='ruc';const r=await multiRoute(tripStops(s.legs));busy=null;km=r.km}else if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
      if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
     S.seq++;
@@ -1969,7 +1970,7 @@ document.addEventListener('click',async e=>{
     const rep={...DM,at:Date.now(),no:S.bk.no,vk:S.bk.vk};delete rep.sample;
     S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();
     if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
-    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}MODAL=null;save();go('#home');toast('Unsafe damage reported. Do not drive. The administrator has been alerted.');return}
+    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}S.unsafe=(S.unsafe||[]).concat([B.vk]);S.history.unshift(B);S.bk=null;MODAL=null;save();go('#results');toast('Unsafe damage reported. Please choose another vehicle. It will need to be approved again.');return}
      MODAL='precheck';go(B.access==='keys'?'#started':'#keys');toast('Damage report saved.');return}}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;go('#results');return}
