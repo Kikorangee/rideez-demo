@@ -828,6 +828,10 @@ body{font-weight:500;color:#2B353C}
 .fspin{display:flex;align-items:center;gap:8px;font:600 14px Poppins;color:#38444D;padding:0 6px}
 .btns.homeb{gap:10px}
 .btns.homeb .btn{margin-top:0;min-height:64px;font-size:16px;flex-direction:column;gap:4px;line-height:1.15}
+.homeb2{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.homeb2 .hrow{display:flex;align-items:center;gap:14px}
+.homeb2 .btn{flex:0 0 46%;width:46%;margin:0;min-height:72px;font-size:16px;flex-direction:column;gap:4px;line-height:1.15}
+.homeb2 p{margin:0;flex:1;font-size:14.5px;line-height:1.4;color:#2B353C}
 </style>
 </head>
 <body>
@@ -1086,7 +1090,7 @@ function vHome(){
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted.</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book one and collect it here on the day.</p></div>
-    <div class="btns two homeb"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Turbo Book</button></div>
+    <div class="homeb2"><div class="hrow"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><p>Start a new trip. Choose the purpose, the time and where you are going.</p></div><div class="hrow"><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Turbo Book</button><p>Book again in a few taps from a favourite or a previous trip.</p></div></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
@@ -1121,7 +1125,7 @@ function readWheels(){
   ['p','r'].forEach(k=>{const h=val('wH'+k);if(h==null)return;let H=+h%12;if(val('wA'+k)==='pm')H+=12;const t=`${pad(H)}:${val('wM'+k)}`;if(k==='p'){const d=val('wD');if(t!==s.pt||(d&&d!==s.pd))s.ptNow=false;s.pt=t;if(d)s.pd=d}else{s.rt=t;const d=val('wDr');if(d)s.nights=Math.max(0,Math.round((toDate(d)-toDate(s.pd))/864e5))}});
   save();
   const lp=document.getElementById('lblP'),lr=document.getElementById('lblR');
-  if(lp)lp.textContent=pickLabel(s);if(lr)lr.textContent=DT(rdOf(s),s.rt);
+  if(lp)lp.textContent=pickLabel(s);if(lr)lr.textContent=toLabel(s);
   const te=document.getElementById('timeErr');if(te){const m=timeErr();te.textContent=m;const rb=document.querySelector('[data-w="r"]');if(rb)rb.classList.toggle('bad',!!m)}
 }
 function repDates(){
@@ -1136,6 +1140,8 @@ function repDates(){
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
 let VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
 /* step pages move on by themselves once complete */
+/* To label reads Today or Tomorrow, like the From label */
+function toLabel(s){const d=rdOf(s),t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);return d===ymd(t)?`Today · ${tlabel(s.rt)}`:d===ymd(tm)?`Tomorrow · ${tlabel(s.rt)}`:DT(d,s.rt)}
 function autoPickup(){const s=S.search;if(!SITE(s.site)){const pos=(GEO&&GEO.state==='done')?{lat:GEO.lat,lng:GEO.lng}:FALLBACK_POS;s.site=nearest(pos,1)[0].site.id;s.puAuto=true}
   if(!s.retMode){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}}save()}
 function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=true;s.repeat=''}if(s.multi){go('#pickup');return}autoPickup();go('#summary')}
@@ -1200,7 +1206,7 @@ function vWhen(){
   <div class="card"><div class="wlbl" style="margin-top:0">When:</div>
    <div class="fs"><button class="pick dk ${OPEN==='p'?'open':''}" data-a="openTP" data-w="p">${I('cal',22)}<div style="flex:1"><div class="l kfrom">From</div><div class="val" id="lblP">${esc(pickLabel(s))}</div></div>${I(OPEN==='p'?'down':'chev',18)}</button>${OPEN==='p'?pickerHtml('p')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div style="height:10px"></div>
-    <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
+    <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(toLabel(s))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="durs">${DURS.map(([h,l])=>`<button class="${s.dur===h?'on':''}" data-a="dur" data-h="${h}">${l}</button>`).join('')}</div>
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
    <select id="bkRepeat"><option value="">Repeat booking</option><option value="none" ${s.repAns&&!s.repeat?'selected':''}>Does not repeat</option>${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
