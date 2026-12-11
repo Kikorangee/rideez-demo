@@ -1874,7 +1874,7 @@ function modal(){
    <p class="small dim" style="margin:6px 0 10px;text-align:center">Before you drive, walk around the vehicle. Notice any vehicle damage?</p>
    ${dmgList(pre)}
    <div class="btns two"><button class="btn" data-a="newDamage" data-ctx="pre">${I('add',18,2.4)}${pre.length?'Report more':'Report damage'}</button><button class="btn" data-a="preNone">${I('check',18,2.4)}${pre.length?'No more damage':'No damage'}</button></div>
-   <p class="small dim" style="margin:10px 0 0">If anything makes the vehicle unsafe to drive, report it as Unsafe and do not drive. You will then be returned to the Select vehicle page, where you can choose another vehicle. The new vehicle will need to be approved again.</p></div></div>`}
+   </div></div>`}
   if(MODAL==='postcheck'){const b=S.bk;
    return `<div class="modal"><div class="in kintro"><h2 style="font-size:20px">Final vehicle check</h2>
    <p style="margin:8px 0 12px;text-align:center;font:600 18px Poppins">Notice any vehicle damage?</p>
