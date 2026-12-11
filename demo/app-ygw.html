@@ -1211,7 +1211,7 @@ function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=t
 const DURS=[['1','1 hr'],['2','2 hrs'],['4','4 hrs'],['all','All day']];
 function setDur(h){const s=S.search,st=toDate(s.pd,s.pt);let en;if(h==='all'){en=new Date(st.getFullYear(),st.getMonth(),st.getDate(),23,55);if(en<=st)en=new Date(st.getTime()+36e5)}else en=new Date(st.getTime()+(+h)*36e5);
   s.nights=Math.round((new Date(en.getFullYear(),en.getMonth(),en.getDate())-new Date(st.getFullYear(),st.getMonth(),st.getDate()))/864e5);s.rt=`${pad(en.getHours())}:${pad(en.getMinutes())}`;s.dur=h;save()}
-function whenAuto(ms,force){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;const s=S.search;if(route()==='when'&&!OPEN&&(s.repAns||force)&&!whenErr()){quickGo()}},ms)}
+function whenAuto(ms,force){return;/* no automatic jump: the driver taps Continue */clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;const s=S.search;if(route()==='when'&&!OPEN&&(s.repAns||force)&&!whenErr()){quickGo()}},ms)}
 /* previous trips: two sample trips plus every completed booking, newest first */
 const SAMPLE_PREV=[{site:'ham2',dest:'ham2',purpose:'Client home visit'},{site:'ham2',dest:'man',purpose:'Partner agency meeting'}];
 const tripSig=t=>JSON.stringify([t.site,t.legs?null:(t.dest||(t.destObj&&(t.destObj.office||t.destObj.name))||null),t.legs?t.legs.map(l=>l.site+'>'+l.to):null]);
@@ -1279,7 +1279,7 @@ function vWhen(){
   ${prevTrips().length?`<select id="bkPrev" style="margin-top:10px"><option value="">Favourite or previous trip</option>${(S.favs||[]).length?`<optgroup label="Favourites">${S.favs.map((t,i)=>`<option value="f${i}">★ ${esc(prevLabel(t))}</option>`).join('')}</optgroup>`:''}<optgroup label="Previous trips">${prevTrips().map((t,i)=>`<option value="${i}">${esc(prevLabel(t))}</option>`).join('')}</optgroup></select>`:''}
   <button class="pick dk" style="margin-top:10px;width:100%" data-a="multiOn">${I('flag',22)}<div style="flex:1;text-align:left"><div class="val">Multiple trips</div></div>${I('chev',18)}</button>
   </div>
-  ${s.repAns&&!whenErr()?`<button class="btn sec2" style="margin-top:12px" data-a="whenNext">Next</button>`:''}
+  ${!whenErr()?`<div class="btns"><button class="btn" data-a="whenNext">Continue</button></div>`:''}
   <div class="err" id="bkErr"></div></main>`+tabs('home');
 }
 /* booking step 2: pick-up address, with the times carried from step 1 */
@@ -1943,7 +1943,7 @@ function nextEls(){
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
   if(r==='home'||r===''){if(!b||!['approved','active','blocked'].includes(b.status))return Q('.bigbook,.turbob');if(b.status==='approved')return Q('[data-a=finishInspect]');if(b.status==='active')return Q('#kdock,#rpull');return Q('[data-a=clearBlocked]')}
   if(r==='book')return Q('[data-a=forWho]');
-  if(r==='when'){if(MODAL)return [];if(OPEN)return Q('[data-a=tpDone]');return Q('.durs button')}
+  if(r==='when'){if(MODAL)return [];if(OPEN)return Q('[data-a=tpDone]');if(!TODONE)return Q('.durs button');return Q('[data-a=whenNext]')}
   if(r==='pickup'){if(LOCOV)return Q('[data-a=confirmPos]');if(!SITE(s.site)||PUEDIT)return Q('[data-a=locOpen],#bkPuWf,#puAddr');return []}
   if(r==='dropoff'){if(!s.retMode)return Q('[data-a=retYes],[data-a=retNo]');if(s.retMode==='other'&&!s.retTo)return Q('#bkRetWf,#retAddr');return []}
   if(r==='sites')return Q('.ov .loc');
