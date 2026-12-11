@@ -1,0 +1,32 @@
+{
+  "timeZone": "Pacific/Auckland",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      { "userSymbol": "Calendar", "serviceId": "calendar", "version": "v3" }
+    ]
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/calendar.addons.execute",
+    "https://www.googleapis.com/auth/calendar.addons.current.event.read",
+    "https://www.googleapis.com/auth/calendar",
+    "https://www.googleapis.com/auth/script.locale"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Ride-EZ",
+      "logoUrl": "https://kikorangee.github.io/rideez-demo/addin/assets/icon-128.png",
+      "layoutProperties": {
+        "primaryColor": "#38444D",
+        "secondaryColor": "#BDD731"
+      },
+      "homepageTrigger": { "runFunction": "onHomepage", "enabled": true },
+      "useLocaleFromApp": true
+    },
+    "calendar": {
+      "eventOpenTrigger": { "runFunction": "onEventOpen" },
+      "currentEventAccess": "READ"
+    }
+  }
+}
