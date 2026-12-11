@@ -783,6 +783,13 @@ body{font-weight:500;color:#2B353C}
 .stopl>div+div{border-top:1px solid #E3E7EA}
 .stopl b{display:block;font-size:15px}
 .stopl span:not(.numpin){display:block;font-size:13.5px;color:#4A5660}
+
+/* set-up pop-ups: roomier, with an explanation under the title */
+.modal .in.kintro.setup{padding:24px 22px;max-width:400px}
+.setup .sdesc{margin:8px 0 6px;font-size:15px;line-height:1.5;color:#2B353C;text-align:center}
+.setup .btn.retb{min-height:96px;font-size:16px;gap:8px}
+.setup .btn.retb svg{width:24px;height:24px}
+.setup label.f{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1133,12 +1140,12 @@ function vWhen(){
     <div style="height:10px"></div>
     <button class="pick lm ${OPEN==='r'?'open':''} ${te?'bad':''}" data-a="openTP" data-w="r">${I('clock',22)}<div style="flex:1"><div class="l kfrom">To</div><div class="val" id="lblR">${esc(DT(rdOf(s),s.rt))}</div></div>${I(OPEN==='r'?'down':'chev',18)}</button>${OPEN==='r'?pickerHtml('r')+'<div class="btns" style="margin-top:6px"><button class="btn sm" style="width:100%" data-a="tpDone">Done</button></div>':''}
     <div class="err" id="timeErr" style="margin:6px 2px 0">${esc(te)}</div></div>
-   <select id="bkRepeat"><option value="">Is it a repeat booking?</option><option value="none" ${s.repAns&&!s.repeat?'selected':''}>Does not repeat</option>${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
+   <select id="bkRepeat"><option value="">Repeat booking</option><option value="none" ${s.repAns&&!s.repeat?'selected':''}>Does not repeat</option>${REPEAT.filter(r=>r[0]).map(([v,l])=>`<option value="${v}" ${s.repeat===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
     ${s.repeat&&s.repeat!=='pick'?`<label class="f" style="margin:10px 0 0">Until<input type="date" id="bkUntil" min="${s.pd}" value="${esc(s.until)}"></label>`:''}
     ${s.repeat==='pick'?`<label class="f" style="margin:10px 0 0">Add a start date<input type="date" id="bkAdd" min="${addDays(s.pd,1)}"></label>`:''}
     ${s.repeat?`<div class="small dim" style="margin-top:8px">${rd.length?`Also books ${rd.length} more date${rd.length===1?'':'s'}, same times:<div class="chips">${rd.slice(0,12).map(d=>`<button ${s.repeat==='pick'?`data-a="repRm" data-d="${d}"`:''}>${esc(dshort(d))}${s.repeat==='pick'?I('x',12):''}</button>`).join('')}${rd.length>12?`<span class="small">+${rd.length-12} more</span>`:''}</div>`:(s.repeat==='pick'?'Add the start date of each extra booking.':'Choose when the repeats end.')}</div>`:''}
+  <button class="pick dk" style="margin-top:10px;width:100%" data-a="multiOn">${I('flag',22)}<div style="flex:1;text-align:left"><div class="val">Multiple trips</div></div>${I('chev',18)}</button>
   </div>
-  <button class="btn sec2 multib" style="margin-top:12px" data-a="multiOn">${I('flag',20)}Multiple trips</button>
   ${s.repAns&&!whenErr()?`<button class="btn sec2" style="margin-top:12px" data-a="whenNext">Next: pick-up address</button>`:''}
   <div class="err" id="bkErr"></div></main>`+tabs('home');
 }
@@ -1706,13 +1713,15 @@ function modal(){
    <div class="btns"><button class="btn" data-a="approvedGo">OK</button></div></div></div>`}
   if(MODAL==='setup'){const s=S.search,other=s.forWho==='other';
    if(ACCOPEN)return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">Vehicle access options</h2>
-    <div class="btns two" style="margin:10px 0 0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
+    <p class="sdesc">You can choose a keyless entry vehicle, which requires Bluetooth to be turned on on your phone, or a vehicle with a regular key, which you collect from reception.</p>
+    <div class="btns two" style="margin:14px 0 0"><button class="btn retb ${s.access==='keyless'?'on':''}" data-a="access" data-v="keyless">${I('bt',18)}Keyless</button><button class="btn retb ${s.access==='keys'&&!s.btSwitched?'on':''}" data-a="access" data-v="keys">${I('key',18)}Regular keys</button></div>
     ${s.access==='keyless'||s.btSwitched?`<div class="lbl2" style="margin-top:12px">Do you have a Bluetooth-enabled phone?</div>
      <div class="btns two" style="margin:0"><button class="btn retb ${s.bt==='yes'?'on':''}" data-a="btYes">Yes</button><button class="btn retb red ${s.bt==='no'?'on':''}" data-a="btNo">No</button></div>`:''}
     ${s.btSwitched?`<div class="notice n-info" style="margin:10px 0 0">${I('key',20)}<div>No problem. This booking will use regular keys, which you collect from reception.</div></div>`:''}
     ${s.access==='keyless'&&s.bt==='yes'?`<div class="kline" style="margin-top:10px">${I('bt',16)}This is a keyless vehicle operated via Bluetooth.</div>`:''}
    </div></div>`;
    return `<div class="modal"><div class="in kintro setup"><h2 style="font-size:20px">${other?'Booking for someone else':'Booking for yourself'}</h2>
+   <p class="sdesc">${other?'Choose who will drive the vehicle, then':'Please'} choose the purpose of your trip. The purpose is recorded with your booking so your fleet administrator can see why the vehicle is being used.</p>
    ${other?`<label class="f">Choose the driver<select id="bkDriver"><option value="">Choose the driver…</option>${DRIVERS.map(n=>`<option ${s.driver===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
    <label class="f">Purpose of trip<select id="bkPurpose"><option value="">Choose a purpose…</option>${PURPOSES.map(p=>`<option ${s.purpose===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
    </div></div>`}
