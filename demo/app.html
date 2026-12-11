@@ -764,6 +764,16 @@ body{font-weight:500;color:#2B353C}
 .maplg .lge{background:#FF3108;box-shadow:0 0 0 2px #fff,0 0 0 3px #FF3108}
 .vmapb{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .maplg .lgv{background:#BDD731;box-shadow:0 0 0 2px #38444D}
+
+/* connect button: not in range (grey) then in range (flashing blue) */
+.ksh .kcbtn.koor,.ksh .kcbtn.koor:disabled{background:#4A5660!important;color:#E3E7EA!important;opacity:1;box-shadow:none}
+.ksh .kcbtn.kinr{animation:kinr 1s ease-in-out infinite}
+@keyframes kinr{0%,100%{background:#1071FF;box-shadow:0 0 0 0 rgba(16,113,255,.6)}50%{background:#0A55C4;box-shadow:0 0 0 12px rgba(16,113,255,0)}}
+@media (prefers-reduced-motion:reduce){.ksh .kcbtn.kinr{animation:none}}
+/* key page: keep the return-by strip above the menu bar */
+.ksh{padding-bottom:140px!important;touch-action:pan-y}
+.ksh .kplate{margin-top:52px!important}
+.ksh .kdue{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1367,8 +1377,8 @@ function vKeys(){
   return `<div class="ksh${anim?' anim':''}" id="ksh">
    <div class="kret">${retPull()}</div><button class="kback" data-a="back" aria-label="Back">${I('back',22,2.4)}</button><div class="khelp">${helpBtns()}</div>
    <div class="kplate" aria-label="Registration ${esc(v.rego)}">${esc(v.rego)}</div>
-   ${!C?`<div class="kmain kconnonly"><button class="btn kcbtn kcbig" data-a="connect" ${busy?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',30,2.2)+'Connect to vehicle'}</button><p class="small dim" style="text-align:center;margin:10px 10px 0">Make sure Bluetooth is on and you are within 30 metres of the vehicle.</p></div>`:`
-   <div class="kconn on">${I('bt',18,2.2)}Connected</div>
+   ${!C?(rangeWatch(b),`<div class="kmain kconnonly"><button class="btn kcbtn kcbig ${b.inRange?'kinr':'koor'}" data-a="connect" ${busy||!b.inRange?'disabled':''}>${busy==='connect'?'<span class="spin"></span>Connecting…':I('bt',30,2.2)+(b.inRange?'Vehicle in range, please connect':'Vehicle not in range')}</button><p class="small dim" style="text-align:center;margin:10px 10px 0">${b.inRange?`${esc(v.rego)} has been found nearby. Tap to connect.`:'Searching for the vehicle. Make sure Bluetooth is on and you are within 30 metres of it.'}</p></div>`):`
+   <div class="kconn on">${I('bt',18,2.2)}Connected to ${esc(v.rego)}</div>
    <div class="kmain ${KEYPOP?'kpop':''}">
     ${L?`<button class="kbig locked" id="holdUnlock" ${!C||busy?'disabled':''} aria-label="Press and hold to unlock"><svg class="kring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span class="kin">${busy==='unlock'?'<span class="spin"></span>':padlock(false)}<b>${busy==='unlock'?'Unlocking…':'Locked'}</b></span></button>`
       :`<button class="kbig unlocked" data-a="lock" ${!C||busy?'disabled':''} aria-label="Press to lock"><span class="kin">${busy==='lock'?'<span class="spin"></span>':padlock(true)}<b>${busy==='lock'?'Locking…':'Unlocked'}</b></span></button>`}
@@ -1379,6 +1389,9 @@ function vKeys(){
   ${tabs('home')}</div>`;
 }
 /* ---------- key sheet: swipe, hold and sound ---------- */
+/* mock Bluetooth range: the vehicle is found 5 seconds after the key page first opens */
+let RANGET=null;
+function rangeWatch(b){if(b.inRange||RANGET)return;RANGET=setTimeout(()=>{RANGET=null;const B=S.bk;if(!B||B.status!=='active')return;B.inRange=true;save();if(route()==='keys')render()},5000)}
 let KEYOK=false,KEYPOP=false,KEYANIM=false,KEYFROM='#home',HOLD=null,ACX=null;
 function actx(){try{if(!ACX)ACX=new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}return ACX}
 addEventListener('pointerdown',actx,true);
@@ -1915,7 +1928,7 @@ document.addEventListener('click',async e=>{
   if(a==='gotKeys'){log('keys','Keys collected from reception');MODAL='precheck';save();render();return}
   if(a==='preNone'){const B=S.bk;if(!B.damage.some(d=>d.ctx==='pre'))B.noDamage=true;B.preDone=true;MODAL=null;save();if(B.access==='keys')go('#home');else render();toast('Pre-start check saved. Drive safely.');return}
   if(a==='clearBlocked'){S.history.unshift(Object.assign(S.bk,{status:'blocked'}));S.bk=null;save();render();return}
-  if(a==='connect'){cmd('connect');return}
+  if(a==='connect'){if(!S.bk||!S.bk.inRange)return;cmd('connect');return}
   if(a==='unlock'||a==='lock'){cmd(a);return}
   if(a==='openKeys'){openKeys();return}
   if(a==='keyIntro'){KEYOK=false;MODAL='keyintro';render();return}
