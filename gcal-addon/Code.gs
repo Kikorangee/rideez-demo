@@ -62,6 +62,18 @@ function readEvent(e) {
   return out;
 }
 
+/* Booking from the Ride-EZ home: no event yet. Ride-EZ creates one in the main calendar. */
+function newContext() {
+  var tz = Calendar.Calendars.get('primary').timeZone || Session.getScriptTimeZone();
+  var d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
+  var h = +Utilities.formatDate(d, tz, 'HH');
+  if (h < 7 || h > 17) { d = new Date(d.getTime() + (h > 17 ? 24 : 0) * 3600000); h = 9; }
+  var date = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
+  return {calendarId: 'primary', eventId: '', tz: tz, title: '', location: '', description: '', date: date,
+          start: pad(h) + ':00', end: pad(h + 1) + ':00', allDay: false, bookingNo: '', create: true};
+}
+function context(e) { return param(e, 'create') ? newContext() : readEvent(e); }
+
 function eventSection(ev) {
   var when = ev.date ? niceDate(ev.date) + (ev.allDay ? ' · all day' : ' · ' + tl(ev.start) + ' – ' + tl(ev.end)) : 'Not set';
   return CardService.newCardSection().setHeader('This event')
@@ -71,7 +83,7 @@ function eventSection(ev) {
 }
 
 function ctxParams(ev, extra) {
-  var p = {calendarId: ev.calendarId, eventId: ev.eventId};
+  var p = ev.create ? {create: '1'} : {calendarId: ev.calendarId, eventId: ev.eventId};
   for (var k in (extra || {})) p[k] = extra[k];
   return p;
 }
@@ -79,7 +91,13 @@ function ctxParams(ev, extra) {
 /* ---------- side panel home (no event open) ---------- */
 function onHomepage(e) {
   var sec = CardService.newCardSection()
-    .addWidget(text('Open a <b>saved</b> calendar event, then click Ride-EZ in the side panel to book a pool vehicle for it.'));
+    .addWidget(text('Book a pool vehicle. Ride-EZ adds the trip to your calendar for you.'))
+    .addWidget(CardService.newButtonSet()
+      .addButton(CardService.newTextButton().setText('New booking').setTextButtonStyle(CardService.TextButtonStyle.FILLED)
+        .setOnClickAction(CardService.newAction().setFunctionName('showBooking').setParameters({create: '1'})))
+      .addButton(CardService.newTextButton().setText('⚡ Turbo Book')
+        .setOnClickAction(CardService.newAction().setFunctionName('showTurbo').setParameters({create: '1'}))))
+    .addWidget(text('<font color="#6B767D">To book a car for an event you already have, open the saved event and click Ride-EZ.</font>'));
   var list = getBookings();
   var rec = CardService.newCardSection().setHeader('Your recent test bookings');
   if (!list.length) rec.addWidget(text('No bookings yet.'));
@@ -98,7 +116,7 @@ function onEventOpen(e) {
   if (!ev) {
     var s = CardService.newCardSection();
     if (err) s.addWidget(text('Ride-EZ could not read this event: ' + err));
-    else s.addWidget(text('<b>Save the event first, then open Ride-EZ again.</b><br>Google Calendar only lets add-ons update an event after it has been saved.'));
+    else s.addWidget(text('<b>Save the event first, then open Ride-EZ again.</b><br>Google Calendar only lets add-ons update an event after it has been saved.<br><br>Or close this event and click Ride-EZ with no event open: <b>New booking</b> there creates the event for you.'));
     return CardService.newCardBuilder().setHeader(header()).addSection(s).build();
   }
   var card = CardService.newCardBuilder().setHeader(header()).addSection(eventSection(ev));
@@ -121,7 +139,7 @@ function onEventOpen(e) {
 
 /* ---------- Turbo Book: previous trips ---------- */
 function showTurbo(e) {
-  var ev = readEvent(e);
+  var ev = context(e);
   var seen = {}, trips = [];
   getBookings().concat(SAMPLE_TRIPS).forEach(function (t) {
     var k = t.purpose + '|' + t.site + '|' + t.drop; if (!seen[k]) { seen[k] = 1; trips.push(t); }
@@ -140,7 +158,7 @@ function showTurbo(e) {
 
 /* ---------- New booking card ---------- */
 function showBooking(e) {
-  var ev = readEvent(e);
+  var ev = context(e);
   var purpose = param(e, 'purpose'), site = param(e, 'site') || 'ham2', drop = param(e, 'drop') || site;
   var d = (ev.date || Utilities.formatDate(new Date(), ev.tz, 'yyyy-MM-dd')).split('-');
   var st = (ev.start || '09:00').split(':'), en = (ev.end || '10:00').split(':');
@@ -149,8 +167,9 @@ function showBooking(e) {
     items.forEach(function (it) { w.addItem(it[0], it[1], it[1] === chosen); });
     return w;
   };
-  var s = CardService.newCardSection()
-    .addWidget(sel('Purpose of trip', 'purpose', [['Choose a purpose', '']].concat(PURPOSES.map(function (p) { return [p, p]; })), purpose))
+  var s = CardService.newCardSection();
+  if (ev.create) s.addWidget(CardService.newTextInput().setTitle('Event title').setFieldName('title').setValue('Pool vehicle trip'));
+  s.addWidget(sel('Purpose of trip', 'purpose', [['Choose a purpose', '']].concat(PURPOSES.map(function (p) { return [p, p]; })), purpose))
     .addWidget(sel('Pick up from', 'site', SITES.map(function (x) { return [x.name, x.id]; }), site))
     .addWidget(sel('Drop off', 'drop', SITES.map(function (x) { return [x.id === site ? 'Same as pick-up' : x.name, x.id]; }), drop))
     .addWidget(CardService.newDatePicker().setTitle('Date').setFieldName('date').setValueInMsSinceEpoch(Date.UTC(+d[0], +d[1] - 1, +d[2])))
@@ -167,7 +186,7 @@ function showBooking(e) {
 
 /* ---------- Book: update the saved event and report every change ---------- */
 function book(e) {
-  var ev = readEvent(e);
+  var ev = context(e);
   var purpose = str(e, 'purpose'), site = str(e, 'site'), drop = str(e, 'drop') || site, cc = str(e, 'cc'), access = str(e, 'access'), note = str(e, 'note');
   var di = input(e, 'date'), fi = input(e, 'from'), ti = input(e, 'to');
   var missing = [];
@@ -187,24 +206,41 @@ function book(e) {
   var b = {no: no, date: date, start: from, end: to, site: site, drop: drop, purpose: purpose, costCentre: cc, access: access,
            vehicle: veh.name + ' ' + veh.rego, note: note};
   var lines = [];
+  var summaryText = function () {
+    return 'Ride-EZ pool vehicle booking #' + no + ' (awaiting Fleet approval)\n' + b.vehicle +
+      '\nPick up ' + tl(from) + ' from ' + siteName(site) + ', return by ' + tl(to) + (drop !== site ? ' to ' + siteName(drop) : '') +
+      '\nPurpose: ' + purpose + ' · Cost centre: ' + cc + (note ? '\nNote: ' + note : '') + '\n\n';
+  };
+  if (ev.create) {
+    var title = str(e, 'title').trim() || 'Pool vehicle trip';
+    try {
+      Calendar.Events.insert({summary: title, location: siteName(drop), description: summaryText(), colorId: RED,
+        start: {dateTime: date + 'T' + from + ':00', timeZone: ev.tz}, end: {dateTime: date + 'T' + to + ':00', timeZone: ev.tz},
+        extendedProperties: {'private': {rideezNo: String(no)}}}, 'primary');
+      lines.push('✓ Event "' + title + '" created: ' + niceDate(date) + ', ' + tl(from) + ' – ' + tl(to));
+      lines.push('✓ Red, with location ' + siteName(drop) + ' and the booking summary in the description');
+    } catch (x) { lines.push('✗ Event not created: ' + x.message); }
+    saveBooking(b);
+    return done(no, b, from, to, site, purpose, lines);
+  }
   var patch = function (label, body) {
     try { Calendar.Events.patch(body, ev.calendarId, ev.eventId); lines.push('✓ ' + label); }
     catch (x) { lines.push('✗ ' + label + ' not updated: ' + x.message); }
   };
   patch('Time set to ' + niceDate(date) + ', ' + tl(from) + ' – ' + tl(to),
         {start: {dateTime: date + 'T' + from + ':00', timeZone: ev.tz}, end: {dateTime: date + 'T' + to + ':00', timeZone: ev.tz}});
-  var summary = 'Ride-EZ pool vehicle booking #' + no + ' (awaiting Fleet approval)\n' + b.vehicle +
-    '\nPick up ' + tl(from) + ' from ' + siteName(site) + ', return by ' + tl(to) + (drop !== site ? ' to ' + siteName(drop) : '') +
-    '\nPurpose: ' + purpose + ' · Cost centre: ' + cc + (note ? '\nNote: ' + note : '') + '\n\n';
-  patch('Booking summary added to the description', {description: summary + ev.description});
+  patch('Booking summary added to the description', {description: summaryText() + ev.description});
   patch('Event colour set to red', {colorId: RED});
   if (!ev.location) patch('Location set to ' + siteName(drop), {location: siteName(drop)});
   patch('Booking number saved on the event', {extendedProperties: {'private': {rideezNo: String(no)}}});
   saveBooking(b);
+  return done(no, b, from, to, site, purpose, lines);
+}
 
+function done(no, b, from, to, site, purpose, lines) {
   var bad = lines.some(function (l) { return l.charAt(0) === '✗'; });
   var card = CardService.newCardBuilder().setHeader(header('Booking #' + no))
-    .addSection(CardService.newCardSection().setHeader(bad ? 'Booking made, but some event updates failed' : 'Event updated')
+    .addSection(CardService.newCardSection().setHeader(bad ? 'Booking made, but some calendar changes failed' : (lines[0].indexOf('✓ Event "') === 0 ? 'Event created' : 'Event updated'))
       .addWidget(text(lines.join('<br>')))
       .addWidget(text(bad ? '' : 'Reload Google Calendar if the event does not show the changes yet.')))
     .addSection(CardService.newCardSection().setHeader('Booking #' + no + ' sent to Fleet')
