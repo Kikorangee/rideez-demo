@@ -1145,8 +1145,10 @@ function setDur(h){const s=S.search,st=toDate(s.pd,s.pt);let en;if(h==='all'){en
 function whenAuto(ms,force){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;const s=S.search;if(route()==='when'&&!OPEN&&(s.repAns||force)&&!whenErr()){quickGo()}},ms)}
 /* previous trips: two sample trips plus every completed booking, newest first */
 const SAMPLE_PREV=[{site:'ham2',dest:'ham2',purpose:'Client home visit'},{site:'ham2',dest:'man',purpose:'Partner agency meeting'}];
-function prevTrips(){const out=[],seen=new Set();(S.history||[]).forEach(b=>{if(b.status!=='returned'||!b.site)return;const t={site:b.site,dest:b.dest&&b.dest.office||null,destObj:b.dest,legs:b.legs&&b.legs.length?b.legs:null,purpose:b.purpose};const k=JSON.stringify([t.site,t.dest,t.legs&&t.legs.map(l=>l.to)]);if(!seen.has(k)){seen.add(k);out.push(t)}});
-  SAMPLE_PREV.forEach(t=>{const k=JSON.stringify([t.site,t.dest,null]);if(!seen.has(k)){seen.add(k);out.push(t)}});return out.slice(0,6)}
+const tripSig=t=>JSON.stringify([t.site,t.legs?null:(t.dest||(t.destObj&&(t.destObj.office||t.destObj.name))||null),t.legs?t.legs.map(l=>l.site+'>'+l.to):null]);
+/* previous trips leave out any trip already saved as a favourite */
+function prevTrips(){const out=[],seen=new Set((S.favs||[]).map(tripSig));(S.history||[]).forEach(b=>{if(b.status!=='returned'||!b.site)return;const t={site:b.site,dest:b.dest&&b.dest.office||null,destObj:b.dest,legs:b.legs&&b.legs.length?b.legs:null,purpose:b.purpose};const k=tripSig(t);if(!seen.has(k)){seen.add(k);out.push(t)}});
+  SAMPLE_PREV.forEach(t=>{const k=tripSig(t);if(!seen.has(k)){seen.add(k);out.push(t)}});return out.slice(0,6)}
 const prevLabel=t=>t.legs?t.legs.map(l=>l.from).concat([t.legs[t.legs.length-1].to]).join(' → '):`${SITE(t.site).name} → ${t.dest===t.site?'same place':(SITE(t.dest)||t.destObj||{name:'?'}).name}`;
 function usePrev(i,turbo){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
   if(t.legs){s.multi=true;s.legs=t.legs;const l=t.legs[t.legs.length-1];s.dest=l.dest;s.retMode=l.dest.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null}
