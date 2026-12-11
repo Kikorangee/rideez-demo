@@ -1052,6 +1052,7 @@ async function multiMap(id,legs,infoId){const st=tripStops(legs);if(!st.length)r
   mkMap(id,{line:r.line.length?r.line:null,markers:st.map((p,i)=>({lat:p.lat,lng:p.lng,html:`<div class="numpin">${i+1}</div>`,size:[26,26],anchor:[13,13]}))});
   const inf=infoId&&document.getElementById(infoId);
   if(inf)inf.innerHTML=`<div><b>${nf(r.km,1)} km</b><span class="small dim">total distance</span></div><div><b>${durTxt(r.min).replace(' minutes',' min').replace(' minute',' min')}</b><span class="small dim">driving${r.est?' (estimate)':''}</span></div>`}
+const legList=legs=>`<div class="stopl" style="text-align:left">${legs.map((l,i)=>`<div><span class="numpin sm">${i+1}</span><div><b>${esc(l.from||'?')} → ${esc(l.to||'?')}</b></div></div>`).join('')}</div>`;
 const stopList=legs=>`<div class="stopl">${tripStops(legs).map((p,i)=>`<div><span class="numpin sm">${i+1}</span><div><b>${esc(p.name)}</b><span>${esc(p.labels.join(' · '))}</span></div></div>`).join('')}</div>`;
 
 /* ---------- frame ---------- */
@@ -1513,8 +1514,9 @@ function vStarted(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done">
   <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div><div class="vrt">${I('clock',18)}${esc(tlabel(b.pt))}</div></div>
-  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div><div class="rt" id="stInfo" hidden></div>
+  <div id="stMap" class="mapbox tall" style="margin-top:12px${b.legs&&b.legs.length?';height:170px':''}"></div><div class="rt" id="stInfo" hidden></div>
   ${LOCV?`<p class="small" style="margin:8px 0 0;text-align:left"><span class="vdot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${esc(VEH(b.vk).name)} ${esc(VEH(b.vk).rego)} is shown on the map.</p>`:''}
+  ${b.legs&&b.legs.length?`<div class="lbl2" style="margin:14px 0 0;text-align:left">Your trips</div>${legList(b.legs)}`:''}
   <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide vehicle location':'See vehicle location'}</button></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
@@ -1695,6 +1697,7 @@ function vComplete(){
    <div class="tick"><span class="g">${I('check',20,2.6)}</span><span style="flex:1"><b>${pre+post} damage report${pre+post===1?'':'s'} submitted</b></span></div>
    <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>Odometer: ${nf(b.inOdo||b.rc.odo)} km</b></span></div>
    <div class="tick"><span class="${b.rc.loc?'g':'r'}">${I(b.rc.loc?'pin':'x',20,2.4)}</span><span style="flex:1"><b>${b.rc.loc?'Parked at the booked drop-off':'Not parked at the booked drop-off'}</b><br><span class="small dim">${esc(b.rc.park||retName(b))}</span></span></div>
+   ${b.legs&&b.legs.length?`<div class="tick"><span class="g">${I('flag',20)}</span><span style="flex:1"><b>${b.legs.length} trips in this booking</b><br><span class="small dim">${[b.legs[0].from||'?'].concat(b.legs.map(l=>l.to||'?')).map(x=>esc(x.replace(/ office$/,''))).join(' → ')}</span></span></div>`:''}
    <div class="lbl2" style="margin:12px 0 2px">You confirmed</div>${retChecks(b).map(c=>`<div class="tick"><span class="g">${I('check',18,2.6)}</span><span>${esc(ctext(c,b).replace(/^I have (\w)/,(m,x)=>x.toUpperCase()).replace(/, or it is above a quarter tank$/,''))}</span></div>`).join('')}</div>
   <div class="btns"><button class="btn" data-a="toFront">${I('check',20,2.4)}Sign off</button></div></div></main>`;
 }
