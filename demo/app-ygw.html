@@ -1905,8 +1905,7 @@ function modal(){
    <p><b>Please ensure that Bluetooth is enabled and switched on on your mobile phone.</b></p>
    <p>You will shortly be directed to the keyless control screen, where you can lock and unlock the vehicle.</p>
    <p>Please use this service responsibly and with care. Anyone who has access to your unlocked phone may be able to gain entry to the vehicle.</p>
-   <p>To help prevent accidental unlocking, we have added an extra security measure. You must press and hold the unlock button for more than 2 seconds before the vehicle will unlock. This helps prevent accidental activation if the button is inadvertently touched while your phone is in your pocket or bag.</p>
-   <p>If you have any questions or require assistance, simply select the phone icon at the top of the app. This will connect you directly to our help desk.</p></div>
+   <p>To help prevent accidental unlocking, we have added an extra security measure. You must press and hold the unlock button for more than 2 seconds before the vehicle will unlock. This helps prevent accidental activation if the button is inadvertently touched while your phone is in your pocket or bag.</p></div>
    <label class="cbx kagree"><input type="checkbox" id="keyAgree" ${KEYOK?'checked':''}><span>I have read and understand these conditions</span></label>
    <div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn" data-a="keyIntroGo" ${KEYOK?'':'disabled'}>${I('key',18)}Continue</button></div></div></div>`;
   if(MODAL==='end')return `<div class="modal"><div class="in"><h2 style="font-size:18px">End booking?</h2><p class="small dim" style="margin:8px 0 0">Are you sure you want to finish your booking? You will lock the vehicle in the final steps.</p><div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn dark" data-a="confirmEnd">Confirm</button></div></div></div>`;
