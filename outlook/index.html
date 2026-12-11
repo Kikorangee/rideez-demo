@@ -201,6 +201,14 @@ svg{flex:none}
 .store .flist .fh{color:var(--odim);border-bottom:1px solid var(--oline);font-size:12px}
 .store .flist .fr.sel{background:#CCE4F7;box-shadow:inset 0 0 0 1px #99C9EF}
 .store .notice-w{display:flex;gap:10px;align-items:flex-start;background:#FFF4CE;border-radius:6px;padding:9px 12px;margin-top:14px;font-size:13px}
+.amenu{position:absolute;top:36px;left:0;z-index:30;background:#fff;border:1px solid var(--oline);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:230px;padding:6px;display:flex;flex-direction:column;font:13px "Segoe UI",sans-serif}
+.amenu button{border:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--otext);font:inherit}
+.amenu button:hover{background:#F3F3F3}
+.amenu #rzItem{box-shadow:inset 0 0 0 2px var(--lime)}
+.amenu .dot{width:28px;height:28px;border-radius:6px;overflow:hidden;flex:none}.amenu .dot img{width:28px;height:28px;display:block}
+.amenu b{display:block}.amenu small{color:var(--odim)}
+.amenu .none{padding:8px 10px;color:var(--odim)}
+.amenu .get{border-top:1px solid var(--oline);border-radius:0;margin-top:4px;color:var(--ob)}
 @media (max-width:1100px){.lcol{display:none}}
 </style>
 </head>
@@ -324,7 +332,7 @@ function calView(){
 function editView(){
   const e=S.ev,b=S.bk;
   return `<div class="tbar"><button class="tbtn pri" data-a="saveEvent">${I('save',16)}Save</button><button class="tbtn" data-a="discard">Discard</button><span style="width:1px;height:22px;background:var(--oline)"></span>
-   ${S.installed?'':'<!--'}<button class="tbtn addin ${S.pane?'on':''} ${!S.pane&&!b?'pulse':''}" data-a="togglePane" id="addinBtn" title="Ride-EZ add-in"><span class="dot"><img src="../demo/img/logo-slate.png" alt="" style="width:14px;height:14px;object-fit:contain"></span><b>Ride-EZ</b> Book a vehicle</button>${S.installed?'':'-->'}</div>
+   <span style="position:relative;display:inline-block"><button class="tbtn ${S.pane||S.appsMenu?'on':''} ${S.installed&&!S.pane&&!b&&!S.appsMenu?'pulse':''}" data-a="appsMenu" id="addinBtn" title="Apps" style="${S.installed&&!S.pane&&!b?'box-shadow:0 0 0 2px var(--lime)':''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg>Apps <span style="font-size:10px">▾</span></button>${S.appsMenu?`<div class="amenu">${S.installed?`<button data-a="togglePane" id="rzItem"><span class="dot"><img src="../addin/assets/icon-64.png" alt=""></span><span><b>Ride-EZ</b><small>Book a vehicle</small></span></button>`:`<div class="none">No add-ins yet</div>`}<button data-a="openStore" class="get">Get add-ins</button></div>`:''}</span></div>
   <div class="editor">
    ${S.warn?`<div class="edwarn">${esc(S.warn)}</div>`:''}
    <div class="erow">${I('cal',18)}<input class="big" id="evTitle" value="${esc(e.title)}" placeholder="Add a title"></div>
@@ -443,7 +451,7 @@ function storeHtml(){
     <ul class="perm"><li>${I('mail',18)}<span><b>Read and write mailbox</b>: read, change and create items in your mailbox, including calendar events. Ride-EZ uses this to update the event you book for and to add its red category.</span></li></ul></div>
     <div class="sf"><button data-a="closeStore">Cancel</button><button class="pri" data-a="storeConsent">Install</button></div>`;
   else if(S.store==='installing')body=head('Add Ride-EZ to Outlook?')+`<div class="sb"><div class="ok"><span class="spin" style="width:34px;height:34px"></span><b>Adding Ride-EZ…</b></div></div>`;
-  else body=head('Ride-EZ is added')+`<div class="sb"><div class="ok"><span class="tick">${I('check',28,2.6)}</span><b style="font-size:16px">Ride-EZ is ready to use</b><span style="color:var(--odim)">You will find <b style="color:var(--otext)">Ride-EZ</b> on the toolbar whenever you create or open a calendar event.</span></div></div>
+  else body=head('Ride-EZ is added')+`<div class="sb"><div class="ok"><span class="tick">${I('check',28,2.6)}</span><b style="font-size:16px">Ride-EZ is ready to use</b><span style="color:var(--odim)">You will find <b style="color:var(--otext)">Ride-EZ</b> under <b style="color:var(--otext)">Apps</b> on the toolbar when you create or open a calendar event.</span></div></div>
     <div class="sf"><button class="pri" data-a="storeDone">Got it</button></div>`;
   return `<div class="modal"><div class="store" data-stop="1">${body}</div></div>`;
 }
@@ -456,7 +464,8 @@ function placeHints(){
   if(S.store)return;
   if(!S.installed){if(S.view==='cal')add(document.getElementById('appsBtn'),'<b>Start here.</b> Click <b>Apps</b> to load the Ride-EZ add-in (manifest.xml) into Outlook.','left',0,2);return}
   if(S.view==='cal'&&!S.saved)add(document.getElementById('newEvBtn'),'Ride-EZ is added. Now click <b>New event</b>, or click a free time in your calendar, to plan a client visit.','left',0,0);
-  else if(S.view==='edit'&&!S.pane&&!S.bk)add(document.getElementById('addinBtn'),'Click <b>Ride-EZ</b> to book a pool car for this event, without leaving Outlook.','left',0,-6);
+  else if(S.view==='edit'&&!S.pane&&!S.bk&&S.appsMenu)add(document.getElementById('rzItem'),'Choose <b>Ride-EZ</b> to book a pool car for this event, without leaving Outlook.','left',0,4);
+  else if(S.view==='edit'&&!S.pane&&!S.bk)add(document.getElementById('addinBtn'),'Click <b>Apps</b> on the toolbar, then choose Ride-EZ.','left',0,-6);
   else if(S.view==='edit'&&S.bk&&S.bk.status==='approved'&&!S.saved)add(document.getElementById('addinBtn'),'Booking approved. Now click <b>Save</b> (top left) to put the event and its car in your calendar.','left',0,-6);
 }
 
@@ -467,7 +476,7 @@ document.addEventListener('click',async e=>{
   const st=e.target.closest('[data-stop]');const t=e.target.closest('[data-a]');if(!t)return;if(st&&t.dataset.a==='closeMail'&&t.classList.contains('modal'))return;
   const a=t.dataset.a;
   if(a==='reset'){S=fresh();ROUTE=null;clearTimeout(bubbleTimer);render();return}
-  if(a==='openStore'){S.store=S.installed?'done':'list';S.menu=false;render();return}
+  if(a==='openStore'){S.appsMenu=false;S.store=S.installed?'done':'list';S.menu=false;render();return}
   if(a==='closeStore'){S.store=null;render();return}
   if(a==='storeMenu'){S.menu=!S.menu;render();return}
   if(a==='storeFile'){S.menu=false;S.store='file';render();return}
@@ -480,7 +489,8 @@ document.addEventListener('click',async e=>{
   if(a==='openEvent'){S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
   if(a==='discard'){S.warn=null;if(!S.saved){S.pane=false}S.view='cal';render();return}
   if(a==='saveEvent'){readEvent();if(!S.ev.title.trim()||!S.ev.s||!S.ev.e||S.ev.e<=S.ev.s){S.warn='Add a title and a start and end time before you save.';render();return}S.warn=null;S.saved=true;S.view='cal';S.pane=false;render();return}
-  if(a==='togglePane'||a==='changeBk'){readEvent();
+  if(a==='appsMenu'){readEvent();S.appsMenu=!S.appsMenu;render();return}
+  if(a==='togglePane'||a==='changeBk'){readEvent();S.appsMenu=false;
     if(S.pane&&a==='togglePane'){S.pane=false;render();return}
     S.warn=null;
     if(a==='changeBk'){S.bk=null;S.bubble=null;S.toast=null}
