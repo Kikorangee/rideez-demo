@@ -1410,7 +1410,7 @@ function vTurbo(){const F=S.favs||[],P=prevTrips();
   <div class="sec">Previous trips</div>${P.map((t,i)=>card(t,String(i),false)).join('')}
   </main>`+tabs('home')}
 function vSummary(){
-  const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest&&S.rsPref!=='no')MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
+  const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest&&S.rsPref!=='no'&&s.forWho!=='other')MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
   const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],multi=s.multi&&(s.legs||[]).length,rp=REPEAT.find(r=>r[0]===s.repeat),fav=isFav();
   return topBar('Confirm your booking',true)+`<main>
   <div class="card cfm">
@@ -1911,6 +1911,7 @@ function modal(){
   if(MODAL==='end')return `<div class="modal"><div class="in"><h2 style="font-size:18px">End booking?</h2><p class="small dim" style="margin:8px 0 0">Are you sure you want to finish your booking? You will lock the vehicle in the final steps.</p><div class="btns two"><button class="btn sec2" data-a="closeModal">Cancel</button><button class="btn dark" data-a="confirmEnd">Confirm</button></div></div></div>`;
   if(MODAL==='drive'){const b=S.bk,s=SITE(b.site);return `<div class="modal"><div class="in"><div class="done" style="padding:0"><div class="ok" style="width:60px;height:60px">${I('car',30,2.2)}</div></div><h2 style="font-size:19px">Drive safely, ${esc(ME.first)}</h2><p style="margin:10px 0 0;font-size:14.5px">Remember, your vehicle is due back on <b>${esc(DT(b.rd,b.rt))}</b> at</p><p style="margin:4px 0 0;font-size:14.5px"><b>${esc(s.name)}</b><br><span class="small dim">${esc(s.address)}</span></p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`}
   if(MODAL==='decline')return `<div class="modal"><div class="in" style="text-align:left"><h2 style="font-size:18px">Decline seat request?</h2><p class="small dim" style="margin:6px 0 10px">${esc(RIDER.name)} will be emailed that you are unable to take them.</p><label class="f">Reason <span class="hint">(optional)</span><input id="rsReason" maxlength="200"></label><div class="btns two"><button class="btn sec2" data-a="closeModal">Back</button><button class="btn red" data-a="rsDeclineOk">Decline</button></div></div></div>`;
+  if(MODAL==='sentTo'&&S.sentTo)return `<div class="modal"><div class="in"><h2 style="font-size:19px">Booking confirmed</h2><p style="margin:10px 0 0;font-size:14.5px">Booking #${S.sentTo.no} has been made for ${esc(S.sentTo.driver)}. The keyless entry and the vehicle return will be sent to ${esc(S.sentTo.driver)}.</p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`;
   if(MODAL==='thanks')return `<div class="modal"><div class="in"><div class="done" style="padding:0"><img src="${RIDER.photo}" alt="" style="width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px var(--lime)"></div><h2 style="font-size:19px;margin-top:10px">Thanks for being a considerate driver</h2><p style="margin:10px 0 0;font-size:14.5px">We have sent ${esc(RIDER.first)} a confirmation email to say you’ll be riding together.</p><div class="btns"><button class="btn" data-a="closeModal">OK</button></div></div></div>`;
   return '';
 }
@@ -2113,6 +2114,8 @@ document.addEventListener('click',async e=>{
     S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
+    /* booking for someone else: keyless entry and the return go to that driver, so the booking ends here for the booker */
+    if(s.forWho==='other'){if(EMBED){S.bk.rider='none';save();render();return}S.sentTo={driver:s.driver,no:S.bk.no};S.bk=null;S.search=freshSearch();MODAL='sentTo';save();go('#home');return}
     /* spare seats offered: a colleague's ride share request comes in for the driver to accept or decline */
     if(S.rsPref==='no'){S.bk.rider='none';save();go('#home');return}
     if(s.rsAns){S.bk.rider=s.rsAns;if(s.rsAns==='accepted')log('rideshare',RIDER.name);save();go('#home');return}
