@@ -1394,7 +1394,7 @@ function vTurbo(){const F=S.favs||[],P=prevTrips();
   <div class="sec">Previous trips</div>${P.map((t,i)=>card(t,String(i),false)).join('')}
   </main>`+tabs('home')}
 function vSummary(){
-  const s=S.search,site=SITE(s.site);if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
+  const s=S.search,site=SITE(s.site);if(!s.rsAns&&!MODAL&&site&&s.dest)MODAL='rsReq';if(!site||!s.dest){go('#when');return ''}if(!s.retMode||(s.retMode==='other'&&!s.retTo)){go('#dropoff');return ''}
   const v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],multi=s.multi&&(s.legs||[]).length,rp=REPEAT.find(r=>r[0]===s.repeat),fav=isFav();
   return topBar('Confirm your booking',true)+`<main>
   <div class="card cfm"><h2 style="font-size:20px;margin-bottom:6px">Tu Meke, ${esc(ME.first)}!</h2>
@@ -1408,7 +1408,7 @@ function vSummary(){
    <button class="favb ${fav?'on':''}" data-a="favToggle">${fav?'★ Saved as a favourite':'☆ Save this trip as a favourite'}</button></div>
   ${v?`<div class="card"><div class="lbl2">Your vehicle</div><div class="vc" style="margin-top:8px">${vimg(v)}<div style="flex:1;min-width:0"><div class="b7">${esc(v.name)}</div><div class="small dim">${esc(v.type)} · ${v.seats} seats</div><span class="rego">${esc(v.rego)}</span></div></div>${fuelBar(v.level)}${rucLine(v)}${keyLine(s.access)}
    <button class="linkb" data-go="#results">Choose a different vehicle</button></div>`:''}
-  <div class="card" style="padding:4px 14px"><label class="cbx"><input type="checkbox" id="sumShare" ${s.rsOn===false?'':'checked'}><span>Offer spare seats to colleagues going the same way</span></label></div>
+  ${s.rsAns?`<div class="card"><div class="row"><img class="av" src="${RIDER.photo}" alt=""><div style="flex:1"><b>${s.rsAns==='accepted'?`${esc(RIDER.name)} will ride with you`:'Ride share request declined'}</b><div class="small dim">${esc(RIDER.office)}</div></div><button class="puchg" data-a="rsReopen">Change</button></div></div>`:`<div class="card" style="padding:4px 14px"><label class="cbx"><input type="checkbox" id="sumShare" ${s.rsOn===false?'':'checked'}><span>Offer spare seats to colleagues going the same way</span></label></div>`}
   ${v?`<div class="btns"><button class="btn bookb" data-a="bookVeh" data-id="${v.k}">${I('check',20,2.6)}Book this vehicle</button></div>`:''}
   </main>`;
 }
@@ -1837,6 +1837,11 @@ function modal(){
   if(MODAL==='pending')return `<div class="modal"><div class="in kintro" style="text-align:center"><div class="pulse" style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FFF6CC;color:#7A6A00">${I('clock',30,2.2)}</div>
    <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
    <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
+  if(MODAL==='rsReq'){const s=S.search;
+   return `<div class="modal"><div class="in kintro"><div class="small b7" style="color:var(--ambt);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px">${I('seat',16)}Ride share request</div>
+   <div class="row" style="margin-top:10px;align-items:flex-start"><img class="av" src="${RIDER.photo}" alt=""><div><b style="font-size:15px">${esc(RIDER.name)}</b> from the ${esc(RIDER.office)} has asked for a seat on your trip.<div class="small dim" style="margin-top:4px">Would you like to accept?</div></div></div>
+   <div class="kv" style="margin-top:8px"><span class="k">When</span><span class="v">${esc(DT(s.pd,s.pt))}</span></div><div class="kv"><span class="k">Note</span><span class="v" style="font-weight:400">${esc(RIDER.note)}</span></div>
+   <div class="btns two"><button class="btn sec2" style="color:var(--redt)" data-a="rsqDecline">Decline</button><button class="btn" data-a="rsqAccept">Accept</button></div></div></div>`}
   if(MODAL==='moreTrips'){const L=S.search.legs||[];
    return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',32,2.8)}</div>
    <h2 style="font-size:20px">Trip ${L.length} added</h2><p style="margin:6px 0 10px">Do you wish to add another trip, or confirm your trips?</p>
@@ -1903,6 +1908,7 @@ function nextEls(){
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
   if(MODAL==='moreTrips')return Q('[data-a=tripAdd],[data-a=tripsDone]');
+  if(MODAL==='rsReq')return Q('[data-a=rsqAccept],[data-a=rsqDecline]');
   if(MODAL==='retfetch'){const b=S.bk;if(busy||AUTOF)return [];return b&&!b.rc.odo?Q('[data-a=fetchOdo]'):Q('[data-a=fetchPark]')}
   if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
@@ -2053,8 +2059,11 @@ document.addEventListener('click',async e=>{
   if(a==='favToggle'){const k=tripKey(s);S.favs=S.favs||[];if(isFav())S.favs=S.favs.filter(f=>f.key!==k);else S.favs.unshift({key:k,site:s.site,dest:s.retMode==='other'?(s.retTo.office||null):s.site,destObj:s.retMode==='other'?s.retTo:null,legs:s.multi&&(s.legs||[]).length?s.legs:null,purpose:s.purpose});save();render();toast(isFav()?'Saved as a favourite.':'Removed from favourites.');return}
   if(a==='puChangeSum'){PUEDIT=true;go('#pickup');return}
   if(a==='prefReset'){S.pref=null;save();render();toast('You will be asked about vehicle access on your next booking.');return}
-  if(a==='turbo'){S.search=freshSearch();if(S.pref&&S.pref.access){S.search.access=S.pref.access;S.search.bt=S.pref.bt}PUEDIT=false;TODONE=false;VEHMAP=false;save();go('#turbo');return}
+  if(a==='turbo'){S.search=freshSearch();S.search.turbo=true;if(S.pref&&S.pref.access){S.search.access=S.pref.access;S.search.bt=S.pref.bt}PUEDIT=false;TODONE=false;VEHMAP=false;save();go('#turbo');return}
   if(a==='turboPick'){usePrev(b.dataset.i,true);return}
+  if(a==='rsqAccept'){s.rsAns='accepted';s.rsOn=true;MODAL=null;save();render();toast(`${RIDER.name} will ride with you.`);return}
+  if(a==='rsqDecline'){s.rsAns='declined';s.rsOn=false;MODAL=null;save();render();toast('Request declined. Your colleague will be emailed.');return}
+  if(a==='rsReopen'){s.rsAns=null;s.rsOn=true;MODAL='rsReq';save();render();return}
   if(a==='puChange'){PUEDIT=true;render();return}
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
@@ -2085,6 +2094,7 @@ document.addEventListener('click',async e=>{
       rider:'pending',connected:false,rdCount:rd.length,locked:true,firstUnlock:false,events:[],damage:[],rc:{},banner:null,noDamage:false,outAt:null,inAt:null,outOdo:null,inOdo:null,
       tel:{fuel:v.level,tyres:[...v.tyres],odo:v.odo,ign:false,moving:false,speed:0,at:Date.now()}};
     /* spare seats offered: a colleague's ride share request comes in for the driver to accept or decline */
+    if(s.rsAns){S.bk.rider=s.rsAns;if(s.rsAns==='accepted')log('rideshare',RIDER.name);save();go('#home');return}
     if(s.rsOn!==false){S.bk.rider='pending';save();go('#rideshare');return}
     S.bk.rider='none';save();go('#home');return}
   if(a==='bookedNext'){go('#home');return}
