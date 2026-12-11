@@ -852,6 +852,7 @@ body{font-weight:500;color:#2B353C}
 .homefoot{margin-top:18px}
 main.homefull .slogan{flex:0 0 auto;min-height:0;margin-top:8px}
 main.homefull .homefoot{margin-top:auto;padding-top:18px}
+.homefoot.accfoot{margin:18px 2px 4px}
 </style>
 </head>
 <body>
@@ -1779,7 +1780,7 @@ function vReports(){
   :`<div class="card empty">${I('warn',36,1.6)}<p style="margin:8px 0 0">No damage reports yet.<br>Reports you make during inspections appear here.</p></div>`}
   </main>`+tabs('reports');
 }
-function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,v=VEH(b?b.vk:RUC.vk),odo=Math.round(b?b.tel.odo:v.odo),RL=RUCS[v.k],left=Math.max(0,RL.endKm-odo),pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
+function rucCard(){const b=S.bk&&S.bk.status==='active'?S.bk:null,last=(S.history||[]).find(x=>x.status==='returned'),v=VEH(b?b.vk:last?last.vk:RUC.vk),odo=Math.round(b?b.tel.odo:last&&last.inOdo?last.inOdo:v.odo),RL=RUCS[v.k],left=Math.max(0,RL.endKm-odo),pct=Math.max(0,Math.min(100,100*left/5000)),low=left<1000;
   return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><div class="b7">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div>
    ${left<RUC_CRIT?`<div class="rucalert">${I('warn',22,2.4)}<div><b>RUC warning: only ${nf(left)} km remaining</b><span>This licence is nearly used up. Please tell your fleet administrator.</span></div></div>`:''}
    <div class="lbl2" style="margin-top:12px">Current RUC licence</div>
@@ -1803,12 +1804,12 @@ function vMe(){
   <div class="sec">Vehicle access</div>
   <div class="card" style="padding:4px 14px">${[['keyless','Keyless','Unlock and lock with Bluetooth on this phone'],['keys','Regular keys','Collect the keys from reception']].map(([k,l,d])=>`<label class="cbx"><input type="checkbox" data-acc="${k}" ${S.pref&&S.pref.access===k?'checked':''}><span style="flex:1"><b>${l}</b><br><span class="small dim">${d}</span></span></label>`).join('')}
    <p class="small dim" style="margin:6px 0 10px">${S.pref&&S.pref.access?'Used for every new booking.':'Nothing ticked: you will be asked on your next booking.'}</p></div>
-  <div class="sec">Road user charges</div>
+  <div class="sec">Road user charges · last driven vehicle</div>
   ${rucCard()}
   <div class="sec">Help</div>
   <div class="card"><div class="kv"><span class="k">Email</span><span class="v">${esc(ADMIN_EMAIL)}</span></div><div class="kv"><span class="k">Urgent help</span><span class="v">${esc(ADMIN_PHONE_SHOWN)}</span></div></div>
   <div class="btns"><button class="btn sec2" data-a="signout">Sign out</button></div>
-  <div class="card" style="margin-top:14px;padding:12px 14px"><div class="wfline"><span class="small dim">Powered by</span><img src="img/webfleet.png" alt="Webfleet"></div>${brandFoot()}</div>
+  <div class="homefoot accfoot"><span>Developed by <img src="img/directtrack.png" alt="DirectTrack"></span><span>Powered by <img src="img/webfleet.png" alt="Webfleet"></span></div>
   <button class="resetlink" data-a="reset">Reset app</button></main>`+tabs('me');
 }
 function modal(){
