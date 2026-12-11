@@ -873,6 +873,8 @@ main.homefull .homelogo{padding-top:36px;box-sizing:border-box}
 .homeb3 .btn.nxt{outline-width:2px!important;outline-offset:2px}
 main.homefull .homeb3{margin-top:auto!important;margin-bottom:auto!important}
 main.homefull .homelogo{flex:0 0 auto!important;padding:0 0 14px!important;min-height:0!important}
+.embed .tabs{display:none!important}
+.embed body,.embed main{padding-bottom:16px!important}
 </style>
 </head>
 <body>
@@ -981,14 +983,23 @@ const VEH=k=>VEH_TPL.find(v=>v.k===k);
 const vPos=(v,site)=>({lat:site.lat+v.off[0],lng:site.lng+v.off[1]});
 
 /* ---------- state ---------- */
-const KEY='rideez-driver-demo-v4';
+const EMBED=(()=>{try{return new URLSearchParams(location.search).get('embed')==='outlook'}catch(e){return false}})();
+const KEY=EMBED?'rideez-outlook-embed-v1':'rideez-driver-demo-v4';
 function roundNow(){const d=new Date();d.setSeconds(0,0);const m=d.getMinutes();d.setMinutes(Math.ceil(m/5)*5);return d}
 function freshSearch(){const p=roundNow();let r=new Date(p.getTime()+3*36e5);if(ymd(r)!==ymd(p))r=new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,55);
-  return {forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,access:'',bt:null,btSwitched:false,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null}}
+  const o={forWho:'me',driver:'',pd:ymd(p),pt:`${pad(p.getHours())}:${pad(p.getMinutes())}`,rt:`${pad(r.getHours())}:${pad(r.getMinutes())}`,nights:0,ptNow:true,access:'',bt:null,btSwitched:false,repOn:false,multi:false,legs:[],repeat:'',until:'',picked:[],purpose:'',pos:null,site:null,dest:null,retMode:'',retTo:null};if(typeof EMB_PF!=='undefined'&&EMB_PF){if(EMB_PF.pd)o.pd=EMB_PF.pd;if(EMB_PF.pt){o.pt=EMB_PF.pt;o.ptNow=false}if(EMB_PF.rt)o.rt=EMB_PF.rt}return o}
 const fresh=()=>({signedIn:false,search:freshSearch(),bk:null,history:[],reports:[],seq:348,routes:{},custom:{},lic:{}});
 let S=fresh();
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Object.assign(fresh(),x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Outlook add-in mode: the same booking screens run inside the Ride-EZ panel in Outlook, filled in from the calendar event */
+let EMB_SENT=false;var EMB_PF=null;
+if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.assign(fresh(),{signedIn:true,favs:keep.favs||[],history:keep.history||[]});
+  const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
+  EMB_PF={pd:okD(q.get('pd'))?q.get('pd'):'',pt:okT(q.get('pt'))?q.get('pt'):'',rt:okT(q.get('rt'))?q.get('rt'):''};S.search=freshSearch();
+  document.documentElement.classList.add('embed');if(location.hash!=='#home')history.replaceState(null,'','#home')}
+function embSend(){if(!EMBED||EMB_SENT||!S.bk||S.bk.rider==='pending')return;EMB_SENT=true;const b=S.bk,v=VEH(b.vk),P=SITE(b.site);
+  try{parent.postMessage({type:'rideez-booked',bk:{no:b.no,veh:{name:v.name,type:v.type,rego:v.rego,photo:'../demo/'+v.photo},site:{name:P.name,address:P.address,lat:P.lat,lng:P.lng},dest:b.dest?{text:b.dest.name,lat:b.dest.lat,lng:b.dest.lng}:null,pd:b.pd,pt:b.pt,rt:b.rt,rider:b.rider==='accepted'?RIDER.name:'',purpose:b.purpose||'',repeat:b.repeatTxt||''}},'*')}catch(e){}}
 const rdOf=s=>addDays(s.pd,s.nights||0);
 let APPROVING=false,SCROLLDROP=false,ACCOPEN=false,WHO_PICK=false,WHO_OTHER=false,LOCOV=false,busy=null,DM=null,MODAL=null,OPEN=null,GEO=null,MAPS=[],LASTVIEW='',AC={q:'',items:[],busy:false},acTimer=null,SCROLL=null,CALL=null,MAILSENT=false,PREV='#home';
 
@@ -1932,6 +1943,7 @@ function nextEls(){
 }
 function markNext(){document.querySelectorAll('.nxt').forEach(e=>e.classList.remove('nxt'));try{nextEls().forEach(e=>{if(!e.disabled)e.classList.add('nxt')})}catch(e){}}
 function render(){
+  if(EMBED&&!EMB_SENT&&S.bk&&S.bk.rider!=='pending'){embSend();return}
   const app=document.getElementById('app');
   clearMaps();
   const r=route();let h;

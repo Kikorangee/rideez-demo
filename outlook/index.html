@@ -297,7 +297,7 @@ function render(){
   document.getElementById('steps').innerHTML=STEPS.map((t,i)=>`<span class="st ${i===step()?'on':i<step()?'done':''}">${i<step()?'✓ ':''}${t}</span>`).join('');
   document.getElementById('lcol').innerHTML=lcol();
   document.getElementById('main').innerHTML=S.view==='cal'?calView():editView();
-  document.getElementById('paneWrap').innerHTML=S.pane?paneHtml():'';
+  if(!(S.pane&&!S.bk&&document.getElementById('rzFrame')))document.getElementById('paneWrap').innerHTML=S.pane?paneHtml():'';
   document.getElementById('float').innerHTML=bubbleHtml()+toastHtml()+mailHtml()+storeHtml();
   const ab=document.getElementById('appsBtn');if(ab)ab.classList.toggle('pulse',!S.installed&&!S.store);
   placeHints();
@@ -334,14 +334,16 @@ function editView(){
    ${b&&b.status!=='declined'?`<div class="rzblock"><b>Ride-EZ pool vehicle · ${b.status==='approved'?'Approved':'Awaiting approval'}</b><br>${b.status==='approved'?`${esc(b.veh.name)} ${esc(b.veh.rego)} · `:''}Pick up ${esc(b.site.name)}, ${tl(e.s)} ${dshort(e.date)} · Return by ${tl(b.ret)}<br>Booking reference #${b.no}${b.rider?` · Riding with ${esc(b.rider)}`:''}</div>`:''}
   </div>`;
 }
-function times(sel){let o=sel?'':'<option value="" selected>Select a time</option>';for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
+function times(sel){let o=sel?'':'<option value="" selected>Select a time</option>';if(sel&&!/:(00|30)$/.test(sel))o+=`<option value="${sel}" selected>${tl(sel)}</option>`;for(let h=7;h<=19;h++)for(const m of [0,30]){const t=`${pad(h)}:${pad(m)}`;o+=`<option value="${t}" ${t===sel?'selected':''}>${tl(t)}</option>`}return o}
 
 /* ---------- Ride-EZ task pane ---------- */
 function paneHtml(){
   const b=S.bk,e=S.ev;
   const head=`<div class="ph"><img src="../demo/img/logo-slate.png" alt="" style="width:18px;height:18px;object-fit:contain;background:var(--ink);border-radius:4px;padding:2px">Ride-EZ<button class="x" data-a="closePane" aria-label="Close">${I('x',16)}</button></div>`;
   if(S.paneState==='loading')return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez"><div class="status wait"><span class="spin"></span>Reading your event…</div></div></div>`;
-  if(!b){const site=S.site;
+  if(!b){const q=new URLSearchParams({embed:'outlook',pd:e.date||'',pt:e.s||'',rt:e.e||'',t:String(S.frameKey||0)});
+    return `<div class="pane">${head}<iframe id="rzFrame" title="Ride-EZ booking" src="../demo/app.html?${q}" style="display:block;width:100%;height:calc(100vh - 132px);border:0;background:#F1F3F3"></iframe></div>`}
+  if(false){const site=S.site;
     return `<div class="pane">${head}<div class="pb"><img class="logo" src="../demo/img/ride-ez-logo.png" alt="ride-ez">
     <div class="lbl" style="margin-top:0">Where are you going?</div><input id="rzDest" value="${esc(e.loc)}" placeholder="Type an address or suburb">
     <div class="lbl">Date</div><input type="date" id="rzDate" value="${e.date}">
@@ -363,7 +365,7 @@ function paneHtml(){
    ${b.status==='declined'?`<p class="note">Reason: ${esc(b.reason||'No reason given')}. You have been emailed.</p><button class="rbtn" data-a="rebook">Book again</button>`:`
    <div class="lbl">Booking #${b.no}</div>
    <div class="veh"><img src="${b.veh.photo}" alt=""><div style="flex:1"><b>${b.veh.name}</b><div style="font-size:12px;color:var(--dim)">${b.veh.type}</div><span class="rego">${b.veh.rego}</span></div></div>
-   <div class="box" style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${tl(e.s)} ${dshort(e.date)}<br><span style="font-weight:400">${esc(b.site.name)}</span></span></div><div class="kv"><span class="k">Return by</span><span class="v">${tl(b.ret)}</span></div><div class="kv"><span class="k">Going to</span><span class="v">${esc(b.dest.text)}</span></div><div class="kv"><span class="k">Distance</span><span class="v">${b.km.toFixed(1)} km each way</span></div>${b.rider?`<div class="kv"><span class="k">Riding with you</span><span class="v">${esc(b.rider)}</span></div>`:''}<div class="kv"><span class="k">Cost centre</span><span class="v">${esc(b.cc)}</span></div>${b.repeat!=='Does not repeat'?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeat)}</span></div>`:''}</div>
+   <div class="box" style="margin-top:10px"><div class="kv"><span class="k">Pick up</span><span class="v">${tl(e.s)} ${dshort(e.date)}<br><span style="font-weight:400">${esc(b.site.name)}</span></span></div><div class="kv"><span class="k">Return by</span><span class="v">${tl(b.ret)}</span></div><div class="kv"><span class="k">Going to</span><span class="v">${esc(b.dest.text)}</span></div>${b.km>=0.1?`<div class="kv"><span class="k">Distance</span><span class="v">${b.km.toFixed(1)} km each way</span></div>`:''}${b.rider?`<div class="kv"><span class="k">Riding with you</span><span class="v">${esc(b.rider)}</span></div>`:''}<div class="kv"><span class="k">Cost centre</span><span class="v">${esc(b.cc)}</span></div>${b.repeat!=='Does not repeat'?`<div class="kv"><span class="k">Repeats</span><span class="v">${esc(b.repeat)}</span></div>`:''}</div>
    ${b.status==='approved'?`<div class="lbl">Keyless entry</div><div class="box" style="display:flex;gap:10px;align-items:flex-start">${I('key',20)}<span style="font-size:13px">Your keyless entry access is on your phone from ${tl(e.s)}. Open Ride-EZ on your phone, do the pre-start check, then unlock the car.</span></div>
    <a class="rbtn" href="../demo/driver.html" target="_blank" style="text-decoration:none">${I('phone',18)}Open Ride-EZ on my phone</a>`:`<p class="note">You can keep working. Outlook updates this panel when Fleet decides.</p>`}
    <button class="rbtn sec" data-a="changeBk">Change booking</button><button class="rbtn sec red" data-a="cancelBk">Cancel booking</button>`}</div></div>`;
@@ -398,7 +400,7 @@ function bubbleHtml(){
    <div class="who"><img src="${ME.photo}" alt=""><div style="flex:1;min-width:0"><b>${ME.name}</b> · ${b.veh.name}<br><span class="pill2 ${b.status==='approved'?'ok':b.status==='declined'?'bad':'wait'}"><i></i>${b.status==='approved'?'Approved':b.status==='declined'?'Declined':'Awaiting approval'}</span> <span style="font-size:12px;color:var(--dim)">from Outlook</span></div></div>
    <div class="box" style="margin-top:10px"><div class="kv"><span class="k">When</span><span class="v">${dshort(e.date)} · ${tl(e.s)} – ${tl(b.ret)}</span></div><div class="kv"><span class="k">From</span><span class="v">${esc(b.site.name)}</span></div><div class="kv"><span class="k">To</span><span class="v">${esc(b.dest.text)}</span></div><div class="kv"><span class="k">Purpose</span><span class="v">${esc(e.title)}</span></div><div class="kv"><span class="k">Cost centre</span><span class="v">${esc(b.cc)}</span></div><div class="kv"><span class="k">Licence</span><span class="v" style="color:var(--green)">✓ Valid · Class 1</span></div>${b.note?`<div class="kv"><span class="k">Note</span><span class="v" style="font-weight:400">${esc(b.note)}</span></div>`:''}</div>
    ${done?`<div class="status ${b.status==='approved'?'ok':'bad'}" style="margin-top:10px;font-size:13px">${I(b.status==='approved'?'check':'x',18,2.6)}${b.status==='approved'?`Approved. Confirmation sent to ${ME.name}.`:`Declined. ${ME.name} has been emailed.`}</div>`
-   :`<div style="font-size:12px;color:var(--dim);margin-top:10px">Vehicle to approve</div><select id="bVeh"><option value="a">${VEH.name} ${VEH.rego} · fuel ${VEH.fuel}%</option><option value="b">${VEH2.name} ${VEH2.rego} · fuel ${VEH2.fuel}%</option></select>
+   :`<div style="font-size:12px;color:var(--dim);margin-top:10px">Vehicle to approve</div><select id="bVeh"><option value="a">${b.veh.name} ${b.veh.rego}${b.veh.fuel?` · fuel ${b.veh.fuel}%`:''}</option>${(x=>`<option value="b">${x.name} ${x.rego} · fuel ${x.fuel}%</option>`)(b.veh.rego===VEH2.rego?VEH:VEH2)}</select>
    <div class="acts"><button class="dc" data-a="decline">Decline</button><button class="ap" data-a="approve">Approve</button></div>`}
    <div class="conn">${done?'This window closes by itself.':'This booking just arrived from Alex’s Outlook calendar.'}</div></div></div>`;
 }
@@ -480,8 +482,8 @@ document.addEventListener('click',async e=>{
     if(S.pane&&a==='togglePane'){S.pane=false;render();return}
     S.warn=null;
     if(a==='changeBk'){S.bk=null;S.bubble=null;S.toast=null}
-    S.pane=true;S.paneState='loading';render();
-    await setDest(S.ev.loc);await new Promise(r=>setTimeout(r,600));S.paneState='form';if(S.dest)planRoute();else render();return}
+    S.pane=true;
+    S.frameKey=Date.now();S.paneState='form';document.getElementById('paneWrap').innerHTML='';render();return}
   if(a==='closePane'){S.pane=false;render();return}
   if(a==='book'){readEvent();
     if(!S.ev.loc.trim()||!S.dest){document.getElementById('rzErr').textContent='Enter where you are going.';return}
@@ -492,7 +494,7 @@ document.addEventListener('click',async e=>{
     S.bk={no:Math.floor(4100+Math.random()*800),status:'pending',veh:VEH,site:S.site,dest:S.dest,km:r.km,ret:S.ev.e,repeat:document.getElementById('rzRep').value,rider:(v=>v==='Nobody'?'':v)(document.getElementById('rzRider').value),cc:document.getElementById('rzCc').value,note:document.getElementById('rzNote').value.trim()};
     S.paneState='done';render();
     bubbleTimer=setTimeout(()=>{S.bubble='open';render()},1600);return}
-  if(a==='approve'){const v=document.getElementById('bVeh').value;S.bk.veh=v==='b'?VEH2:VEH;S.bk.status='approved';render();
+  if(a==='approve'){const v=document.getElementById('bVeh').value;if(v==='b')S.bk.veh=S.bk.veh.rego===VEH2.rego?VEH:VEH2;S.bk.status='approved';render();
     setTimeout(()=>{S.toast={from:'Ride-EZ Pool Vehicles',subject:'Your pool vehicle booking is approved'};render()},1200);
     bubbleTimer=setTimeout(()=>{S.bubble='mini';render()},3500);return}
   if(a==='decline'){S.bk.status='declined';S.bk.reason='No vehicle is free at that time';render();bubbleTimer=setTimeout(()=>{S.bubble='mini';render()},3500);return}
@@ -512,6 +514,13 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='rzDest'){readEvent();S.ev.loc=e.target.value;ROUTE=null;S.paneState='form';render();await setDest(S.ev.loc);if(S.dest)planRoute();else render()}
 });
 addEventListener('resize',placeHints);
+/* booking made in the embedded Ride-EZ screens */
+addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='rideez-booked'||S.bk)return;const x=d.bk;readEvent();
+  const drop=x.dest||{text:x.site.name,lat:x.site.lat,lng:x.site.lng};const dest=S.ev.loc.trim()?{text:S.ev.loc.trim(),lat:drop.lat,lng:drop.lng}:drop;
+  S.ev.date=x.pd||S.ev.date;S.ev.s=x.pt||S.ev.s;S.ev.e=x.rt||S.ev.e;if(!S.ev.loc.trim())S.ev.loc=dest.text;if(!S.ev.title.trim())S.ev.title='Pool vehicle trip';
+  S.dest=dest;S.bk={no:x.no,status:'pending',veh:x.veh,site:x.site,dest,km:0,ret:S.ev.e,repeat:x.repeat||'Does not repeat',rider:x.rider||'',cc:ME.cc,note:x.purpose?('Purpose: '+x.purpose):''};
+  S.paneState='done';document.getElementById('paneWrap').innerHTML='';render();
+  bubbleTimer=setTimeout(()=>{S.bubble='open';render()},1600)});
 render();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a854e94def2f4dc7875fbb358a861175"}'></script><!-- End Cloudflare Web Analytics -->
