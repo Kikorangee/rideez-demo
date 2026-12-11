@@ -1033,7 +1033,7 @@ function repDates(){
 }
 /* Who page moves on once who is driving and the purpose are both chosen */
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
-let SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
+let SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
 /* step pages move on by themselves once complete */
 function whenAuto(ms){clearTimeout(WHENT);WHENT=setTimeout(()=>{WHENT=null;if(route()==='when'&&!OPEN&&S.search.repAns&&!whenErr())go('#pickup')},ms)}
 /* set-up pop-up has no buttons: once the choices are complete it moves on by itself after a short pause */
@@ -1533,7 +1533,8 @@ function scoreBadge(v,line){
 function scoreBody(b){
   const sc=tripScore(b),v=sc.total,col=scoreCol(v),p=sc.parts;
   return `<div class="card sbreak"><div class="lbl2" style="margin-bottom:6px">How your score is made up</div>
-   ${MEASURES.filter(([k])=>sc.W[k]>0).map(([k,l])=>`<div class="sbar"><div class="row" style="justify-content:space-between"><b>${esc(l)}</b><b style="color:${scoreCol(p[k])}">${p[k]}</b></div><div class="strack"><i style="width:${p[k]}%;background:${scoreCol(p[k])}"></i></div><div class="small dim">${esc(sc.detail[k])} · weighting ${Math.round(100*sc.W[k]/sc.sum)}%</div></div>`).join('')}</div>`;
+   ${MEASURES.filter(([k])=>sc.W[k]>0).map(([k,l])=>`<div class="sbar"><div class="row" style="justify-content:space-between"><b>${esc(l)}</b><b style="color:${scoreCol(p[k])}">${p[k]}</b></div><div class="strack"><i style="width:${p[k]}%;background:${scoreCol(p[k])}"></i></div><div class="small dim">${esc(sc.detail[k])} · weighting ${Math.round(100*sc.W[k]/sc.sum)}%</div></div>`).join('')}
+   <div class="sbar rsb"><div class="row" style="justify-content:space-between"><b>Ride share bonus</b><b style="color:${sc.bonus?'var(--green)':'#4A5660'}">${sc.bonus?'+'+sc.bonus:'0'}</b></div><div class="small dim">${sc.bonus?`You gave ${esc(RIDER.first)} a lift. Thank you for sharing the vehicle.`:'No ride share on this trip. This does not lower your score.'}</div></div></div>`;
 }
 const PIE_COL={speed:'#E0300B',belt:'#1071FF',place:'#7BAA21',clean:'#BDD731',time:'#F2A20C',damage:'#38444D'};
 function fleetEvents(){
@@ -1574,8 +1575,9 @@ function vTripScore(){
    <p>${good?'That was a great trip. Thank you for looking after the vehicle.':`Your score was pulled down by ${esc(list||'a few areas')}. Focus on ${low.length>1?'these':'this'} next time.`}</p>
    <div class="srank">${pct?`Top <b>${pct}%</b> of drivers in your fleet`:`Score 70 or more to reach the top 20% of your fleet`}</div>
   </div>
-  ${scoreBody(b)}
-  <div class="btns"><button class="btn" data-a="scoreDone">Done</button></div></main>`;
+  <div class="btns"><button class="btn" data-a="scoreDone">Done</button></div>
+  <button class="btn sec2" style="margin-top:10px" data-a="scoreMk">${SCOREMK?'Hide how your score is made up':'See how your score is made up'}</button>
+  ${SCOREMK?scoreBody(b):''}</main>`;
 }
 function vReports(){
   const all=S.reports;
@@ -1816,6 +1818,7 @@ document.addEventListener('click',async e=>{
   if(a==='repRm'){s.picked=s.picked.filter(x=>x!==b.dataset.d);save();render();whenAuto(3000);return}
   /* every new booking starts with nothing chosen: purpose, access, times, addresses */
   if(a==='bookNew'){S.search=freshSearch();PUEDIT=false;ACCOPEN=false;WHO_PICK=false;WHO_OTHER=false;clearTimeout(SETUPT);clearTimeout(WHENT);save();go('#book');return}
+  if(a==='scoreMk'){SCOREMK=!SCOREMK;render();if(SCOREMK)requestAnimationFrame(()=>{const c=document.querySelector('.sbreak');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});return}
   if(a==='puChange'){PUEDIT=true;render();return}
   if(a==='locOpen'){LOCOV=true;if(GEO&&GEO.state==='done'){GEO=null}render();return}
   if(a==='openSites'){if(!s.pos){LOCOV=true;render();return}go('#sites');return}
@@ -1888,7 +1891,7 @@ document.addEventListener('click',async e=>{
   if(a==='postAsk'){MODAL='postcheck';render();return}
   if(a==='postNo'){MODAL=null;S.bk.rc.dmg='no';save();render();maybeEnd();return}
   if(a==='toFront'){S.justDone=false;save();go('#tripscore');return}
-  if(a==='scoreDone'){go('#home');return}
+  if(a==='scoreDone'){SCOREMK=false;go('#home');return}
   if(a==='reset'){S=Object.assign(fresh(),{signedIn:true});DM=null;MODAL=null;GEO=null;OPEN=null;save();go('#home');toast('Demo reset.');return}
   if(a==='signout'){S.signedIn=false;save();render();return}
 });
@@ -1901,6 +1904,7 @@ function startTrip(){const B=S.bk;
   B.status='active';B.outAt=Date.now();B.outOdo=B.tel.odo;log('start');save();go('#started')}
 /* driver score: six measurements, each scored 0-100, combined with the weightings set in Account */
 const SPEED_LIMIT=50;
+const RS_BONUS=5;
 const MEASURES=[
  ['speed','Speeding','Times over '+50+' km/h, from Webfleet',25],
  ['belt','Seatbelt','Seatbelt alerts, from Webfleet',20],
@@ -1914,9 +1918,10 @@ function tripScore(b){
   const sp=b.speedEv||0,be=b.beltEv||0,late=Math.round((b.inAt-toDate(b.rd,b.rt).getTime())/60000),dm=(b.damage||[]).filter(d=>d.ctx==='post').length;
   const parts={speed:Math.max(0,100-15*sp),belt:Math.max(0,100-25*be),place:b.rc&&b.rc.loc?100:0,clean:b.rc&&b.rc.rubbish?100:0,time:late<=5?100:Math.max(0,100-Math.ceil((late-5)/5)*10),damage:dm?0:100};
   const W=weights(),sum=Object.values(W).reduce((a,x)=>a+x,0);
-  const total=sum?Math.round(MEASURES.reduce((a,[k])=>a+parts[k]*W[k],0)/sum):0;
+  /* ride share is a bonus only: accepting a request adds points, having no request never costs any */
+  const base=sum?Math.round(MEASURES.reduce((a,[k])=>a+parts[k]*W[k],0)/sum):0,bonus=b.rider==='accepted'?RS_BONUS:0,total=Math.min(100,base+bonus);
   const detail={speed:sp?`${sp} time${sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding',belt:be?`${be} seatbelt alert${be===1?'':'s'}`:'No seatbelt alerts',place:parts.place?`Returned to ${b.retTo?b.retTo.name:'the pick-up location'}`:'Not returned to the agreed location',clean:parts.clean?'Rubbish removed':'Rubbish not removed',time:late>5?`Returned ${durTxt(late)} late`:late<0?`Returned ${durTxt(-late)} early`:'Returned on time',damage:dm?`${dm} damage report${dm===1?'':'s'} at return`:'No damage reported'};
-  return {total,parts,detail,W,sum}}
+  return {total,base,bonus,parts,detail,W,sum}}
 function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
 addEventListener('hashchange',()=>{const r=route();if(['mail','dial'].includes(r)){if(!['mail','dial'].includes(LASTVIEW))PREV='#'+(LASTVIEW||'home')}else{MAILSENT=false;CALL=null}render()});
