@@ -33,7 +33,7 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);return `${h%12||12}:${pad(m)} ${h<12?'am':'pm'}`};
-let EV={subject:'',start:null,end:null,location:''},IN_OUTLOOK=false,BOOKED=false;
+let EV={subject:'',start:null,end:null,location:''},IN_OUTLOOK=false,BOOKED=false,PAST_OK=false;
 const item=()=>Office.context.mailbox.item;
 const get=f=>new Promise(r=>{try{item()[f].getAsync(x=>r(x.status===Office.AsyncResultStatus.Succeeded?x.value:null))}catch(e){r(null)}});
 const set=(f,v)=>new Promise(r=>{try{item()[f].setAsync(v,x=>r(x.status===Office.AsyncResultStatus.Succeeded?null:(x.error&&x.error.message)||'failed'))}catch(e){r(e.message)}});
@@ -52,8 +52,13 @@ async function readEvent(){
   EV={subject:s||'',start:st?new Date(st):null,end:en?new Date(en):null,location:loc||''};showEvent();
 }
 function loadBooking(){
+  if(IN_OUTLOOK&&EV.start&&EV.start<new Date()&&!PAST_OK){
+    document.getElementById('body').innerHTML=`<div class="done"><div class="st" style="display:block;border-radius:8px;border:0;padding:10px 12px"><b>This event is in the past.</b><br>Change the event to a future date and time before booking. Ride-EZ updates as soon as you change it.</div>
+     <button class="btn" id="nowBk">Book a vehicle from now instead</button></div>`;
+    document.getElementById('nowBk').onclick=()=>{PAST_OK=true;loadBooking()};return}
   const q=new URLSearchParams({embed:'outlook'});
   if(EV.start){q.set('pd',ymd(EV.start));q.set('pt',hm(EV.start))}if(EV.end)q.set('rt',hm(EV.end));q.set('t',String(Date.now()));
+  const q2=q;if(IN_OUTLOOK&&EV.start&&EV.start<new Date()){q2.delete('pd');q2.delete('pt');q2.delete('rt')}
   document.getElementById('body').innerHTML=`<iframe id="rz" title="Ride-EZ booking" src="../demo/app.html?${q}"></iframe>`;
 }
 async function onBooked(b){
@@ -87,7 +92,7 @@ async function redCategory(){
 }
 function finish(b){
   document.getElementById('body').innerHTML=`<div class="done"><h2>Booking #${esc(b.no)} sent to Fleet</h2>
-   <div>${esc(b.veh.name)} ${esc(b.veh.rego)}</div><div>Pick up ${esc(tl(b.pt))}, ${esc(b.site.name)}</div><div>Return by ${esc(tl(b.rt))}${b.rd&&b.rd!==b.pd?' on '+esc(b.rd):''}</div>${b.rider?`<div>Riding with you: ${esc(b.rider)}</div>`:''}
+   <div>${esc(b.veh.name)} ${esc(b.veh.rego)}</div><div>Pick up ${esc(tl(b.pt))}, ${esc(b.site.name)}</div><div>Return by ${esc(tl(b.rt))}${b.rd&&b.rd!==b.pd?' on '+esc((([y,m,d])=>new Date(y,m-1,d).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'}))(b.rd.split('-').map(Number))):''}</div>${b.rider?`<div>Riding with you: ${esc(b.rider)}</div>`:''}
    <p style="color:#6B767D;margin:10px 0 0">Test build: Fleet approval is not connected yet.</p>
    <button class="btn" id="again">Make another booking</button></div>`;
   document.getElementById('again').onclick=()=>{BOOKED=false;status('');loadBooking()};
@@ -98,7 +103,7 @@ function start(){
   if(window.Office&&Office.onReady){Office.onReady(async info=>{
     IN_OUTLOOK=info.host===Office.HostType.Outlook&&!!(Office.context.mailbox&&Office.context.mailbox.item);
     if(IN_OUTLOOK){await readEvent();
-      try{Office.context.mailbox.item.addHandlerAsync(Office.EventType.AppointmentTimeChanged,async()=>{await readEvent();if(!BOOKED){status('The event time changed, so the booking screens were refreshed.');loadBooking()}})}catch(e){}
+      try{Office.context.mailbox.item.addHandlerAsync(Office.EventType.AppointmentTimeChanged,async()=>{await readEvent();if(!BOOKED){PAST_OK=false;status('The event time changed, so the booking screens were refreshed.');loadBooking()}})}catch(e){}
     }else{document.getElementById('ev').innerHTML='<div class="t"><img src="assets/icon-32.png" alt="">Not open in Outlook</div><div>Open this from the Ride-EZ button on a calendar event. The booking screens below still work for testing.</div>'}
     loadBooking()})}
   else{IN_OUTLOOK=false;document.getElementById('ev').innerHTML='<div class="t"><img src="assets/icon-32.png" alt="">Office could not be loaded</div>';loadBooking()}
