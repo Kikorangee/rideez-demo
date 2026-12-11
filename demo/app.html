@@ -834,6 +834,7 @@ body{font-weight:500;color:#2B353C}
 .homeb2 p{margin:0;flex:1;font-size:14.5px;line-height:1.4;color:#2B353C}
 .homeb2 .clk{display:inline-block;margin-bottom:4px;background:#38444D;color:#BDD731;font:700 13px Poppins;border-radius:999px;padding:3px 10px}
 .homeb2 p .clk{display:table}
+.awayx{margin:12px 4px 0;font-size:13.5px;color:#4A5660}
 </style>
 </head>
 <body>
@@ -1091,7 +1092,7 @@ function vHome(){
     body=`<div class="lightcard"><span class="lbl" style="color:var(--redt)">Do not drive</span><div class="vc" style="margin-top:10px">${vimg(v)}<div><div class="vname">${esc(v.name)}</div><span class="rego">${esc(v.rego)}</span></div></div></div>
     <div class="notice n-bad">${I('warn',20)}<div>You reported damage that makes this vehicle unsafe. It stays locked and the administrator has been alerted.</div></div>
     <div class="btns"><button class="btn sec2" data-a="clearBlocked">Close this booking</button></div>`;
-  }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book one and collect it here on the day.</p></div>
+  }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book it here, then collect it from your pick-up office.</p></div>
     <div class="homeb2"><div class="hrow"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><p>Start a new trip. Choose the purpose, the time and where you are going.</p></div><div class="hrow"><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Turbo Book</button><p><span class="clk">Only 5 clicks</span>Book again from a favourite or a previous trip.</p></div></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
@@ -1525,9 +1526,14 @@ function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROU
 let RETANIM=false,RETFROM='#home',ENDING=false;
 /* once every return box is ticked, the odometer and parked location are fetched from the vehicle without any taps */
 let AUTOF=null;
+/* drop-off check: the vehicle's parked GPS position is compared with the booked drop-off; within 100 m counts as the right place.
+   The position is simulated: the booked drop-off, or about 1.4 km away when "Parked away from the drop-off" is switched on. */
+const PARK_OK_M=100;
+function parkCheck(b){const D=b.dest||SITE(b.site),pos=b.parkAway?{lat:D.lat+0.0125,lng:D.lng}:{lat:D.lat,lng:D.lng},m=Math.round(km(pos,D)*1000);
+  b.parkPos=pos;b.parkM=m;b.rc.loc=m<=PARK_OK_M;b.rc.park=b.rc.loc?`${retName(b)} · ${retAddrTxt(b)}`:`${nf(m/1000,1)} km from ${retName(b)}`}
 function autoFetch(){const B=S.bk;if(!B||AUTOF||(B.rc.odo&&B.rc.park))return;AUTOF='odo';render();
   setTimeout(()=>{const b=S.bk;if(!b||b.status!=='active'){AUTOF=null;return}if(!b.rc.odo)b.rc.odo=Math.round(Math.max(b.tel.odo,b.outOdo+1));AUTOF='park';save();render();
-   setTimeout(()=>{const c=S.bk;AUTOF=null;if(!c||c.status!=='active')return;if(!c.rc.park){c.rc.park=`${retName(c)} · ${retAddrTxt(c)}`;c.rc.loc=true}save();
+   setTimeout(()=>{const c=S.bk;AUTOF=null;if(!c||c.status!=='active')return;if(!c.rc.park)parkCheck(c);save();
     if(MODAL==='retfetch'){render();setTimeout(()=>{if(MODAL==='retfetch'){MODAL=null;render()}maybeEnd()},900)}else{render();maybeEnd()}},1300)},1300)}
 function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(retChecks(b).every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
 function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.returning=true;S.bk.banner=null;save();go('#final')}
@@ -1603,6 +1609,7 @@ function vFinal(){
   <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">FINAL VEHICLE CHECK</div>
    ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">This pops up once you have ticked every box above.</p>`}
    ${b.rc.dmg||retChecks(b).every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
+  <label class="cbx awayx"><input type="checkbox" id="parkAway" ${b.parkAway?'checked':''}><span>Vehicle parked away from the booked drop-off</span></label>
   <div class="err" id="rErr"></div>
   ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, and the odometer and parked location are fetched for you. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, and the odometer and parked location are fetched for you. The vehicle then locks and your booking is completed.'}</p>`}
   </main></div>`+(b.access==='keys'?'':keyDock(false));
@@ -1636,7 +1643,7 @@ function vComplete(){
    <div class="tick"><span class="${fuelOk?'g':'r'}">${I(fuelOk?'check':'x',20,2.6)}</span><div style="flex:1"><b>Fuel ${fuelOk?'above a quarter tank':'below a quarter tank'}</b>${fuelBar(b.inFuel,'Tank')}</div></div>
    <div class="tick"><span class="g">${I('check',20,2.6)}</span><span style="flex:1"><b>${pre+post} damage report${pre+post===1?'':'s'} submitted</b><br><span class="small dim">${pre} before the trip · ${post} at return</span></span></div>
    <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>Odometer: ${nf(b.inOdo||b.rc.odo)} km</b><br><span class="small dim">${nf(b.inOdo-b.outOdo)} km driven · ${nf(b.outOdo)} km at pick-up · from the vehicle</span></span></div>
-   <div class="tick"><span class="g">${I('pin',20)}</span><span style="flex:1"><b>Parked at: ${esc(b.rc.park||retName(b))}</b><br><span class="small dim">Location from the vehicle GPS</span></span></div>
+   <div class="tick"><span class="${b.rc.loc?'g':'r'}">${I(b.rc.loc?'pin':'x',20,2.4)}</span><span style="flex:1"><b>${b.rc.loc?'Parked at the booked drop-off':'Not parked at the booked drop-off'}</b><br><span class="small dim">${esc(b.rc.park||retName(b))} · from the vehicle GPS${b.parkM!=null?` · checked against your booking (within ${PARK_OK_M} m)`:''}</span></span></div>
    <div class="lbl2" style="margin:12px 0 2px">You confirmed</div>${retChecks(b).map(c=>`<div class="tick"><span class="g">${I('check',18,2.6)}</span><span>${esc(ctext(c,b))}</span></div>`).join('')}</div>
   <p style="margin:16px 0 0;font-weight:600">Nga Mihi, ${esc(ME.first)}. We look forward to seeing you again.</p>
   <div class="btns"><button class="btn" data-a="toFront">${I('check',20,2.4)}Sign off</button></div></div></main>`;
@@ -1875,7 +1882,7 @@ function nextEls(){
   if(r==='rideshare')return Q('[data-a=rsAccept],[data-a=rsDecline]');
   if(r==='started')return Q('[data-a=keyIntro],[data-a=gotKeys]');
   if(r==='keys'&&b){if(!b.connected)return Q('[data-a=connect]');return Q(b.locked?'#holdUnlock':'#ksh [data-a=lock]').concat(b.preDone?Q('#ksh #rpull'):[])}
-  if(r==='final'&&b){const c=Q('.cbx').find(l=>{const i=l.querySelector('input');return i&&!i.checked});if(c)return [c];if(!b.rc.dmg)return Q('[data-a=postAsk]');if(!b.rc.odo)return Q('[data-a=fetchOdo]');if(!b.rc.park)return Q('[data-a=fetchPark]');return []}
+  if(r==='final'&&b){const c=Q('.card .cbx').find(l=>{const i=l.querySelector('input');return i&&!i.checked});if(c)return [c];if(!b.rc.dmg)return Q('[data-a=postAsk]');if(!b.rc.odo)return Q('[data-a=fetchOdo]');if(!b.rc.park)return Q('[data-a=fetchPark]');return []}
   if(r==='damage'&&DM)return DM.area?Q('[data-a=dmSubmit]'):Q('#dmArea');
   if(r==='complete')return Q('[data-a=toFront]');
   if(r==='tripscore')return Q('[data-a=scoreDone]');
@@ -1944,6 +1951,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRepOn'){s.repOn=t.checked;if(s.repOn){if(!s.repeat)s.repeat='w1';if(!s.until)s.until=addDays(s.pd,28)}else{s.repeat=''}save();render();return}
   if(t.id==='bkMulti'){s.multi=t.checked;if(s.multi&&!(s.legs&&s.legs.length))s.legs=[{from:'',to:''}];save();render();return}
   if(t.dataset.leg!==undefined&&t.dataset.f){s.legs[+t.dataset.leg][t.dataset.f]=t.value;save();return}
+  if(t.id==='parkAway'){S.bk.parkAway=t.checked;if(S.bk.rc.park)parkCheck(S.bk);save();return}
   if(t.id==='sumShare'){s.rsOn=t.checked;save();return}
   if(t.id==='bkPrev'){if(t.value!=='')usePrev(t.value);return}
   if(t.id==='bkRepeat'){const v=t.value==='none'?'':t.value;s.repAns=!!t.value;s.repeat=v;s.repOn=!!v;if(s.repeat&&s.repeat!=='pick'&&!s.until)s.until=addDays(s.pd,28);save();render();if(s.repAns)whenAuto(v?3000:1200)}
@@ -2076,7 +2084,7 @@ document.addEventListener('click',async e=>{
   if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#home');return}render();return}
   if(a==='confirmEnd'){MODAL=null;S.bk.banner=null;save();go('#final');return}
   if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();if(MODAL==='retfetch'&&B.rc.odo&&B.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
-  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;S.bk.rc.loc=true;save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
+  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;parkCheck(S.bk);save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
   if(a==='lockEnd'){await endAndLock();return}
   if(a==='postYes'){MODAL=null;DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='postAsk'){MODAL='postcheck';render();return}
@@ -2111,7 +2119,7 @@ function tripScore(b){
   const W=weights(),sum=Object.values(W).reduce((a,x)=>a+x,0);
   /* ride share is a bonus only: accepting a request adds points, having no request never costs any */
   const base=sum?Math.round(MEASURES.reduce((a,[k])=>a+parts[k]*W[k],0)/sum):0,bonus=b.rider==='accepted'?RS_BONUS:0,total=Math.min(100,base+bonus);
-  const detail={speed:sp?`${sp} time${sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding',belt:be?`${be} seatbelt alert${be===1?'':'s'}`:'No seatbelt alerts',place:parts.place?`Returned to ${b.retTo?b.retTo.name:'the pick-up location'}`:'Not returned to the agreed location',clean:parts.clean?'Rubbish removed':'Rubbish not removed',time:late>5?`Returned ${durTxt(late)} late`:late<0?`Returned ${durTxt(-late)} early`:'Returned on time',damage:dm?`${dm} damage report${dm===1?'':'s'} at return`:'No damage reported'};
+  const detail={speed:sp?`${sp} time${sp===1?'':'s'} over ${SPEED_LIMIT} km/h`:'No speeding',belt:be?`${be} seatbelt alert${be===1?'':'s'}`:'No seatbelt alerts',place:parts.place?`Parked at the booked drop-off: ${retName(b)}`:(b.parkM!=null?`Parked ${nf(b.parkM/1000,1)} km from the booked drop-off`:'Not returned to the booked drop-off'),clean:parts.clean?'Rubbish removed':'Rubbish not removed',time:late>5?`Returned ${durTxt(late)} late`:late<0?`Returned ${durTxt(-late)} early`:'Returned on time',damage:dm?`${dm} damage report${dm===1?'':'s'} at return`:'No damage reported'};
   return {total,base,bonus,parts,detail,W,sum}}
 function finish(){const B=S.bk;B.status='returned';B.inAt=Date.now();B.inOdo=B.rc.odo;B.inFuel=B.tel.fuel;B.connected=false;B.locked=true;log('end');B.score=tripScore(B);S.history.unshift(B);S.bk=null;S.justDone=true;S.search=freshSearch();save();go('#complete')}
 setInterval(()=>{const c=document.getElementById('ctime');if(c&&CALL){const t=Math.floor((Date.now()-CALL)/1000);c.textContent=t<3?'Calling…':`${Math.floor((t-3)/60)}:${pad((t-3)%60)}`}},1000);
