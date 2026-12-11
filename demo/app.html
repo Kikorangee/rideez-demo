@@ -736,6 +736,10 @@ body{font-weight:500;color:#2B353C}
 /* key page: keep the flashing ring clear of the caption under the lock */
 .kbig.nxt{outline-offset:8px}
 .kbig+.klbl,#holdTxt{margin-top:26px!important}
+
+/* odometer and parking pop-up */
+.retf .fetch .val{flex:1}
+.retf .fok{display:grid;place-items:center;width:40px;color:var(--green)}
 </style>
 </head>
 <body>
@@ -1424,6 +1428,7 @@ setInterval(()=>{
 function vFinal(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
   const all=RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.odo&&b.rc.park;
+  if(!MODAL&&!ENDING&&!busy&&RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.dmg&&!(b.rc.odo&&b.rc.park))MODAL='retfetch';
   const anim=RETANIM;RETANIM=false;
   return `<div class="rsheet${anim?' ranim':''}" id="rsheet">`+topBar('Final steps',true)+`<main style="padding-bottom:120px">
   <h2 style="font-size:19px;margin:4px 2px 4px">Before you leave the vehicle</h2>
@@ -1432,11 +1437,8 @@ function vFinal(){
   <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">FINAL VEHICLE CHECK</div>
    ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">This pops up once you have ticked every box above.</p>`}
    ${b.rc.dmg||RETURN_CHECKS.every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
-  <div class="card"><div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button></div>
-   ${b.rc.odo?`<p class="hint" style="margin:6px 0 0">From the vehicle (demo). ${nf(b.rc.odo-b.outOdo)} km driven since pick-up.</p>`:''}
-   <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:400}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div><button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button></div></div>
   <div class="err" id="rErr"></div>
-  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, then fetch the odometer and location. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, then fetch the odometer and location. The vehicle then locks and your booking is completed.'}</p>`}
+  ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. The vehicle then locks and your booking is completed.'}</p>`}
   </main></div>`+(b.access==='keys'?'':keyDock(false));
 }
 function vPostQ(){
@@ -1619,6 +1621,13 @@ function modal(){
   if(MODAL==='pending')return `<div class="modal"><div class="in kintro" style="text-align:center"><div class="pulse" style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#FFF6CC;color:#7A6A00">${I('clock',30,2.2)}</div>
    <h2 style="font-size:21px">Pending approval</h2><p class="small dim" style="margin:8px 0 0">Your booking has been sent to the fleet administrator for approval. This usually takes a moment.</p>
    <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><span class="spin" style="border-color:#C9CFD3;border-top-color:var(--slate)"></span><span class="small b7">Waiting for approval…</span></div></div></div>`;
+  if(MODAL==='retfetch'){const b=S.bk;if(!b)return '';
+   return `<div class="modal"><div class="in kintro retf"><h2 style="font-size:20px;text-align:center">Odometer and parking</h2>
+   <p style="margin:6px 0 12px;text-align:center">Fetch both from the vehicle to finish your booking.</p>
+   <div class="lbl2">Odometer</div><div class="fetch"><div class="val ${b.rc.odo?'':'empty'}">${b.rc.odo?nf(b.rc.odo)+' km':'Not fetched yet'}</div>${b.rc.odo?`<span class="fok">${I('check',20,2.8)}</span>`:`<button class="btn sm dark" data-a="fetchOdo" ${busy?'disabled':''}>${busy==='odo'?'<span class="spin"></span>':I('odo',16)}Fetch odometer</button>`}</div>
+   ${b.rc.odo?`<p class="hint" style="margin:6px 0 0">${nf(b.rc.odo-b.outOdo)} km driven since pick-up.</p>`:''}
+   <div class="lbl2" style="margin-top:14px">Where is it parked?</div><div class="fetch col"><div class="val ${b.rc.park?'':'empty'}" style="font-weight:${b.rc.park?600:500}">${b.rc.park?esc(b.rc.park):'Not fetched yet'}</div>${b.rc.park?'':`<button class="btn sm dark" data-a="fetchPark" ${busy?'disabled':''}>${busy==='park'?'<span class="spin"></span>':I('pin',16)}Fetch location</button>`}</div>
+   </div></div>`}
   if(MODAL==='approvedOk'){const b=S.bk;return `<div class="modal"><div class="in kintro" style="text-align:center"><div style="margin:4px auto 10px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#EEF6D6;color:var(--green)">${I('check',34,2.8)}</div>
    <h2 style="font-size:21px">Booking approved</h2><p class="small dim" style="margin:8px 0 0">Booking #${b?b.no:''} has been approved by Natalie Hughes, Fleet administrator (demo). Press OK to start your booking.</p>
    <div class="btns"><button class="btn" data-a="approvedGo">OK</button></div></div></div>`}
@@ -1672,6 +1681,7 @@ function nextEls(){
   if(MODAL==='keyintro')return KEYOK?Q('[data-a=keyIntroGo]'):Q('.kagree');
   if(MODAL==='precheck')return Q('.kintro [data-a=newDamage],[data-a=preNone]');
   if(MODAL==='postcheck')return Q('[data-a=postYes],[data-a=postNo]');
+  if(MODAL==='retfetch'){const b=S.bk;if(busy)return [];return b&&!b.rc.odo?Q('[data-a=fetchOdo]'):Q('[data-a=fetchPark]')}
   if(MODAL==='approvedOk')return Q('[data-a=approvedGo]');
   if(MODAL==='ruc')return Q('[data-a=rucMail],[data-a=rucOther]');
   if(MODAL)return Q('.modal [data-a=closeModal]:not(.sec2),.modal .btn:not(.sec2)').slice(0,1);
@@ -1871,8 +1881,8 @@ document.addEventListener('click',async e=>{
   if(a==='endBk'){MODAL='end';render();return}
   if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#home');return}render();return}
   if(a==='confirmEnd'){MODAL=null;S.bk.banner=null;save();go('#final');return}
-  if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();maybeEnd()},1200);return}
-  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;save();render();maybeEnd()},1200);return}
+  if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();if(MODAL==='retfetch'&&B.rc.odo&&B.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
+  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
   if(a==='lockEnd'){await endAndLock();return}
   if(a==='postYes'){MODAL=null;DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='postAsk'){MODAL='postcheck';render();return}
