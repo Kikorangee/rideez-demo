@@ -774,6 +774,15 @@ body{font-weight:500;color:#2B353C}
 .ksh{padding-bottom:140px!important;touch-action:pan-y}
 .ksh .kplate{margin-top:52px!important}
 .ksh .kdue{margin-bottom:8px}
+
+/* numbered stops for multiple trips */
+.numpin{width:26px;height:26px;border-radius:50%;background:#38444D;color:#BDD731;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:grid;place-items:center;font:700 12px Poppins;box-sizing:border-box}
+.numpin.sm{width:24px;height:24px;flex:0 0 auto;border-width:2px;box-shadow:none}
+.stopl{margin-top:10px}
+.stopl>div{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.stopl>div+div{border-top:1px solid #E3E7EA}
+.stopl b{display:block;font-size:15px}
+.stopl span:not(.numpin){display:block;font-size:13.5px;color:#4A5660}
 </style>
 </head>
 <body>
@@ -871,10 +880,11 @@ const AREAS=[['Front bumper','front-bumper'],['Rear / back','rear-back'],['Left 
 const AREA_IMG=a=>{const x=AREAS.find(r=>r[0]===a);return x?`img/dmg/${x[1]}.jpg`:null};
 const REPEAT=[['','Does not repeat'],['w1','Every week'],['w2','Every 2 weeks'],['wd','Every weekday (Mon–Fri)'],['pick','On dates I choose']];
 const RETURN_CHECKS=[
- {k:'loc',t:'The vehicle is parked back at the location I collected it from'},
  {k:'rubbish',t:'I have removed all rubbish and personal items'},
  {k:'fuel',t:'I have topped up the fuel, or it is above a quarter tank'},
  {k:'windows',t:'All of the windows are up'}];
+/* return checklist for this booking: adds the ride share item when a ride share was accepted. Parking location comes from GPS, not a tick box */
+const retChecks=b=>b&&b.rider==='accepted'?[{k:'rider',t:`I have collected my ride share passenger (${RIDER.name})`},...RETURN_CHECKS]:RETURN_CHECKS;
 const RIDER={name:'Mary Smith',first:'Mary',office:'Hamilton office',photo:'img/rider.png',note:'Could I get a lift? I have a meeting near there at the same time.'};
 const SITE=id=>SITES.find(s=>s.id===id)||((S&&S.custom)||{})[id];
 const VEH=k=>VEH_TPL.find(v=>v.k===k);
@@ -927,6 +937,17 @@ async function routeMap(id,a,b,back,infoId){
   const inf=infoId&&document.getElementById(infoId);
   if(inf)inf.innerHTML=`<div><b>${nf(r.km,1)} km</b><span class="small dim">${back?'round trip':'distance'}</span></div><div><b>${durTxt(r.min).replace(' minutes',' min').replace(' minute',' min')}</b><span class="small dim">driving${r.est?' (estimate)':''}</span></div>`;
 }
+
+/* multiple trips: every stop in order (trip 1 pick up, trip 1 drop off, trip 2 pick up, ...), joining stops at the same place */
+function tripStops(legs){const out=[];(legs||[]).forEach((l,i)=>{const P=SITE(l.site),D=l.dest;if(!P||!D)return;
+  [[{lat:P.lat,lng:P.lng,name:P.name},`Trip ${i+1} pick up`],[{lat:D.lat,lng:D.lng,name:D.name},`Trip ${i+1} drop off`]].forEach(([pt,lbl])=>{const last=out[out.length-1];
+   if(last&&Math.abs(last.lat-pt.lat)<1e-4&&Math.abs(last.lng-pt.lng)<1e-4)last.labels.push(lbl);else out.push({...pt,labels:[lbl]})})});return out}
+async function multiRoute(stops){let line=[],kmT=0,minT=0,est=false;for(let i=1;i<stops.length;i++){const r=await getRoute(stops[i-1],stops[i],false);line=line.concat(r.line);kmT+=r.km;minT+=r.min;est=est||r.est}return {line,km:kmT,min:minT,est}}
+async function multiMap(id,legs,infoId){const st=tripStops(legs);if(!st.length)return;const r=await multiRoute(st);if(!document.getElementById(id))return;
+  mkMap(id,{line:r.line.length?r.line:null,markers:st.map((p,i)=>({lat:p.lat,lng:p.lng,html:`<div class="numpin">${i+1}</div>`,size:[26,26],anchor:[13,13]}))});
+  const inf=infoId&&document.getElementById(infoId);
+  if(inf)inf.innerHTML=`<div><b>${nf(r.km,1)} km</b><span class="small dim">total distance</span></div><div><b>${durTxt(r.min).replace(' minutes',' min').replace(' minute',' min')}</b><span class="small dim">driving${r.est?' (estimate)':''}</span></div>`}
+const stopList=legs=>`<div class="stopl">${tripStops(legs).map((p,i)=>`<div><span class="numpin sm">${i+1}</span><div><b>${esc(p.name)}</b><span>${esc(p.labels.join(' · '))}</span></div></div>`).join('')}</div>`;
 
 /* ---------- frame ---------- */
 const route=()=>(location.hash||'#home').slice(1);
@@ -1258,8 +1279,8 @@ function vSummary(){
    <div class="kv"><span class="k">Return to</span><span class="v">${s.retTo?`${esc(s.retTo.name)}${s.retTo.sub?`<br><span class="small dim" style="font-weight:400">${esc(s.retTo.sub)}</span>`:''}`:'Same as pick-up address'}</span></div>
    <div class="kv"><span class="k">When</span><span class="v">${esc(tlabel(s.pt))}<br><span class="small dim" style="font-weight:400">${esc(dlong(s.pd))}</span></span></div>
    <div id="sumMap" class="mapbox" style="margin-top:10px;height:190px"></div>
-   <div class="maplg"><span><i class="lgs"></i>Pick up: ${esc(site.name)}</span><span><i class="lge"></i>${s.retMode==='other'?`Drop off: ${esc(s.dest.name)}`:'Drop off: same as pick-up'}</span></div>
-   ${s.retMode==='other'?`<div class="rt" id="sumInfo"></div>`:''}</div>
+   ${s.multi&&(s.legs||[]).length?stopList(s.legs)+`<div class="rt" id="sumInfo"></div>`:`<div class="maplg"><span><i class="lgs"></i>Pick up: ${esc(site.name)}</span><span><i class="lge"></i>${s.retMode==='other'?`Drop off: ${esc(s.dest.name)}`:'Drop off: same as pick-up'}</span></div>
+   ${s.retMode==='other'?`<div class="rt" id="sumInfo"></div>`:''}`}</div>
   <div class="btns"><button class="btn" data-go="#best">Find the most suitable vehicle</button><button class="btn dark" data-go="#results">Select the vehicle</button></div>
   </main>`;
 }
@@ -1345,7 +1366,7 @@ function vStarted(){
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done"><div class="ok">${I('check',40,2.6)}</div><h2 style="font-size:21px">Your booking is now active</h2>
   <p style="margin:8px 0 0;font:600 17px Poppins">Drive safely, ${esc(ME.first)}</p>
   <div class="vret vpick"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
-  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div>${b.retTo?`<div class="rt" id="stInfo"></div>`:`<p class="small dim" style="margin:8px 0 0">${I('pin',14)} Drop-off is the same as the pick-up address.</p>`}
+  <div id="stMap" class="mapbox tall" style="margin-top:12px"></div>${(b.legs||[]).length&&b.legs[0].dest?stopList(b.legs)+`<div class="rt" id="stInfo"></div>`:b.retTo?`<div class="rt" id="stInfo"></div>`:`<p class="small dim" style="margin:8px 0 0">${I('pin',14)} Drop-off is the same as the pick-up address.</p>`}
   <div class="vret"><div class="vrh">Vehicle return</div><div class="vra">${esc(retName(b))}</div><div class="vrs">${esc(retAddrTxt(b))}</div><div class="vrt">${esc(tlabel(b.rt))}</div><div class="vrd">${esc(b.rd===ymd(new Date())?'Today':dlong(b.rd))}</div></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
@@ -1407,7 +1428,7 @@ const RET_ROUTES=['home','trips','score','reports','me'];
 function retPull(){return `<div class="rpull" id="rpull" role="button" aria-label="Return vehicle: swipe down to finish your booking"><div class="rpl">${I('flag',19,2.2)}<span>Return vehicle</span><span class="rdn">${I('down',18,2.4)}</span></div><span class="kgrip"></span></div>`}
 function placePull(){const r=route();if(!S.bk||S.bk.status!=='active'||!(RET_ROUTES.includes(r)||r.startsWith('trip-')))return;const a=document.getElementById('cd')||document.querySelector('header.top');if(a&&!document.getElementById('rpull'))a.insertAdjacentHTML('afterend',retPull())}
 let RETANIM=false,RETFROM='#home',ENDING=false;
-function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
+function maybeEnd(){const b=S.bk;if(!b||b.status!=='active'||ENDING||busy)return;if(!(retChecks(b).every(c=>b.rc[c.k])&&b.rc.dmg&&b.rc.odo&&b.rc.park))return;ENDING=true;render();scrollTo(0,document.documentElement.scrollHeight);setTimeout(async()=>{ENDING=false;await endAndLock()},700)}
 function goReturn(){if(!S.bk||S.bk.status!=='active')return;RETFROM='#'+route();RETANIM=true;MODAL=null;S.bk.returning=true;S.bk.banner=null;save();go('#final')}
 function closeReturn(){const r=document.getElementById('rsheet'),bk=document.getElementById('rback');const to=RETFROM==='#final'?'#home':RETFROM;if(!r){go(to);return}scrollTo(0,0);r.style.transition='transform .28s ease-in';r.style.transform='translateY(-100%)';if(bk)bk.style.opacity='0';setTimeout(()=>go(to),270)}
 function placeDock(){const d=document.getElementById('kdock');if(!d)return;const t=document.querySelector('.tabs');d.style.bottom=(d.classList.contains('wt')&&t?t.offsetHeight:0)+'px'}
@@ -1471,16 +1492,16 @@ setInterval(()=>{
 /* ---------- end of booking ---------- */
 function vFinal(){
   const b=S.bk;if(!b||b.status!=='active'){go('#home');return ''}
-  const all=RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.odo&&b.rc.park;
-  if(!MODAL&&!ENDING&&!busy&&RETURN_CHECKS.every(c=>b.rc[c.k])&&b.rc.dmg&&!(b.rc.odo&&b.rc.park))MODAL='retfetch';
+  const all=retChecks(b).every(c=>b.rc[c.k])&&b.rc.odo&&b.rc.park;
+  if(!MODAL&&!ENDING&&!busy&&retChecks(b).every(c=>b.rc[c.k])&&b.rc.dmg&&!(b.rc.odo&&b.rc.park))MODAL='retfetch';
   const anim=RETANIM;RETANIM=false;
   return `<div class="rsheet${anim?' ranim':''}" id="rsheet">`+topBar('Final steps',true)+`<main style="padding-bottom:120px">
   <h2 style="font-size:19px;margin:4px 2px 4px">Before you leave the vehicle</h2>
   <p class="small dim" style="margin:0 2px 12px">Please check:</p>
-  <div class="card">${RETURN_CHECKS.map(c=>`<label class="cbx"><input type="checkbox" data-rc="${c.k}" ${b.rc[c.k]?'checked':''}><span style="flex:1">${esc(ctext(c,b))}</span></label>`).join('')}</div>
+  <div class="card">${retChecks(b).map(c=>`<label class="cbx"><input type="checkbox" data-rc="${c.k}" ${b.rc[c.k]?'checked':''}><span style="flex:1">${esc(ctext(c,b))}</span></label>`).join('')}</div>
   <div class="card fdmg"><div class="small dim b7" style="letter-spacing:.6px">FINAL VEHICLE CHECK</div>
    ${b.rc.dmg==='no'?`<div class="notice n-ok" style="margin:6px 0 0">${I('check',20,2.6)}<div>No damage at return.</div></div>`:b.rc.dmg==='yes'?dmgList(b.damage.filter(d=>d.ctx==='post')):`<p class="small dim" style="margin:6px 0 0">This pops up once you have ticked every box above.</p>`}
-   ${b.rc.dmg||RETURN_CHECKS.every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
+   ${b.rc.dmg||retChecks(b).every(c=>b.rc[c.k])?`<button class="btn sm" style="width:100%;margin-top:10px" data-a="${b.rc.dmg?'postYes':'postAsk'}">${b.rc.dmg?'Report damage':'Answer the final vehicle check'}</button>`:''}</div>
   <div class="err" id="rErr"></div>
   ${busy==='lock'||ENDING?`<div class="notice n-info" style="align-items:center"><span class="spin" style="border-color:#16407F;border-top-color:transparent"></span><div><b>${b.access==='keys'?'Finishing up…':'Locking the vehicle and finishing up…'}</b></div></div>`:`<p class="small dim" style="text-align:center;margin:10px 6px 0">${b.access==='keys'?'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. Return the keys to reception and your booking is completed.':'Tick every check, answer the final vehicle check, then fetch the odometer and parked location in the pop-up. The vehicle then locks and your booking is completed.'}</p>`}
   </main></div>`+(b.access==='keys'?'':keyDock(false));
@@ -1514,7 +1535,7 @@ function vComplete(){
    <div class="tick"><span class="${fuelOk?'g':'r'}">${I(fuelOk?'check':'x',20,2.6)}</span><div style="flex:1"><b>Fuel ${fuelOk?'above a quarter tank':'below a quarter tank'}</b>${fuelBar(b.inFuel,'Tank')}</div></div>
    <div class="tick"><span class="g">${I('check',20,2.6)}</span><span style="flex:1"><b>${pre+post} damage report${pre+post===1?'':'s'} submitted</b><br><span class="small dim">${pre} before the trip · ${post} at return</span></span></div>
    <div class="tick"><span class="g">${I('odo',20)}</span><span style="flex:1"><b>${nf(b.inOdo-b.outOdo)} km driven</b></span></div>
-   <div class="lbl2" style="margin:12px 0 2px">You confirmed</div>${RETURN_CHECKS.map(c=>`<div class="tick"><span class="g">${I('check',18,2.6)}</span><span>${esc(ctext(c,b))}</span></div>`).join('')}</div>
+   <div class="lbl2" style="margin:12px 0 2px">You confirmed</div>${retChecks(b).map(c=>`<div class="tick"><span class="g">${I('check',18,2.6)}</span><span>${esc(ctext(c,b))}</span></div>`).join('')}</div>
   <p style="margin:16px 0 0;font-weight:600">Nga Mihi, ${esc(ME.first)}. We look forward to seeing you again.</p>
   <div class="btns"><button class="btn" data-a="toFront">${I('check',20,2.4)}Sign off</button></div></div></main>`;
 }
@@ -1775,9 +1796,9 @@ function render(){
   if(r==='when'&&SCROLLDROP){SCROLLDROP=false;requestAnimationFrame(()=>{const d=document.getElementById('dropOff');if(d)scrollTo({top:d.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})})}
   if((r==='locate'||(['where','when','pickup'].includes(r)&&LOCOV))&&GEO&&GEO.state==='done')mkMap(r==='locate'?'map':'locMap',{center:[GEO.lat,GEO.lng],zoom:15,markers:[{lat:GEO.lat,lng:GEO.lng,html:'<div class="me-dot"></div>',size:[18,18],anchor:[9,9]}]});
   if((r==='locate'||(['where','when','pickup'].includes(r)&&LOCOV))&&!GEO)startGeo();
-  if(r==='summary'){const s=S.search,P=SITE(s.site);if(P&&s.retMode==='other'&&s.dest)routeMap('sumMap',P,s.dest,false,'sumInfo');else if(P)mkMap('sumMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
+  if(r==='summary'){const s=S.search,P=SITE(s.site);if(s.multi&&(s.legs||[]).length)multiMap('sumMap',s.legs,'sumInfo');else if(P&&s.retMode==='other'&&s.dest)routeMap('sumMap',P,s.dest,false,'sumInfo');else if(P)mkMap('sumMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='best'&&VEHMAP){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].sort((a,b)=>b.level-a.level)[0],p=vPos(v,site),vm={...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]};if(s.retMode==='other'&&s.dest){const d=s.dest;mkMap('vehMap',{markers:[vm,{lat:d.lat,lng:d.lng,html:END_PIN}]})}else mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[vm]})}
-  if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
+  if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if((B.legs||[]).length&&B.legs[0].dest)multiMap('stMap',B.legs,'stInfo');else if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
   markNext();
@@ -1827,7 +1848,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bkRetWf'){const o=SITE(t.value);if(!o)return;s.retMode='other';s.retTo={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng};s.dest=s.retTo;save();render();finishWhen();return}
   if(t.id==='bkOffice'){const o=SITE(t.value);s.dest=o?{office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}:null;save();render()}
   if(t.id==='dmArea'&&DM){DM.area=t.value;if(!DM.photo||DM.sample){DM.photo=AREA_IMG(t.value);DM.sample=!!DM.photo}render()}
-  if(t.dataset.rc){const B=S.bk;B.rc[t.dataset.rc]=t.checked;if(RETURN_CHECKS.every(c=>B.rc[c.k])&&!B.rc.dmg&&!B.postAsked){B.postAsked=true;MODAL='postcheck'}save();render();maybeEnd()}
+  if(t.dataset.rc){const B=S.bk;B.rc[t.dataset.rc]=t.checked;if(retChecks(B).every(c=>B.rc[c.k])&&!B.rc.dmg&&!B.postAsked){B.postAsked=true;MODAL='postcheck'}save();render();maybeEnd()}
   if(t.dataset.lic&&t.files[0]){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const side=S.lic.front&&!S.lic.back?'back':'front';if(side==='front')S.lic={};S.lic[side]=c.toDataURL('image/jpeg',.75);save();render();toast(side==='front'?'Front saved. Now scan or upload the back.':'Back saved. Your licence will be checked by the administrator.')};img.src=rd.result};rd.readAsDataURL(t.files[0])}
   if(t.id==='dmPhoto'&&t.files[0]&&DM){const f=t.files[0],rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);DM.photo=c.toDataURL('image/jpeg',.7);DM.sample=false;render()};img.src=rd.result};rd.readAsDataURL(f)}
 });
@@ -1897,7 +1918,7 @@ document.addEventListener('click',async e=>{
   if(a==='confirmBk'||a==='bookVeh'){const purpose=s.purpose;
     if(!s.site||!s.dest){go('#when');return}
     const rd=repDates(),v=VEH(b.dataset.id);
-    {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
+    {const P=SITE(s.site),left=rucLeft(v);let km=0;if(s.multi&&(s.legs||[]).length){busy='ruc';const r=await multiRoute(tripStops(s.legs));busy=null;km=r.km}else if(s.dest&&(Math.abs(s.dest.lat-P.lat)>1e-4||Math.abs(s.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,s.dest,false);busy=null;km=r.km}
      if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
     S.seq++;
     S.bk={no:S.seq,vk:v.k,access:s.access||'keyless',legs:s.multi?(s.legs||[]).filter(l=>l.from||l.to):[],site:s.site,dest:s.dest,retTo:s.retMode==='other'?s.retTo:null,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights,driver:s.forWho==='other'?s.driver:'',repeatTxt:s.repeat?`${REPEAT.find(r=>r[0]===s.repeat)[1]} · ${rd.length} more date${rd.length===1?'':'s'}`:'',purpose,status:'approved',
@@ -1940,7 +1961,7 @@ document.addEventListener('click',async e=>{
   if(a==='closeModal'){const m=MODAL;MODAL=null;if(m==='thanks'&&route()==='rideshare'){go('#home');return}render();return}
   if(a==='confirmEnd'){MODAL=null;S.bk.banner=null;save();go('#final');return}
   if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();if(MODAL==='retfetch'&&B.rc.odo&&B.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
-  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
+  if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;S.bk.rc.park=`${retName(S.bk)} · ${retAddrTxt(S.bk)}`;S.bk.rc.loc=true;save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
   if(a==='lockEnd'){await endAndLock();return}
   if(a==='postYes'){MODAL=null;DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='postAsk'){MODAL='postcheck';render();return}
