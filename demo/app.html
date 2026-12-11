@@ -1190,7 +1190,7 @@ function repDates(){
 }
 /* Who page moves on once who is driving and the purpose are both chosen */
 function whoNext(){const s=S.search;if(route()!=='book'||!WHO_PICK)return;if(s.forWho==='other'&&!s.driver)return;if(!s.purpose){requestAnimationFrame(()=>{const p=document.getElementById('bkPurpose');if(p)p.focus()});return}setTimeout(()=>{if(route()==='book')go('#when')},350)}
-let VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
+let LOCV=false,VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHENT=null;
 /* step pages move on by themselves once complete */
 /* To label reads Today or Tomorrow, like the From label */
 function toLabel(s){const d=rdOf(s),t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);return d===ymd(t)?`Today · ${tlabel(s.rt)}`:d===ymd(tm)?`Tomorrow · ${tlabel(s.rt)}`:DT(d,s.rt)}
@@ -1511,6 +1511,8 @@ function vStarted(){
   return topBar('Booking active',true)+`<main style="padding-top:14px"><div class="card done">
   <div class="vret vpick" style="margin-top:0"><div class="vrh">Pick up</div><div class="vra">${esc(SITE(b.site).name)}</div><div class="vrs">${esc(SITE(b.site).address)}</div></div>
   <div id="stMap" class="mapbox tall" style="margin-top:12px"></div><div class="rt" id="stInfo" hidden></div>
+  ${LOCV?`<p class="small" style="margin:8px 0 0;text-align:left"><span class="vdot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${esc(VEH(b.vk).name)} ${esc(VEH(b.vk).rego)} is shown on the map.</p>`:''}
+  <div class="btns"><button class="btn sec2" data-a="locV">${I('pin',20)}${LOCV?'Hide current location':'Current location'}</button></div>
   ${b.access==='keys'?`<div class="notice n-info" style="margin-top:14px;text-align:left">${I('key',22)}<div><b>Collect the keys from reception at ${esc(SITE(b.site).name)}.</b></div></div>
   <div class="btns"><button class="btn" data-a="gotKeys">${I('check',20,2.4)}I have collected the keys</button></div>`
   :`<div class="btns"><button class="btn" data-a="keyIntro">${I('key',20)}Continue to keyless entry</button></div>`}</div></main>`;
@@ -1970,7 +1972,8 @@ function render(){
   if(r==='when'&&!GEO&&!MODAL)startGeo();
   if(r==='summary'){const s=S.search,P=SITE(s.site);if(s.multi&&(s.legs||[]).length)multiMap('sumMap',s.legs,'sumInfo');else if(P&&s.retMode==='other'&&s.dest)routeMap('sumMap',P,s.dest,false,'sumInfo');else if(P)mkMap('sumMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='best'&&VEHMAP){const s=S.search,site=SITE(s.site),v=[...VEH_TPL].filter(x=>!(S.unsafe||[]).includes(x.k)).sort((a,b)=>b.level-a.level)[0],p=vPos(v,site),vm={...p,html:'<div class="vdot"></div>',size:[20,20],anchor:[10,10]};if(s.retMode==='other'&&s.dest){const d=s.dest;mkMap('vehMap',{markers:[vm,{lat:d.lat,lng:d.lng,html:END_PIN}]})}else mkMap('vehMap',{center:[p.lat,p.lng],zoom:17,markers:[vm]})}
-  if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if((B.legs||[]).length&&B.legs[0].dest)multiMap('stMap',B.legs,'stInfo');else if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
+  if(r==='started'&&S.bk&&LOCV){const B=S.bk,P=SITE(B.site),p=vPos(VEH(B.vk),P);mkMap('stMap',{markers:[{lat:P.lat,lng:P.lng,html:START_PIN},{...p,html:'<div style="position:relative"><div class="vdot"></div><span style="position:absolute;left:26px;top:-1px;white-space:nowrap;background:#38444D;color:#fff;font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)">Current location</span></div>',size:[20,20],anchor:[10,10]}],maxZoom:18,padBR:[130,24]})}
+  else if(r==='started'&&S.bk){const B=S.bk,P=SITE(B.site);if((B.legs||[]).length&&B.legs[0].dest)multiMap('stMap',B.legs,'stInfo');else if(B.retTo)routeMap('stMap',P,B.dest,false,'stInfo');else mkMap('stMap',{center:[P.lat,P.lng],zoom:15,markers:[{lat:P.lat,lng:P.lng,html:START_PIN}]})}
   if(r==='trips'&&S.history[0])routeMap('lastMap',SITE(S.history[0].site),S.history[0].dest,true,'lastMapInfo');
   if(r.startsWith('trip-')){const b=(S.bk&&S.bk.no===+r.slice(5))?S.bk:S.history.find(x=>x.no===+r.slice(5));if(b)routeMap('tripMap',SITE(b.site),b.dest,b.status==='returned','tripMapInfo')}
   markNext();
@@ -2072,6 +2075,7 @@ document.addEventListener('click',async e=>{
   if(a==='multiOn'){s.multi=true;s.legs=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
   if(a==='tripAdd'){s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;MODAL=null;save();go('#pickup');return}
   if(a==='tripsDone'){const L=s.legs||[];if(!L.length)return;const f=L[0],l=L[L.length-1];s.site=f.site;s.dest=l.dest;s.retMode=l.dest.office===f.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null;MODAL=null;save();go('#summary');return}
+  if(a==='locV'){LOCV=!LOCV;render();return}
   if(a==='vehMapT'){VEHMAP=!VEHMAP;render();if(VEHMAP)requestAnimationFrame(()=>{const m=document.getElementById('vehMap');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})});return}
   if(a==='favToggle'){const k=tripKey(s);S.favs=S.favs||[];if(isFav())S.favs=S.favs.filter(f=>f.key!==k);else S.favs.unshift({key:k,site:s.site,dest:s.retMode==='other'?(s.retTo.office||null):s.site,destObj:s.retMode==='other'?s.retTo:null,legs:s.multi&&(s.legs||[]).length?s.legs:null,purpose:s.purpose});save();render();toast(isFav()?'Saved as a favourite.':'Removed from favourites.');return}
   if(a==='puChangeSum'){PUEDIT=true;go('#pickup');return}
