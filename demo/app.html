@@ -843,6 +843,10 @@ body{font-weight:500;color:#2B353C}
 .homeb3 .turbob .tsteps{font:700 12.5px Poppins;letter-spacing:.6px;text-transform:uppercase}
 .slogan{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font:700 15px Poppins;color:#38444D}
 .slogan .sl3{background:#BDD731;color:#38444D;border-radius:999px;padding:4px 11px;font-size:13px}
+/* home footer: developed by (left), powered by (right), small */
+.homefoot{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 0;font-size:11px;color:#4A5660}
+.homefoot span{display:inline-flex;align-items:center;gap:5px}
+.homefoot img{height:13px;display:block}
 </style>
 </head>
 <body>
@@ -1103,7 +1107,8 @@ function vHome(){
   }else body=`<div class="card" style="text-align:center;padding:22px 16px"><img src="${ME.photo}" alt="${esc(ME.name)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--lime)"><h2 style="font-size:27px">Kia ora, ${esc(ME.first)}</h2><p style="margin:8px 0 0;font-size:17px;color:var(--side)">Need a pool vehicle? Book it here, then collect it from your pick-up address.</p></div>
     <div class="homeb3"><button class="btn bigbook" data-a="bookNew">${I('plus',26,2.2)}New booking</button><button class="btn turbob" data-a="turbo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="tbl">Turbo Book</span><span class="tsteps">Only 3 steps</span></button></div>
     <img src="img/ride-ez-logo.png" alt="ride-ez" style="height:40px;display:block;margin:22px auto 0">
-    <div class="slogan"><span>Book · Approve · Drive</span><span class="sl3">3-step booking</span></div>`;
+    <div class="slogan"><span>Book · Approve · Drive</span><span class="sl3">3-step booking</span></div>
+    <div class="homefoot"><span>Developed by <img src="img/directtrack.png" alt="DirectTrack"></span><span>Powered by <img src="img/webfleet.png" alt="Webfleet"></span></div>`;
   return topBar()+`<main class="${b?'':'homefull'}">${body}</main>`+tabs('home');
 }
 
