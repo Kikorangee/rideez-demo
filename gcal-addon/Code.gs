@@ -28,7 +28,7 @@ var RED = '11'; // Google Calendar colour "Tomato" (red)
 function siteName(id) { for (var i = 0; i < SITES.length; i++) if (SITES[i].id === id) return SITES[i].name; return id; }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function tl(t) { var p = t.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h < 12 ? ' am' : ' pm'); }
-function niceDate(ymd) { var p = ymd.split('-'); return Utilities.formatDate(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)), 'UTC', 'EEE d MMM yyyy'); }
+function niceDate(ymd) { var p = ymd.split('-'); return Utilities.formatDate(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)), 'UTC', 'dd/MM/yyyy'); }
 function getBookings() { try { return JSON.parse(PropertiesService.getUserProperties().getProperty('bookings') || '[]').filter(function (b) { return !/NaN/.test(b.start + b.end) && !b.failed; }); } catch (x) { return []; } }
 function saveBooking(b) { var list = getBookings(); list.unshift(b); PropertiesService.getUserProperties().setProperty('bookings', JSON.stringify(list.slice(0, 10))); }
 function nextNo() { var p = PropertiesService.getUserProperties(); var n = +(p.getProperty('seq') || '349') + 1; p.setProperty('seq', String(n)); return n; }
