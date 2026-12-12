@@ -1219,7 +1219,7 @@ let LOCV=false,VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHE
 function toLabel(s){const d=rdOf(s),t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);return d===ymd(t)?`Today · ${tlabel(s.rt)}`:d===ymd(tm)?`Tomorrow · ${tlabel(s.rt)}`:DT(d,s.rt)}
 function autoPickup(){const s=S.search;if(!SITE(s.site)){const pos=(GEO&&GEO.state==='done')?{lat:GEO.lat,lng:GEO.lng}:FALLBACK_POS;s.site=nearest(pos,1)[0].site.id;s.puAuto=true}
   if(!s.retMode){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}}save()}
-function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=true;s.repeat=''}if(s.multi){go('#pickup');return}autoPickup();go('#summary')}
+function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=true;s.repeat=''}if(s.multi||s.forWho==='other'){go('#pickup');return}autoPickup();go('#summary')}
 const DURS=[['1','1 hr'],['2','2 hrs'],['4','4 hrs'],['all','All day']];
 function setDur(h){const s=S.search,st=toDate(s.pd,s.pt);let en;if(h==='all'){en=new Date(st.getFullYear(),st.getMonth(),st.getDate(),23,55);if(en<=st)en=new Date(st.getTime()+36e5)}else en=new Date(st.getTime()+(+h)*36e5);
   s.nights=Math.round((new Date(en.getFullYear(),en.getMonth(),en.getDate())-new Date(st.getFullYear(),st.getMonth(),st.getDate()))/864e5);s.rt=`${pad(en.getHours())}:${pad(en.getMinutes())}`;s.dur=h;save()}
@@ -1301,8 +1301,8 @@ function vPickup(){
   const s=S.search;if(!s.repAns||whenErr()){go('#when');return ''}
   return topBar('Book a vehicle',true)+`<main class="pgwhen">${bkSum(false)}
   <div class="card">   <div class="wlbl" style="margin-top:0">${s.multi?`Trip ${(s.legs||[]).length+1}: pick up address`:'Pick up address:'}</div>
-   ${SITE(s.site)&&!PUEDIT?`<div class="chosen pusel">${I('pin',18)}<div style="flex:1;min-width:0"><b>Pick up: ${esc(SITE(s.site).name)}</b><div class="small dim">${esc(SITE(s.site).address)}</div></div><button class="puchg" data-a="puChange">Change</button></div>`:`   <button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Find closest pick up address</div></div>${I('chev',18)}</button>
-   <div class="orl">Or</div>
+   ${SITE(s.site)&&!PUEDIT?`<div class="chosen pusel">${I('pin',18)}<div style="flex:1;min-width:0"><b>Pick up: ${esc(SITE(s.site).name)}</b><div class="small dim">${esc(SITE(s.site).address)}</div></div><button class="puchg" data-a="puChange">Change</button></div>`:`   ${s.forWho==='other'?'':`<button class="pick dk" data-a="locOpen">${I('gps',20)}<div style="flex:1"><div class="val">Find closest pick up address</div></div>${I('chev',18)}</button>
+   <div class="orl">Or</div>`}
    <select id="bkPuWf"><option value="">Choose address from Webfleet</option>${SITES.map(x=>`<option value="${x.id}" ${s.site===x.id?'selected':''}>${esc(x.name)} · ${esc(x.address)}</option>`).join('')}</select>
    <div class="orl">Or</div>
    <div class="ac lmin"><input id="puAddr" placeholder="Start typing address" autocomplete="off"><div class="list" id="acList" style="display:none"></div></div>
