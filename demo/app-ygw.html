@@ -1061,6 +1061,7 @@ async function multiMap(id,legs,infoId){const st=tripStops(legs);if(!st.length)r
 const legList=(legs,cur)=>`<div class="stopl" style="text-align:left">${legs.map((l,i)=>{const lv=l.vk?VEH(l.vk):null;return `<div><span class="numpin sm">${i+1}</span><div><b>${esc(l.from||'?')} → ${esc(l.to||'?')}</b>${l.pd?`<span>${esc(DT(l.pd,l.pt))}${lv?` · ${esc(lv.rego)}`:''}${cur!=null?(i<cur?' · Returned':i===cur?' · Current trip':''):''}</span>`:''}</div></div>`}).join('')}</div>`;
 /* multiple trips: each trip has its own time and vehicle; the booking runs them in order */
 let LEGALL=false;
+function tripsGo(s){const L=s.legs||[];if(!L.length)return;const f=L[0],l=L[L.length-1];s.site=f.site;s.dest=l.dest;if(f.pd){s.ptNow=false;s.pd=f.pd;s.pt=f.pt;s.rt=l.rt;s.nights=Math.round((toDate(l.rd,'00:00')-toDate(f.pd,'00:00'))/864e5)}s.retMode=l.dest.office===f.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null;MODAL=null;save();go('#summary');return}
 function legStart(d){const s=S.search,L=s.legs||[],p=L[L.length-1];s.legDraft=d;s.legStage='when';s.site=d.site;s.dest=d.dest;TODONE=false;OPEN=null;LEGALL=false;
   if(p){s.ptNow=false;s.pd=p.rd;s.pt=p.rt;setDur('2');s.dur=''}save();go('#when')}
 function legApply(B){const L=B.legs[B.cur],v=VEH(L.vk);B.vk=v.k;B.site=L.site;B.dest=L.dest;B.retTo=L.dest.office===L.site?null:L.dest;B.pd=L.pd;B.pt=L.pt;B.rd=L.rd;B.rt=L.rt;B.nights=L.nights||0;
@@ -1227,7 +1228,7 @@ function prevTrips(){const out=[],seen=new Set((S.favs||[]).map(tripSig));(S.his
   SAMPLE_PREV.forEach(t=>{const k=tripSig(t);if(!seen.has(k)){seen.add(k);out.push(t)}});return out.slice(0,6)}
 const prevLabel=t=>t.legs?t.legs.map(l=>l.from).concat([t.legs[t.legs.length-1].to]).join(' → '):`${SITE(t.site).name} → ${t.dest===t.site?'same place':(SITE(t.dest)||t.destObj||{name:'?'}).name}`;
 function usePrev(i,turbo){const t=String(i).startsWith('f')?(S.favs||[])[+String(i).slice(1)]:prevTrips()[+i];if(!t)return;const s=S.search;s.site=t.site;s.puAuto=false;
-  if(t.legs){s.multi=true;s.legs=[];s.repeat='';s.repOn=false;const q=t.legs.map(l=>({site:l.site,from:l.from,dest:l.dest,to:l.to}));s.legDraft=q.shift();s.legQueue=q;s.legStage='when';s.dest=s.legDraft.dest;s.retMode='other';s.retTo=null;TODONE=false}
+  if(t.legs){s.multi=true;s.legs=[];s.repeat='';s.repOn=false;const q=t.legs.map(l=>({site:l.site,from:l.from,dest:l.dest,to:l.to}));s.legDraft=q.shift();s.legQueue=q;s.legStage='when';s.fromPrev=true;s.dest=s.legDraft.dest;s.retMode='other';s.retTo=null;TODONE=false}
   else{const d=SITE(t.dest)||t.destObj;const o=d.office?d:{office:d.id,name:d.name,sub:d.address,lat:d.lat,lng:d.lng};s.multi=false;s.legs=[];s.dest=o;s.retMode=o.office===t.site?'pickup':'other';s.retTo=s.retMode==='other'?o:null}
   /* Turbo Book reuses the trip's purpose; the purpose pop-up only appears when the trip has none */
   if(turbo){WHO_PICK=true;s.forWho='me';if(t.purpose)s.purpose=t.purpose;if(!s.purpose){MODAL='setup';ACCOPEN=false}else if(!s.access){MODAL='setup';ACCOPEN=true}else MODAL=null;save();go('#when');return}
@@ -2120,7 +2121,7 @@ document.addEventListener('click',async e=>{
   /* every new booking starts with nothing chosen: purpose, access, times, addresses */
   if(a==='bookNew'){S.search=freshSearch();if(S.pref&&S.pref.access){S.search.access=S.pref.access;S.search.bt=S.pref.bt}PUEDIT=false;TODONE=false;VEHMAP=false;ACCOPEN=false;WHO_PICK=false;WHO_OTHER=false;clearTimeout(SETUPT);clearTimeout(WHENT);save();WHO_PICK=true;ACCOPEN=false;MODAL='setup';save();go('#when');return}
   if(a==='scoreMk'){SCOREMK=!SCOREMK;render();if(SCOREMK)requestAnimationFrame(()=>{const c=document.querySelector('.sbreak');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});return}
-  if(a==='multiOn'){s.multi=true;s.legs=[];s.repeat='';s.repOn=false;s.legStage=null;s.legDraft=null;s.legQueue=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
+  if(a==='multiOn'){s.multi=true;s.fromPrev=false;s.legs=[];s.repeat='';s.repOn=false;s.legStage=null;s.legDraft=null;s.legQueue=[];s.repAns=true;s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;clearTimeout(WHENT);save();go('#pickup');return}
   if(a==='tripAdd'){s.site=null;s.dest=null;s.retMode='';s.retTo=null;PUEDIT=false;MODAL=null;save();go('#pickup');return}
   if(a==='legAll'){LEGALL=true;render();return}
   if(a==='legBackWhen'){s.legStage='when';save();go('#when');return}
@@ -2128,9 +2129,11 @@ document.addEventListener('click',async e=>{
     {const P=SITE(d.site);let km=0;if(d.dest&&(Math.abs(d.dest.lat-P.lat)>1e-4||Math.abs(d.dest.lng-P.lng)>1e-4)){busy='ruc';const r=await getRoute(P,d.dest,false);busy=null;km=r.km}const left=rucLeft(v);if(km>left){RUCWARN={v,km,left};MODAL='ruc';render();return}}
     s.legs=(s.legs||[]).concat([{...d,pd:s.pd,pt:s.pt,rd:rdOf(s),rt:s.rt,nights:s.nights||0,vk:v.k}]);s.legDraft=null;s.legStage=null;LEGALL=false;
     if((s.legQueue||[]).length){legStart(s.legQueue.shift());return}
+    /* rebooking a previous multi-trip booking (Turbo Book): its trips are all set up, so go straight to Confirm */
+    if(s.fromPrev){tripsGo(s);return}
     MODAL='moreTrips';save();render();return}
   if(a==='legNext'){MODAL=null;if(S.bk)startTrip();return}
-  if(a==='tripsDone'){const L=s.legs||[];if(!L.length)return;const f=L[0],l=L[L.length-1];s.site=f.site;s.dest=l.dest;if(f.pd){s.ptNow=false;s.pd=f.pd;s.pt=f.pt;s.rt=l.rt;s.nights=Math.round((toDate(l.rd,'00:00')-toDate(f.pd,'00:00'))/864e5)}s.retMode=l.dest.office===f.site?'pickup':'other';s.retTo=s.retMode==='other'?l.dest:null;MODAL=null;save();go('#summary');return}
+  if(a==='tripsDone'){tripsGo(s);return}
   if(a==='locV'){LOCV=!LOCV;render();return}
   if(a==='vehMapT'){VEHMAP=!VEHMAP;render();if(VEHMAP)requestAnimationFrame(()=>{const m=document.getElementById('vehMap');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})});return}
   if(a==='favToggle'){const k=tripKey(s);S.favs=S.favs||[];if(isFav())S.favs=S.favs.filter(f=>f.key!==k);else S.favs.unshift({key:k,site:s.site,dest:s.retMode==='other'?(s.retTo.office||null):s.site,destObj:s.retMode==='other'?s.retTo:null,legs:s.multi&&(s.legs||[]).length?s.legs:null,purpose:s.purpose});save();render();toast(isFav()?'Saved as a favourite.':'Removed from favourites.');return}
