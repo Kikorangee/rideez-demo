@@ -28,6 +28,8 @@ a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.10),0 
 .card .go{margin-top:auto;font:600 14px Poppins,system-ui,sans-serif;color:var(--limed)}
 footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid var(--line);background:#fff;font-size:12px;color:var(--dim)}
 footer img{height:18px;display:block}
+.card video{width:100%;aspect-ratio:1912/960;border-radius:10px;border:1px solid var(--line);display:block;background:#000}
+.sec{font:600 20px Poppins,system-ui,sans-serif;margin:40px 0 4px}
 </style>
 </head>
 <body>
@@ -57,6 +59,16 @@ footer img{height:18px;display:block}
       <img class="shot" src="img/landing/google-calendar.jpg" alt="Ride-EZ side panel in Google Calendar" loading="lazy">
       <span class="go">Open →</span>
     </a>
+  </div>
+  <h2 class="sec" id="training">Training videos</h2>
+  <p class="lead" style="margin-bottom:18px">Short videos showing how to use Ride-EZ.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="icons"><img src="demo/img/icon-192.png" alt="Ride-EZ"></span>
+      <h2>Book a pool vehicle from Outlook</h2>
+      <p>How to add the Ride-EZ add-in to Outlook and book a pool vehicle from a calendar event. 1 minute 31 seconds.</p>
+      <video controls preload="metadata" playsinline poster="videos/outlook-add-in-overview.jpg"><source src="videos/outlook-add-in-overview.mp4" type="video/mp4">Your browser cannot play this video. <a href="videos/outlook-add-in-overview.mp4">Download it</a>.</video>
+    </div>
   </div>
 </main>
 <footer><span style="display:flex;align-items:center;gap:8px">Developed by <img src="demo/img/directtrack.png" alt="DirectTrack"></span></footer>
