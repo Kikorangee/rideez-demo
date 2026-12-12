@@ -998,7 +998,7 @@ try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.search)S=Objec
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* Outlook add-in mode: the same booking screens run inside the Ride-EZ panel in Outlook, filled in from the calendar event */
 let EMB_SENT=false;var EMB_PF=null;
-if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.assign(fresh(),{signedIn:true,favs:keep.favs||[],history:keep.history||[]});try{const d=JSON.parse(localStorage.getItem('rideez-driver-demo-v4')||'null');if(d&&d.rsPref)S.rsPref=d.rsPref}catch(e){}
+if(EMBED){const q=new URLSearchParams(location.search);const keep=S;S=Object.assign(fresh(),{signedIn:true,favs:keep.favs||[],history:keep.history||[]});if(keep.seq&&keep.seq>S.seq)S.seq=keep.seq;try{const d=JSON.parse(localStorage.getItem('rideez-driver-demo-v4')||'null');if(d&&d.rsPref)S.rsPref=d.rsPref}catch(e){}
   const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
   EMB_PF={pd:okD(q.get('pd'))?q.get('pd'):'',pt:okT(q.get('pt'))?q.get('pt'):'',rt:okT(q.get('rt'))?q.get('rt'):''};S.search=freshSearch();
   document.documentElement.classList.add('embed');if(location.hash!=='#home')history.replaceState(null,'','#home')}

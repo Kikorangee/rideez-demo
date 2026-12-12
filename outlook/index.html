@@ -322,8 +322,11 @@ const OTHER=[[0,'09:00','09:30','Team stand-up'],[0,'13:00','14:00','Client revi
 
 /* ---------- state ---------- */
 const fresh=()=>({view:'cal',ev:{title:'',date:TARGET,s:'',e:'',loc:'',body:''},
-  pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false,installed:false,store:null});
+  pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false,installed:false,store:null,past:[]});
 let S=fresh();
+/* saved events with their bookings, so a second (third...) event can be booked */
+function archiveEv(){if(S.saved)S.past.push({ev:{...S.ev},bk:S.bk?JSON.parse(JSON.stringify(S.bk)):null,dest:S.dest})}
+function newEv(){archiveEv();Object.assign(S,{ev:{title:'',date:TARGET,s:'',e:'',loc:'',body:''},pane:false,bk:null,saved:false,bubble:null,toast:null,mail:false,paneState:'form',frameKey:Date.now(),warn:null,appsMenu:false,dest:null});ROUTE=null;document.getElementById('paneWrap').innerHTML=''}
 const STEPS=['1 · Add Ride-EZ to Outlook','2 · Create the event','3 · Book in Ride-EZ','4 · Fleet approves','5 · Confirmed in Outlook'];
 function step(){if(!S.installed)return 0;if(!S.bk)return S.view==='edit'?(S.pane?2:1):1;if(S.bk.status==='pending')return 3;return 4}
 let MAP=null,ROUTE=null;
@@ -368,12 +371,12 @@ function lcol(){
 }
 function calView(){
   const today=ymd(new Date()),H=[...Array(11)].map((_,i)=>8+i);
-  const evs=[...OTHER];if(S.saved)evs.push({d:S.ev.date,s:S.ev.s,e:S.ev.e,t:S.ev.title,mine:true});
+  const evs=[...OTHER,...(S.past||[]).map((p,i)=>({d:p.ev.date,s:p.ev.s,e:p.ev.e,t:p.ev.title,loc:p.ev.loc,past:i,rz:!!p.bk}))];if(S.saved)evs.push({d:S.ev.date,s:S.ev.s,e:S.ev.e,t:S.ev.title,mine:true});
   const top=t=>{const[h,m]=t.split(':').map(Number);return (h-8)*56+m/60*56};
   return `<div class="tbar"><span class="ttl">${MONL[D(MONDAY).getMonth()]} ${D(MONDAY).getFullYear()}</span><span style="color:var(--odim)">Work week · ${dshort(WEEK[0])} – ${dshort(WEEK[4])}</span></div>
   <div class="week"><div class="wh"><div></div>${WEEK.map(d=>`<div class="${d===today?'today':''}">${DAYS[D(d).getDay()]}<b>${D(d).getDate()}</b></div>`).join('')}</div>
   <div class="grid"><div>${H.map(h=>`<div class="hr">${h%12||12} ${h<12?'AM':'PM'}</div>`).join('')}</div>
-  ${WEEK.map(d=>`<div class="col">${H.map(h=>`<div class="slot" data-a="slotNew" data-d="${d}" data-h="${h}" title="New event"></div>`).join('')}${evs.filter(e=>e.d===d).map(e=>{const rz=e.mine&&S.bk;return `<div class="ev ${rz?'rz':''}" ${e.mine?'data-a="openEvent" id="myEv"':''} style="top:${top(e.s)+1}px;height:${top(e.e)-top(e.s)-3}px"><b>${esc(e.t)}</b>${tl(e.s)} – ${tl(e.e)}${e.mine?`<br>${esc(S.ev.loc)}`:''}</div>`}).join('')}</div>`).join('')}</div></div>`;
+  ${WEEK.map(d=>`<div class="col">${H.map(h=>`<div class="slot" data-a="slotNew" data-d="${d}" data-h="${h}" title="New event"></div>`).join('')}${evs.filter(e=>e.d===d).map(e=>{const rz=(e.mine&&S.bk)||e.rz;return `<div class="ev ${rz?'rz':''}" ${e.mine?'data-a="openEvent" id="myEv"':e.past!=null?`data-a="openPast" data-i="${e.past}"`:''} style="top:${top(e.s)+1}px;height:${top(e.e)-top(e.s)-3}px"><b>${esc(e.t)}</b>${tl(e.s)} – ${tl(e.e)}${e.mine?`<br>${esc(S.ev.loc)}`:e.past!=null?`<br>${esc(e.loc)}`:''}</div>`}).join('')}</div>`).join('')}</div></div>`;
 }
 function editView(){
   const e=S.ev,b=S.bk;
@@ -549,8 +552,9 @@ document.addEventListener('click',async e=>{
   if(a==='storeOpen'){S.store='consent';render();return}
   if(a==='storeConsent'){S.store='installing';render();setTimeout(()=>{S.installed=true;S.store='done';render()},1400);return}
   if(a==='storeDone'){S.store=null;S.view='cal';render();return}
-  if(a==='slotNew'){if(!S.saved&&!S.bk){const h=+t.dataset.h,half=(e.clientY-t.getBoundingClientRect().top)>=28;const st=`${pad(h)}:${half?'30':'00'}`,en=`${pad(half?h+1:h+1)}:${half?'30':'00'}`;S.ev.date=t.dataset.d;S.ev.s=st;S.ev.e=en>'19:30'?'19:30':en}S.warn=null;S.view='edit';render();const ti=document.getElementById('evTitle');if(ti)ti.focus();return}
-  if(a==='newEvent'){if(S.saved||S.bk){S.view='edit';render();return}S.view='edit';render();return}
+  if(a==='slotNew'){if(S.saved)newEv();if(!S.saved&&!S.bk){const h=+t.dataset.h,half=(e.clientY-t.getBoundingClientRect().top)>=28;const st=`${pad(h)}:${half?'30':'00'}`,en=`${pad(half?h+1:h+1)}:${half?'30':'00'}`;S.ev.date=t.dataset.d;S.ev.s=st;S.ev.e=en>'19:30'?'19:30':en}S.warn=null;S.view='edit';render();const ti=document.getElementById('evTitle');if(ti)ti.focus();return}
+  if(a==='newEvent'){if(S.saved)newEv();S.view='edit';render();return}
+  if(a==='openPast'){const p=S.past.splice(+t.dataset.i,1)[0];if(!p)return;archiveEv();Object.assign(S,{ev:p.ev,bk:p.bk,dest:p.dest,saved:true,bubble:null,toast:null,mail:false,warn:null,appsMenu:false});ROUTE=null;document.getElementById('paneWrap').innerHTML='';S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
   if(a==='openEvent'){S.view='edit';S.pane=!!S.bk;S.paneState='done';render();return}
   if(a==='discard'){S.warn=null;if(!S.saved){S.pane=false}S.view='cal';render();return}
   if(a==='saveEvent'){readEvent();if(!S.ev.title.trim()||!S.ev.s||!S.ev.e||S.ev.e<=S.ev.s){S.warn='Add a title and a start and end time before you save.';render();return}S.warn=null;S.saved=true;S.view='cal';S.pane=false;render();return}
