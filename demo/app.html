@@ -1517,9 +1517,15 @@ function vInspect(){
   ${done?`<div class="btns"><button class="btn" data-a="finishInspect">${I('key',20)}Start booking</button></div>`:''}
   </main>`;
 }
+function dmFinish(c){
+  if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
+  const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}S.unsafe=(S.unsafe||[]).concat([B.vk]);S.history.unshift(B);S.bk=null;MODAL=null;save();go('#results');toast('Unsafe damage reported. Please choose another vehicle. It will need to be approved again.');return}
+  B.preDone=true;MODAL=null;save();go(B.access==='keys'?'#home':'#keys');toast('Damage report saved. Drive safely.')}
 function vDamage(){
   if(!DM){go('#home');return ''}
+  const sofar=S.bk?S.bk.damage.filter(d=>d.rid&&d.rid===DM.rid):[];
   return topBar('Damage report',true)+`<main>
+  ${sofar.length?`<div class="lbl2">Items in this report</div>${dmgList(sofar)}<div class="lbl2" style="margin-top:14px">Item ${sofar.length+1}</div>`:''}
   <label class="f">Where did you find damage?<select id="dmArea"><option value="">Select…</option>${AREAS.map(([a])=>`<option ${DM.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select></label>
   <div class="lbl2">Photo of the damage</div>
   <div class="card" style="padding:10px">${DM.photo?`<img src="${DM.photo}" alt="Damage photo" style="width:100%;height:170px;object-fit:cover;border-radius:10px;display:block">`:`<div style="height:120px;border:1.5px dashed #C9CFD3;border-radius:10px;display:grid;place-items:center;color:var(--dim);text-align:center" class="small">${I('cam',26)}<span>Choose where the damage is and a photo loads here</span></div>`}
@@ -1528,7 +1534,7 @@ function vDamage(){
   <div class="sev" style="margin-top:0"><button class="minor ${DM.severity!=='unsafe'?'on':''}" data-a="dmSev" data-s="minor">Minor<br><span class="hint">Safe to drive</span></button><button class="unsafe ${DM.severity==='unsafe'?'on':''}" data-a="dmSev" data-s="unsafe">Unsafe<br><span class="hint" style="color:inherit">Do not drive</span></button></div>
   <label class="f" style="margin-top:12px">Any extra comments about the damage?<textarea id="dmNote" rows="3" maxlength="500" placeholder="Comments">${esc(DM.note||'')}</textarea></label>
   <div class="err" id="dmErr"></div>
-  <div class="btns"><button class="btn dark" data-a="dmSubmit">Submit report</button><button class="btn sec2" data-a="dmDiscard">Discard</button></div>
+  <div class="btns"><button class="btn sec2" data-a="dmMore">${I('add',18,2.4)}Add another item</button><button class="btn dark" data-a="dmSubmit">Submit report</button><button class="btn sec2" data-a="dmDiscard">${sofar.length?'Discard this item':'Discard'}</button></div>
   </main>`;
 }
 function vStarted(){
@@ -1827,10 +1833,20 @@ function vTripScore(){
   <button class="btn sec2" style="margin-top:10px" data-a="scoreMk">${SCOREMK?'Hide how your score is made up':'See how your score is made up'}</button>
   ${SCOREMK?scoreBody(b):''}</main>`;
 }
+function repGroups(){const g=[],m={};S.reports.forEach(x=>{const k=x.rid||('a'+x.at);if(!m[k]){m[k]={key:k,items:[]};g.push(m[k])}m[k].items.push(x)});return g}
+function vReport(key){
+  const G=repGroups().find(x=>x.key===key);if(!G){go('#reports');return ''}const f=G.items[0],v=VEH(f.vk);
+  return topBar('Damage report',true)+`<main>
+  <div class="card"><div class="kv"><span class="k">Vehicle</span><span class="v">${esc(v.name)} · ${esc(v.rego)}</span></div><div class="kv"><span class="k">Booking</span><span class="v">#${f.no}</span></div><div class="kv"><span class="k">Reported</span><span class="v">${esc(dshort(ymd(new Date(f.at))))} ${esc(hm(f.at))}</span></div><div class="kv"><span class="k">When</span><span class="v">${f.ctx==='post'?'At return':'Before the trip'}</span></div><div class="kv"><span class="k">Items</span><span class="v">${G.items.length}</span></div></div>
+  ${G.items.map((x,i)=>`<div class="card"><div class="row" style="justify-content:space-between;gap:8px"><b>${G.items.length>1?`${i+1}. `:''}${esc(x.area)}</b>${x.severity==='unsafe'?'<span class="pill p-bad"><i></i>Unsafe</span>':'<span class="pill p-wait"><i></i>Minor</span>'}</div>
+   ${x.photo?`<img src="${x.photo}" alt="Photo of the damage: ${esc(x.area)}" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;display:block;margin-top:10px">`:'<p class="small dim" style="margin:8px 0 0">No photo was added.</p>'}
+   <div class="lbl2" style="margin-top:10px">Comments</div><p style="margin:2px 0 0">${x.note?esc(x.note):'<span class="dim">No comments.</span>'}</p></div>`).join('')}
+  </main>`+tabs('reports');
+}
 function vReports(){
-  const all=S.reports;
+  const all=repGroups();
   return topBar()+`<main><h2 style="font-size:19px;margin:4px 2px 10px">Damage reports</h2>
-  ${all.length?all.slice().reverse().map(x=>{const v=VEH(x.vk);return `<div class="card"><div class="row" style="align-items:flex-start">${x.photo?`<img class="thumb" src="${x.photo}" alt="" style="width:72px;height:72px">`:''}<div style="flex:1;min-width:0"><b>${esc(x.area)}</b> ${x.severity==='unsafe'?'<span class="pill p-bad"><i></i>Unsafe</span>':'<span class="pill p-wait"><i></i>Minor</span>'}<div class="small dim" style="margin-top:2px">${esc(v.name)} ${esc(v.rego)} · booking #${x.no}</div><div class="small dim">${esc(dshort(ymd(new Date(x.at))))} ${esc(hm(x.at))} · ${x.ctx==='post'?'at return':'before the trip'}</div>${x.note?`<div class="small" style="margin-top:4px">${esc(x.note)}</div>`:''}</div></div></div>`}).join('')
+  ${all.length?all.slice().reverse().map(G=>{const x=G.items[0],v=VEH(x.vk),uns=G.items.some(i=>i.severity==='unsafe');return `<button class="card" data-go="#report-${G.key}" style="display:block;width:100%;text-align:left;border:0;cursor:pointer"><div class="row" style="align-items:flex-start">${x.photo?`<img class="thumb" src="${x.photo}" alt="" style="width:72px;height:72px">`:''}<div style="flex:1;min-width:0"><b>${G.items.length>1?`${G.items.length} items: `:''}${esc(G.items.map(i=>i.area).join(', '))}</b> ${uns?'<span class="pill p-bad"><i></i>Unsafe</span>':'<span class="pill p-wait"><i></i>Minor</span>'}<div class="small dim" style="margin-top:2px">${esc(v.name)} ${esc(v.rego)} · booking #${x.no}</div><div class="small dim">${esc(dshort(ymd(new Date(x.at))))} ${esc(hm(x.at))} · ${x.ctx==='post'?'at return':'before the trip'}</div><div class="small" style="margin-top:4px;color:var(--slate);font-weight:600">View report ${I('chev',14)}</div></div></div></button>`}).join('')
   :`<div class="card empty">${I('warn',36,1.6)}<p style="margin:8px 0 0">No damage reports yet.<br>Reports you make during inspections appear here.</p></div>`}
   </main>`+tabs('reports');
 }
@@ -1985,6 +2001,7 @@ function render(){
   if(!S.signedIn){app.innerHTML=vLogin();markNext();return}
   if(r.startsWith('confirm-'))h=vConfirm(r.slice(8));
   else if(r.startsWith('trip-'))h=vTrip(r.slice(5));
+  else if(r.startsWith('report-'))h=vReport(r.slice(7));
   else h=({home:vHome,book:vBook,when:vWhen,turbo:vTurbo,pickup:vPickup,dropoff:vDropoff,where:vWhere,going:vGoing,locate:vLocate,sites:vSites,summary:vSummary,legveh:vLegVeh,rideshare:vRideshare,results:vResults,best:vBest,inspect:vInspect,damage:vDamage,started:vStarted,keys:vKeys,final:vFinal,postq:vPostQ,complete:vComplete,trips:vTrips,reports:vReports,score:vScore,booked:vBooked,tripscore:vTripScore,me:vMe}[r]||vHome)();
   if(h==='')return;
   const same=LASTVIEW===r;LASTVIEW=r;const y=scrollY;
@@ -2070,7 +2087,7 @@ document.addEventListener('click',async e=>{
     if(r==='complete'){S.justDone=false;save()}
     if(r==='home'||r===''){S.signedIn=false;save();render();return}
     if(['where','when','pickup'].includes(r)&&LOCOV){LOCOV=false;render();return}
-    let to=PARENT[r]||(r.startsWith('trip-')?'#trips':r.startsWith('confirm-')?'#summary':'#home');
+    let to=PARENT[r]||(r.startsWith('trip-')?'#trips':r.startsWith('report-')?'#reports':r.startsWith('confirm-')?'#summary':'#home');
     if(to==='#home'&&B&&B.status==='active'&&['started','final'].includes(r))to='#keys';
     go(to);return}
   if(a==='back'){if(route()==='damage'){const c=DM&&DM.ctx;DM=null;go(c==='post'?'#final':'#inspect');return}if(route()==='keys'){go('#home');return}history.length>1?history.back():go('#home');return}
@@ -2160,19 +2177,23 @@ document.addEventListener('click',async e=>{
   if(a==='rsAccept'){S.bk.rider='accepted';log('rideshare',RIDER.name);MODAL='thanks';save();render();return}
   if(a==='rsDecline'){MODAL='decline';render();return}
   if(a==='rsDeclineOk'){S.bk.rider='declined';MODAL=null;save();go('#home');toast('Request declined. Your colleague has been emailed.');return}
-  if(a==='newDamage'){MODAL=null;DM={ctx:b.dataset.ctx,area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
+  if(a==='newDamage'){MODAL=null;DM={ctx:b.dataset.ctx,rid:'r'+Date.now(),area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='noDamage'){S.bk.noDamage=true;save();render();scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});return}
   if(a==='dmSev'){DM.severity=b.dataset.s;render();return}
   if(a==='dmRmPhoto'){DM.photo=null;DM.sample=false;render();return}
+  if(a==='dmDiscard'&&S.bk&&S.bk.damage.some(d=>d.rid&&d.rid===DM.rid)){const c=DM.ctx;DM=null;save();dmFinish(c);return}
+  if(a==='dmMore'){const err=document.getElementById('dmErr');
+    if(!DM.area){err.textContent='Please choose where you found the damage.';return}
+    if(DM.severity==='unsafe'&&!String(DM.note).trim()){err.textContent='Please describe why the vehicle is unsafe.';return}
+    const rep={...DM,at:Date.now(),no:S.bk.no,vk:S.bk.vk};delete rep.sample;S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));
+    DM={ctx:DM.ctx,rid:DM.rid,area:'',severity:'minor',note:'',photo:null,sample:false};save();render();scrollTo(0,0);return}
   if(a==='dmDiscard'){const c=DM.ctx;DM=null;if(c==='pre'){MODAL='precheck';go(S.bk&&S.bk.access==='keys'?'#started':'#keys');return}go('#final');return}
+  if(a==='dmSubmit'&&!DM.area&&S.bk&&S.bk.damage.some(d=>d.rid&&d.rid===DM.rid)){const c=DM.ctx;DM=null;save();dmFinish(c);return}
   if(a==='dmSubmit'){const err=document.getElementById('dmErr');
     if(!DM.area){err.textContent='Please choose where you found the damage.';return}
     if(DM.severity==='unsafe'&&!String(DM.note).trim()){err.textContent='Please describe why the vehicle is unsafe.';return}
     const rep={...DM,at:Date.now(),no:S.bk.no,vk:S.bk.vk};delete rep.sample;
-    S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();
-    if(c==='post'){S.bk.rc.dmg='yes';save();go('#final');toast('Damage report saved.');setTimeout(maybeEnd,300);return}
-    {const B=S.bk;if(B.damage.some(d=>d.ctx==='pre'&&d.severity==='unsafe')){B.preDone=true;B.status='blocked';if(B.access!=='keys'){B.locked=true;sfx('lock')}S.unsafe=(S.unsafe||[]).concat([B.vk]);S.history.unshift(B);S.bk=null;MODAL=null;save();go('#results');toast('Unsafe damage reported. Please choose another vehicle. It will need to be approved again.');return}
-     B.preDone=true;MODAL=null;save();go(B.access==='keys'?'#home':'#keys');toast('Damage report saved. Drive safely.');return}}
+    S.bk.damage.push(rep);S.reports.push(rep);log('damage',DM.area+(DM.ctx==='post'?' · at return':' · before the trip'));const c=DM.ctx;DM=null;save();dmFinish(c);return}
   if(a==='rucMail'){MODAL=null;go('#mail');return}
   if(a==='rucOther'){MODAL=null;if(route()==='legveh'){LEGALL=true;render();return}go('#results');return}
   if(a==='approvedGo'){MODAL=null;if(S.bk&&S.bk.approved)startTrip();else render();return}
@@ -2194,7 +2215,7 @@ document.addEventListener('click',async e=>{
   if(a==='fetchOdo'){busy='odo';render();setTimeout(()=>{busy=null;const B=S.bk;B.rc.odo=Math.round(Math.max(B.tel.odo,B.outOdo+1));save();render();if(MODAL==='retfetch'&&B.rc.odo&&B.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
   if(a==='fetchPark'){busy='park';render();setTimeout(()=>{busy=null;parkCheck(S.bk);save();render();if(MODAL==='retfetch'&&S.bk.rc.odo&&S.bk.rc.park)setTimeout(()=>{MODAL=null;render();maybeEnd()},900)},1200);return}
   if(a==='lockEnd'){await endAndLock();return}
-  if(a==='postYes'){MODAL=null;DM={ctx:'post',area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
+  if(a==='postYes'){MODAL=null;DM={ctx:'post',rid:'r'+Date.now(),area:'',severity:'minor',note:'',photo:null,sample:false};go('#damage');return}
   if(a==='postAsk'){MODAL='postcheck';render();return}
   if(a==='postNo'){MODAL=null;S.bk.rc.dmg='no';save();render();maybeEnd();return}
   if(a==='toFront'){S.justDone=false;save();go('#tripscore');return}
