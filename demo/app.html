@@ -1219,7 +1219,7 @@ let LOCV=false,VEHMAP=false,SCOREMK=false,SETUPT=null,PUEDIT=false,LICT=null,WHE
 function toLabel(s){const d=rdOf(s),t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);return d===ymd(t)?`Today · ${tlabel(s.rt)}`:d===ymd(tm)?`Tomorrow · ${tlabel(s.rt)}`:DT(d,s.rt)}
 function autoPickup(){const s=S.search;if(!SITE(s.site)){const pos=(GEO&&GEO.state==='done')?{lat:GEO.lat,lng:GEO.lng}:FALLBACK_POS;s.site=nearest(pos,1)[0].site.id;s.puAuto=true}
   if(!s.retMode){const o=SITE(s.site);s.retMode='pickup';s.retTo=null;s.dest={office:o.id,name:o.name,sub:o.address,lat:o.lat,lng:o.lng}}save()}
-function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=true;s.repeat=''}if(s.multi||s.forWho==='other'){go('#pickup');return}autoPickup();go('#summary')}
+function quickGo(){const s=S.search;if(whenErr())return;if(!s.repAns){s.repAns=true;s.repeat=''}go('#pickup')}
 const DURS=[['1','1 hr'],['2','2 hrs'],['4','4 hrs'],['all','All day']];
 function setDur(h){const s=S.search,st=toDate(s.pd,s.pt);let en;if(h==='all'){en=new Date(st.getFullYear(),st.getMonth(),st.getDate(),23,55);if(en<=st)en=new Date(st.getTime()+36e5)}else en=new Date(st.getTime()+(+h)*36e5);
   s.nights=Math.round((new Date(en.getFullYear(),en.getMonth(),en.getDate())-new Date(st.getFullYear(),st.getMonth(),st.getDate()))/864e5);s.rt=`${pad(en.getHours())}:${pad(en.getMinutes())}`;s.dur=h;save()}
